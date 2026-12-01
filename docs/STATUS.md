@@ -10,6 +10,7 @@ What works today, and where cswatch stops short of the game. For setup see the [
 - **Weapons and effects.** Recorded shot rays (eye plus recoil) drive tracers, impacts, decals, blood and impact sounds. Fire, HE and flashbang particles, spent brass, silencers and the CS2 smoke volume shader with HE clearing.
 - **Sound.** Recorded shots, steps, hits, grenades, objectives and round announcements from the game's sound bank, with CS2's mix, distance curves, HRTF and occlusion.
 - **Review.** Round and event timeline, kill and utility lists with killer/victim and throw/landing replays, recorded scoreboard and match clock, economy, recorded inputs, bomb objectives, recorded crosshairs, voice, chat and optional offline captions.
+- **Upgrades.** Database migrations from v0.1.0 are automatic, with a private backup before schema changes. The parser rebuilds older versioned replays from retained uploads and imports.
 - **Devices.** Desktop, tablet, phone and TV layouts with keyboard, touch and remote navigation, English and French, light and dark themes, reduced motion.
 
 ## Accounts and sources

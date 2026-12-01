@@ -99,7 +99,7 @@ docker compose exec web node dist/cli.js reset-factors USERNAME
 
 **Storage and retention.** By default demos up to 512 MB (2 GB decompressed), 2 GB per user and 20 GB overall, expiring after 30 days (`RETENTION_DAYS=0` keeps them). Logs rotate at 50 MB per service. Everything else that grows has a bound: [retention](docs/ARCHITECTURE.md#retention).
 
-**Data compatibility.** cswatch is young. A release that changes the database schema refuses an older data directory rather than migrating it, so read the release notes before updating.
+**Data compatibility.** Databases from v0.1.0 (schema 11) onward upgrade automatically. Before an upgrade, cswatch logs the path to a private SQLite backup and keeps the latest three. Newer databases and pre-release schemas are refused. The parser worker rebuilds older replays from the stored demo, preserving library entries and notes. See [updates and backups](docs/GETTING-STARTED.md#update).
 
 ## Architecture
 

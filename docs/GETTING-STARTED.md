@@ -131,7 +131,9 @@ docker compose pull && docker compose up -d
 
 To pin a release, set `CSWATCH_IMAGE=ghcr.io/buco7854/cswatch:<version>` and `CSWATCH_ASSETS_IMAGE=ghcr.io/buco7854/cswatch:assets-<version>`, always from the same release. **Administration** shows the running revision.
 
-cswatch is young: a release that changes the database schema refuses an older data directory rather than migrating it. Read the [release notes](https://github.com/Buco7854/cswatch/releases) before updating.
+Starting with v0.1.0 (database schema 11), cswatch runs pending migrations automatically at startup. Update the web and workers together. Allow space in the data volume for a copy of the database. The process performing the upgrade logs its backup path, `replay.db.before-v<version>-<timestamp>-<uuid>`. It keeps the three most recent backups with mode 0600. A failed migration rolls back and startup stops. A downgrade or a pre-release database also stops startup.
+
+The migration backup contains SQLite data only. Keep a full volume backup for recovery of demos and encryption keys. After a replay format change, the parser worker rebuilds older replays from their stored inputs. Maps, presentation banks and caches follow their own preparation and eviction policies.
 
 ## Back up
 
