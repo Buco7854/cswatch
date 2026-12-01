@@ -15,7 +15,7 @@ npm --prefix tools/assets run install-steam -- \
   --cache /srv/cswatch-assets-cache
 ```
 
-Use Node 24 on Linux x64. `prepare-toolchain.mjs` prepares checksum-pinned S2V, SteamFileDownloader and the .NET toolchain in a private cache. The worker also needs the built exporter (`tools/cs2export`, .NET SDK 11.0.100 and ValveResourceFormat 21.1) and `ASTCENC_PATH` pointing to astc-encoder 5.7.1 built from its pinned source; the assets image provides all of them. With `MAP_GAME_ROOT` set, the worker converts from an existing read-only game root instead of downloading.
+Use Node 26 on Linux x64. `prepare-toolchain.mjs` prepares checksum-pinned S2V, SteamFileDownloader and the .NET toolchain in a private cache. The worker also needs the built exporter (`tools/cs2export`, .NET SDK 11.0.100 and ValveResourceFormat 21.1) and `ASTCENC_PATH` pointing to astc-encoder 5.7.1 built from its pinned source; the assets image provides all of them. With `MAP_GAME_ROOT` set, the worker converts from an existing read-only game root instead of downloading.
 
 The installer selects the current official manifest once unless `--manifest PINNED_UINT64` is supplied, and pins it for the run. It downloads the map VPK, scans its resource closure in bounded waves (CRC-verified), downloads the map's own 3D sky prefab named by its enabled `skybox_reference`, and runs the five native stages under the confinement boundary: extraction, desktop packing, phone ASTC inputs, astcenc per group and finish. Unknown resources fail the job. `npm --prefix tools/assets run test:installer` exercises synthetic VPKs, strict selections, prefab acquisition, publication and cancellation without contacting Steam.
 

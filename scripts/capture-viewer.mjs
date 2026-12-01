@@ -1,4 +1,4 @@
-// Run on Node 24 after building the checkout's production application.
+// Run on Node 26 after building the checkout's production application.
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { constants, createWriteStream } from 'node:fs';

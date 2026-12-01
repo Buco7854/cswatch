@@ -138,7 +138,7 @@ The [documentation site](https://buco7854.github.io/cswatch/) renders these page
 
 ## Contributing
 
-Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the Node 24 setup, the test suites, the checks that run only in CI and the commit style.
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the Node 26 setup, the test suites, the checks that run only in CI and the commit style.
 
 ```sh
 npm ci && npm ci --prefix backend && npm ci --prefix frontend && npm ci --prefix tools/assets

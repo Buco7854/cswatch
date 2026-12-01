@@ -46,6 +46,6 @@ Setup, tests, CI-only checks and commit style are in [CONTRIBUTING.md](CONTRIBUT
 
 ## Working rules
 
-- Node 24. Never weaken assertions, extend deadlines or delete tests to get green.
+- Node 26. Never weaken assertions, extend deadlines or delete tests to get green.
 - Generated data, proprietary assets and credentials stay out of Git, logs, fixtures and images. Code never deletes user data or operator-managed files; it refuses clearly instead.
 - Commit as `Buco7854 <github@grimbert.net>`. Pushing, publishing, releases and external messages need the owner's explicit authorization.

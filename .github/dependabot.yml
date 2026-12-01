@@ -10,7 +10,7 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
-    # Node stays on the 24 LTS line until the project moves deliberately.
+    # Node stays on the 26 LTS line until the project moves deliberately.
     ignore:
       - dependency-name: node
         update-types: ['version-update:semver-major']

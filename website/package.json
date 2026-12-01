@@ -21,7 +21,7 @@
     "react-dom": "^19.2.0"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "overrides": {
     "serialize-javascript": "^7.1.4",

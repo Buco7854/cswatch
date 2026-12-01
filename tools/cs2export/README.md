@@ -22,7 +22,7 @@ dotnet build -c Release
 
 ## Export a map
 
-Install the frontend lockfile with Node 24 (`npm ci --prefix frontend` from the repository root). The packer uses its pinned meshoptimizer encoder and Three.js matrix routines.
+Install the frontend lockfile with Node 26 (`npm ci --prefix frontend` from the repository root). The packer uses its pinned meshoptimizer encoder and Three.js matrix routines.
 
 ```sh
 ASTCENC=/path/to/astcenc node export.mjs --game "$GAME_ROOT" --map de_mirage --manifest 8225060435969537482 --out "$NEW_MAP_DIR"

@@ -6,7 +6,7 @@ The optional worker stage reads recorded Opus voice packets from an already prep
 
 ## Prepare a model
 
-Use Node 24. Model preparation uses Node built-ins and needs no Python, GPU, or extra npm packages:
+Use Node 26. Model preparation uses Node built-ins and needs no Python, GPU, or extra npm packages:
 
 ```sh
 node tools/transcription/prepare-model.mjs --out /srv/cswatch-models/whisper-tiny

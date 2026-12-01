@@ -88,7 +88,7 @@ const { processOneMapRequest } = await assetModule('map-request.mjs');
 const { validatePreparedMap } = await assetModule('native-world-pack.mjs');
 const options = mapWorkerOptions(process.env),
   boundary = options.networkDeny;
-assert.equal(Number(process.versions.node.split('.')[0]), 24);
+assert.equal(Number(process.versions.node.split('.')[0]), 26);
 assert.deepEqual(
   await readMapCatalog(options.catalog),
   { schemaVersion: 1, entries: approvals },

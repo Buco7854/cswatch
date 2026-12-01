@@ -1,5 +1,5 @@
 // WORKER_BASE=/empty/directory node scripts/fresh-install.mjs [de_mirage]
-// Linux, Node 24, online. Install the project and tools/assets dependencies, run npm run build
+// Linux, Node 26, online. Install the project and tools/assets dependencies, run npm run build
 // and npm --prefix tools/assets run build:boundary. Build tools/cs2export in Release with its
 // pinned VRF source and .NET 11 SDK (tools/cs2export/README.md). Put dotnet on PATH and set
 // DOTNET_ROOT, ASTCENC_PATH and CS2EXPORT_BCENC to the SDK and pinned encoders outside Docker.

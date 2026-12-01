@@ -22,7 +22,7 @@ Report security issues privately as described in [SECURITY.md](SECURITY.md), not
 
 ## Development setup
 
-Requirements: Linux, Node 24 and npm, a C compiler (for the parser sandbox launcher) and a kernel with Landlock ABI 3 or newer (Linux 6.2+). The map exporter also needs the .NET 11 SDK ([exporter build](tools/cs2export/README.md#build-inputs)). Docker is needed only to build and test the images.
+Requirements: Linux, Node 26 and npm, a C compiler (for the parser sandbox launcher) and a kernel with Landlock ABI 3 or newer (Linux 6.2+). The map exporter also needs the .NET 11 SDK ([exporter build](tools/cs2export/README.md#build-inputs)). Docker is needed only to build and test the images.
 
 ```sh
 npm ci && npm ci --prefix backend && npm ci --prefix frontend && npm ci --prefix tools/assets

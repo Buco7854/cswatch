@@ -11,7 +11,7 @@ let failureSchema;
 try {
   assert.equal(process.env.CSWATCH_ASSET_BOOTSTRAP_TEST, 'true');
   assert.equal(process.cwd(), '/app');
-  assert.equal(Number(process.versions.node.split('.')[0]), 24);
+  assert.equal(Number(process.versions.node.split('.')[0]), 26);
   assert.equal(process.getuid(), 1000);
   assert.equal(process.getgid(), 1000);
   assert.equal(existsSync('/data'), false);
