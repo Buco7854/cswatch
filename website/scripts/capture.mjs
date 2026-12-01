@@ -2,16 +2,30 @@
 //
 //   npm run build                       # app: backend/dist and frontend/dist
 //   npx --prefix frontend playwright install chromium
-//   node website/scripts/capture.mjs [--only name,name] [--out dir]
+//   node scripts/fetch-test-demo.mjs    # the checksum-pinned public Mirage demo
+//   node website/scripts/capture.mjs --install <dir> [--demo file] [--only name,name] [--out dir]
 //
-// It starts the built server on a free port (16990-16999, or CAPTURE_PORT) with a temporary
-// data directory and a throwaway administrator, signs in through the real pages and writes
-// WebP images to docs/images. Content is the app's own: the original practice courtyard at
-// /watch/sample and synthetic library and provider rows in the shape the browser tests use.
-// Requests that could return game assets (map previews, agent, equipment, sound and effect
-// banks) are answered empty, so no Valve content can appear even on a host that has some.
+// `--install` (or CAPTURE_INSTALL) is a prepared instance's map output: `maps/` (packs,
+// presentation banks, previews), `jobs/` and `catalog.json`, with Mirage ready. Its `maps/` is
+// served read-only; `jobs/` and `catalog.json` are copied into a temporary directory, so the
+// install is never changed and no preparation starts.
+//
+// It starts the built server and a parser worker on a free port (16990-16999, or CAPTURE_PORT)
+// with a temporary data directory and a throwaway administrator, uploads the public fixture,
+// signs in through the real pages and writes WebP images to docs/images. The viewer shows the
+// real replay on the official map; library, provider and administration pages use synthetic
+// accounts and rows in the shape the browser tests use. Only the rendered app is captured:
+// no extracted game file is written anywhere.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -21,7 +35,12 @@ import { parseArgs } from 'node:util';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const { values: args } = parseArgs({
-  options: { only: { type: 'string' }, out: { type: 'string' } },
+  options: {
+    only: { type: 'string' },
+    out: { type: 'string' },
+    install: { type: 'string' },
+    demo: { type: 'string' },
+  },
 });
 const only = args.only ? new Set(args.only.split(',')) : null;
 const out = resolve(args.out ?? join(root, 'docs/images'));
@@ -33,6 +52,19 @@ const now = Math.floor(Date.UTC(2026, 10, 28, 18) / 1000);
 
 for (const file of ['backend/dist/server.js', 'frontend/dist/index.html'])
   if (!existsSync(join(root, file))) throw new Error(`Missing ${file}: run npm run build first.`);
+const install = args.install ?? process.env.CAPTURE_INSTALL;
+if (!install || !existsSync(join(install, 'maps/packs')))
+  throw new Error('Pass --install <dir> with a prepared maps/, jobs/ and catalog.json.');
+const fixture = resolve(args.demo ?? join(root, 'var/fixture/input.dem'));
+if (!existsSync(fixture))
+  throw new Error(`Missing ${fixture}: run node scripts/fetch-test-demo.mjs or pass --demo.`);
+
+// Moments of the public Mirage fixture: [tick, Steam ID of the watched player].
+const moments = {
+  kill: [30860, '76561198265366770'],
+  smoke: [18142, '76561198265366770'],
+  shot: [43193, '76561197964020430'],
+};
 
 async function freePort() {
   const candidates = process.env.CAPTURE_PORT
@@ -51,21 +83,36 @@ async function freePort() {
 
 async function startServer(port, dataDir, withAdmin = true) {
   const origin = `http://localhost:${port}`;
+  // The install's maps are read in place; job records and the catalog are private copies.
+  const jobs = join(dataDir, 'map-jobs');
+  cpSync(join(install, 'jobs'), jobs, { recursive: true });
+  cpSync(join(install, 'catalog.json'), join(dataDir, 'map-catalog.json'));
+  const env = {
+    PATH: process.env.PATH,
+    APP_URL: origin,
+    PORT: String(port),
+    COOKIE_SECURE: 'false',
+    DATA_DIR: dataDir,
+    FRONTEND_DIR: join(root, 'frontend/dist'),
+    MAP_ASSETS_DIR: join(resolve(install), 'maps'),
+    MAP_JOBS_DIR: jobs,
+    MAP_CATALOG_FILE: join(dataDir, 'map-catalog.json'),
+    AUTO_OFFICIAL_MAPS_ENABLED: 'false',
+    ...(withAdmin && { ADMIN_USERNAME: admin.username, ADMIN_PASSWORD: admin.password }),
+    MFA_REQUIRED_ROLES: 'none',
+    LOG_LEVEL: 'warn',
+  };
   const server = spawn(process.execPath, [join(root, 'backend/dist/server.js')], {
     cwd: join(root, 'backend'),
     stdio: ['ignore', 'inherit', 'inherit'],
-    env: {
-      PATH: process.env.PATH,
-      APP_URL: origin,
-      PORT: String(port),
-      COOKIE_SECURE: 'false',
-      DATA_DIR: dataDir,
-      FRONTEND_DIR: join(root, 'frontend/dist'),
-      ...(withAdmin && { ADMIN_USERNAME: admin.username, ADMIN_PASSWORD: admin.password }),
-      MFA_REQUIRED_ROLES: 'none',
-      LOG_LEVEL: 'warn',
-    },
+    env,
   });
+  const worker = spawn(process.execPath, [join(root, 'backend/dist/worker.js')], {
+    cwd: join(root, 'backend'),
+    stdio: ['ignore', 'inherit', 'inherit'],
+    env: { ...env, WORKER_ROLE: 'parse' },
+  });
+  server.on('exit', () => worker.kill());
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
     if (server.exitCode !== null) throw new Error('The server exited during start-up.');
@@ -76,6 +123,7 @@ async function startServer(port, dataDir, withAdmin = true) {
     await new Promise((done) => setTimeout(done, 250));
   }
   server.kill();
+  worker.kill();
   throw new Error('The server did not become healthy within 30 s.');
 }
 
@@ -96,36 +144,56 @@ const demo = (id, fields) => ({
 const libraryDemos = [
   demo('docs-1', {
     name: 'Scrim vs Northside, second map',
-    map: 'de_quarry',
+    map: 'de_mirage',
     rounds: 24,
     created_at: now - 3600,
     source: 'faceit',
   }),
   demo('docs-2', {
     name: 'Practice: retake drills',
-    map: 'de_quarry',
+    map: 'de_inferno',
     rounds: 18,
     created_at: now - day,
   }),
   demo('docs-3', {
     name: 'League week 6',
-    map: 'de_harbour',
+    map: 'de_ancient',
     rounds: 30,
     created_at: now - 2 * day,
     source: 'steam',
   }),
   demo('docs-4', {
     name: 'Wingman warm-up',
-    map: 'de_courtyard',
+    map: 'de_nuke',
     rounds: null,
     status: 'processing',
     created_at: now - 120,
   }),
   demo('docs-5', {
     name: 'Anti-eco review',
-    map: 'de_quarry',
+    map: 'de_mirage',
     rounds: 21,
     created_at: now - 4 * day,
+    public: true,
+  }),
+];
+
+const sharedDemos = [
+  demo('docs-shared-1', {
+    name: 'Retake practice from Saturday',
+    map: 'de_inferno',
+    rounds: 19,
+    created_at: now - 2 * day,
+    owned: false,
+    public: true,
+  }),
+  demo('docs-shared-2', {
+    name: 'Cup qualifier, map two',
+    map: 'de_ancient',
+    rounds: 26,
+    created_at: now - 5 * day,
+    source: 'faceit',
+    owned: false,
     public: true,
   }),
 ];
@@ -151,16 +219,10 @@ async function context(browser, origin, { theme = 'dark', phone = false } = {}) 
   await ctx.addInitScript((theme) => {
     localStorage.setItem('theme', theme);
     localStorage.setItem('cswatch.language', 'en');
+    // Highest quality on every profile; captures show what a capable device draws.
+    for (const key of ['viewer-settings-v2', 'viewer-settings-v2-mobile'])
+      localStorage.setItem(key, JSON.stringify({ quality: 'high' }));
   }, theme);
-  // Nothing derived from game files may reach a capture.
-  await ctx.route(/\/api\/map-preview(\/|$|\?)/, (route) => route.fulfill({ status: 404 }));
-  await ctx.route('**/api/assets/agents', (route) =>
-    route.fulfill({ json: { ct: null, t: null } }),
-  );
-  await ctx.route('**/api/assets/equipment', (route) => route.fulfill({ json: { icons: {} } }));
-  await ctx.route('**/api/assets/viewmodels', (route) => route.fulfill({ status: 404 }));
-  await ctx.route('**/api/sound-assets**', (route) => route.fulfill({ status: 404 }));
-  await ctx.route('**/api/effect-assets**', (route) => route.fulfill({ status: 404 }));
   return ctx;
 }
 
@@ -186,7 +248,13 @@ let converter;
 async function save(target, name, { quality = 0.8, ...options } = {}) {
   if (only && !only.has(name)) return;
   await settle(typeof target.page === 'function' ? target.page() : target);
-  const png = await target.screenshot({ type: 'png', animations: 'disabled', ...options });
+  // A software-rendered 3D frame can take well over the default 30 s.
+  const png = await target.screenshot({
+    type: 'png',
+    animations: 'disabled',
+    timeout: 300000,
+    ...options,
+  });
   const webp = await converter.evaluate(
     async ({ data, quality }) => {
       const bitmap = await createImageBitmap(
@@ -218,16 +286,57 @@ async function camera(page, name) {
   }
 }
 
-/** Opens the original practice scene on player `key` (number-key shortcut) at `tick`. */
-async function openSample(page, tick, key = '3') {
-  await page.goto('/watch/sample');
-  await page.getByRole('heading', { name: 'Training courtyard' }).waitFor();
-  await page.locator('.viewer-stage canvas').first().waitFor();
-  await page.waitForTimeout(1500);
-  await page.keyboard.press(key);
-  await page.getByRole('slider', { name: 'Playback position', exact: true }).fill(String(tick));
+let demoId;
+
+/** Uploads the public fixture as the administrator and waits for the worker to parse it. */
+async function uploadFixture(browser, origin) {
+  const page = await signedIn(browser, origin);
+  const { session } = await (await page.request.get('/api/auth/me')).json();
+  const headers = { Origin: origin, 'X-CSRF-Token': session.csrf };
+  const upload = await page.request.post('/api/demos', {
+    headers,
+    multipart: {
+      file: {
+        name: 'Premier - Mirage review.dem',
+        mimeType: 'application/octet-stream',
+        buffer: readFileSync(fixture),
+      },
+    },
+  });
+  if (upload.status() !== 202) throw new Error(`Upload: ${upload.status()} ${await upload.text()}`);
+  demoId = (await upload.json()).id;
+  const deadline = Date.now() + 600000;
+  for (;;) {
+    const demo = await (await page.request.get(`/api/demos/${demoId}`)).json();
+    if (demo.status === 'ready') break;
+    if (demo.status === 'failed' || Date.now() > deadline)
+      throw new Error(`The fixture did not parse: ${demo.status} ${demo.error ?? ''}`);
+    await page.waitForTimeout(2000);
+  }
+  await page.context().close();
+}
+
+/** Opens the fixture at a moment and waits until the map, agents and equipment are drawn. */
+async function openDemo(page, [tick, player], wait = 2500) {
+  await page.goto(`/watch/${demoId}?tick=${tick}&player=${player}`);
+  await ready(page);
   await page.evaluate(() => document.activeElement?.blur());
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(wait);
+}
+
+async function ready(page) {
+  await page.waitForFunction(
+    () => {
+      const scene = document.querySelector('.scene');
+      return (
+        scene?.dataset.mapModelState === 'ready' &&
+        scene.dataset.equipmentPendingCount === '0' &&
+        Number(scene.dataset.agentPendingCount ?? 0) === 0
+      );
+    },
+    null,
+    { timeout: 600000 },
+  );
 }
 
 // ---------------------------------------------------------------------------------------
@@ -275,7 +384,7 @@ const providerMatches = {
           {
             id: 'docs-3',
             status: 'ready',
-            map: 'de_courtyard',
+            map: 'de_mirage',
             score: [13, 11],
             performance: {
               kills: 21,
@@ -297,9 +406,9 @@ const providerMatches = {
   faceit: {
     next: null,
     items: [
-      ['room-docs-1', 'Northside', 13, 'Harbour Five', 9, 'win', 'de_quarry', 'docs-1'],
-      ['room-docs-2', 'Northside', 10, 'Amber City', 13, 'loss', 'de_courtyard', null],
-      ['room-docs-3', 'Northside', 13, 'Tidewater', 7, 'win', 'de_courtyard', null],
+      ['room-docs-1', 'Northside', 13, 'Harbour Five', 9, 'win', 'de_mirage', 'docs-1'],
+      ['room-docs-2', 'Northside', 10, 'Amber City', 13, 'loss', 'de_inferno', null],
+      ['room-docs-3', 'Northside', 13, 'Tidewater', 7, 'win', 'de_ancient', null],
     ].map(([id, us, ours, them, theirs, result, map, demo]) => ({
       match_id: id,
       competition: 'Synthetic League',
@@ -354,13 +463,13 @@ const snapshot = (map, index, fields = {}) => ({
   ...fields,
 });
 
-/** Installed maps as a busy instance shows them, with synthetic map names. */
+/** Installed maps as a busy instance shows them, with synthetic snapshots. */
 async function withInstalledMaps(page) {
   const maps = [
-    snapshot('de_courtyard', 1),
-    snapshot('de_courtyard', 2),
-    snapshot('de_harbour', 3),
-    snapshot('de_quarry', 4),
+    snapshot('de_mirage', 1),
+    snapshot('de_mirage', 2),
+    snapshot('de_inferno', 3),
+    snapshot('de_ancient', 4),
   ];
   await page.route('**/api/admin/maps**', (route) =>
     route.fulfill({
@@ -423,26 +532,35 @@ const scenes = {
 
   async viewer(browser, origin) {
     for (const theme of ['dark', 'light']) {
-      const page = await (await context(browser, origin, { theme })).newPage();
-      await openSample(page, 560);
+      const page = await signedIn(browser, origin, { theme });
+      // A kill in first person, with the watched player's weapon.
+      await openDemo(page, moments.kill);
       await save(page, `viewer-pov-${theme}`);
       if (theme === 'dark') {
-        for (const [mode, name] of [
-          ['Overhead', 'viewer-overhead'],
-          ['Free camera', 'viewer-free'],
-          ['2D tactical · low power', 'viewer-2d'],
-        ]) {
-          await camera(page, mode);
-          await page.waitForTimeout(2000);
-          await save(page, name);
-        }
+        await openDemo(page, moments.smoke);
+        await camera(page, 'Third-person follow');
+        await ready(page);
+        await page.waitForTimeout(2500);
+        await save(page, 'viewer-follow');
+        await camera(page, 'Free camera');
+        await ready(page);
+        await page.waitForTimeout(2500);
+        await save(page, 'viewer-free');
+        await openDemo(page, moments.shot);
         await camera(page, 'Overhead');
-        await page.waitForTimeout(1500);
+        await ready(page);
+        await page.waitForTimeout(2500);
+        await save(page, 'viewer-overhead');
         await page.locator('.viewer-stage').first().focus();
         await page.keyboard.down('Tab');
         await page.getByRole('dialog').first().waitFor();
         await save(page, 'viewer-scoreboard');
         await page.keyboard.up('Tab');
+        await camera(page, '2D tactical · low power');
+        await page.waitForTimeout(2500);
+        await save(page, 'viewer-2d');
+        await camera(page, 'Player perspective');
+        await ready(page);
         await page.getByRole('button', { name: 'Options', exact: true }).click();
         await page.getByRole('tab', { name: 'Visuals', exact: true }).waitFor();
         await save(page, 'viewer-options');
@@ -455,9 +573,21 @@ const scenes = {
     for (const theme of ['dark', 'light']) {
       const page = await signedIn(browser, origin, { theme });
       await withProviders(page);
-      await page.route('**/api/demos?**', (route) =>
-        route.fulfill({ json: { demos: libraryDemos, total: libraryDemos.length } }),
-      );
+      await page.route('**/api/demos?**', async (route) => {
+        if (new URL(route.request().url()).searchParams.get('scope') !== 'shared')
+          return route.fulfill({ json: { demos: libraryDemos, total: libraryDemos.length } });
+        // The uploaded fixture, as a teammate who opened its link sees it, among synthetic rows.
+        const real = (
+          await (
+            await route.fetch({ url: new URL('/api/demos?scope=mine', route.request().url()).href })
+          ).json()
+        ).demos;
+        const demos = [
+          ...real.map((row) => ({ ...row, owned: false, public: true })),
+          ...sharedDemos,
+        ];
+        return route.fulfill({ json: { demos, total: demos.length } });
+      });
       await page.goto('/library');
       await page.getByText('Scrim vs Northside', { exact: false }).first().waitFor();
       await save(page, `library-${theme}`);
@@ -468,6 +598,9 @@ const scenes = {
         await page.getByRole('tab', { name: 'FACEIT', exact: true }).click();
         await page.getByText('Harbour Five', { exact: false }).waitFor();
         await save(page, 'library-faceit');
+        await page.getByRole('tab', { name: 'Shared with me', exact: true }).click();
+        await page.getByText('Retake practice', { exact: false }).waitFor();
+        await save(page, 'library-shared');
       } else {
         await page.getByRole('tab', { name: /^My demos/ }).click();
         await page.getByRole('button', { name: 'Add a demo', exact: true }).click();
@@ -522,9 +655,7 @@ const scenes = {
     await page.goto('/library');
     await page.getByText('Scrim vs Northside', { exact: false }).first().waitFor();
     await save(page, 'phone-library', { quality: 0.72 });
-    await openSample(page, 560);
-    await camera(page, 'Overhead');
-    await page.waitForTimeout(2000);
+    await openDemo(page, moments.kill);
     await save(page, 'phone-viewer', { quality: 0.72 });
     await page.context().close();
   },
@@ -544,6 +675,7 @@ const browser = await chromium.launch({
 });
 try {
   converter = await (await browser.newContext()).newPage();
+  await uploadFixture(browser, origin);
   for (const [name, scene] of Object.entries(scenes)) {
     console.log(`# ${name}`);
     await scene(browser, origin);

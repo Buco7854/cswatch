@@ -1,6 +1,6 @@
 # Maps and game assets
 
-A demo records the match, not the level. cswatch rebuilds the level from Valve's own files: the `assets` service downloads them from Valve's public Steam depots, converts them on the CPU and publishes a pack for browsers to draw. Neither the repository nor the container images contain game content. Each instance downloads what it needs from Valve at runtime, and nothing is redistributed.
+A demo records the match, not the level. cswatch rebuilds the level from Valve's own files: the `assets` service downloads them from Valve's public Steam depots, converts them on the CPU and publishes a pack for browsers to draw. Neither the repository nor the container images contain game files. Each instance downloads what it needs from Valve at runtime, and nothing is redistributed.
 
 - [Running the asset worker](#running-the-asset-worker)
 - [How a map is prepared](#how-a-map-is-prepared)

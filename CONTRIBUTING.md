@@ -13,7 +13,7 @@ Report security issues privately as described in [SECURITY.md](SECURITY.md), not
 
 ## Ground rules
 
-- **No game content in Git or images.** Maps, models, sounds, artwork, recordings, extracted audio and captures of them stay out of the repository, test fixtures and container images. Tests use original synthetic content and the checksum-pinned public fixture.
+- **No game files in Git or images.** Extracted or downloaded game files (maps, models, textures, sounds, artwork) and recordings stay out of the repository, test fixtures and container images. Tests use original synthetic content and the checksum-pinned public fixture. Screenshots of the running viewer in `docs/images` are allowed; they must not show private data.
 - **No secrets.** Credentials stay server-side and out of logs, fixtures, screenshots and commits.
 - **Evidence, not guesses.** Replay features show what the demo records. Missing values stay unknown. Player Steam IDs are strings.
 - **Isolation stays required.** The parser and speech workers stay networkless under Landlock and seccomp. Asset conversion stays separate from application data, and network access uses fixed, pinned endpoints.
@@ -101,7 +101,7 @@ npm run --prefix website start     # http://localhost:3090/cswatch/, follows edi
 npm run --prefix website build     # fails on broken links and anchors, as CI does
 ```
 
-Screenshots in `docs/images` come from the production build with the app's original practice scene and synthetic data, never game content. Regenerate them with `npm run build && node website/scripts/capture.mjs` (Chromium from `npx --prefix frontend playwright install chromium`; `--only name,…` limits the set). Pushes to `main` that touch the docs deploy the site to GitHub Pages.
+Screenshots in `docs/images` come from the production build: the viewer plays the checksum-pinned public Mirage fixture on the official map, and library, provider and administration pages use synthetic accounts and rows. Regenerate them with `npm run build && node website/scripts/capture.mjs --install <dir>`, where `<dir>` holds a prepared instance's `maps/`, `jobs/` and `catalog.json` with Mirage and the presentation banks ready (Chromium from `npx --prefix frontend playwright install chromium`; `--only name,…` limits the set). The install is only read. Keep the images in WebP and the set small. Pushes to `main` that touch the docs deploy the site to GitHub Pages.
 
 ## Commits and pull requests
 

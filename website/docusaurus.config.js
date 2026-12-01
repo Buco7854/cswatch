@@ -118,7 +118,7 @@ const config = {
           },
         ],
         copyright:
-          'cswatch is free software under the AGPL-3.0. It is an independent project, not affiliated with, endorsed by or sponsored by Valve Corporation, Steam or FACEIT. Counter-Strike, Counter-Strike 2, Steam and Valve are trademarks or registered trademarks of Valve Corporation; FACEIT is a trademark of its owner. No game content is included in this project.',
+          'cswatch is free software under the AGPL-3.0. It is an independent project, not affiliated with, endorsed by or sponsored by Valve Corporation, Steam or FACEIT. Counter-Strike, Counter-Strike 2, Steam and Valve are trademarks or registered trademarks of Valve Corporation; FACEIT is a trademark of its owner. No game files are included in this project.',
       },
       prism: {
         theme: prismThemes.github,

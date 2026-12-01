@@ -172,4 +172,4 @@ Exact versions are pinned in the lockfiles, the [Dockerfile](Dockerfile) and [to
 
 ### Disclaimer
 
-cswatch is an independent project. It is not affiliated with, endorsed by or sponsored by Valve Corporation, Steam or FACEIT. Counter-Strike, Counter-Strike 2, Steam and Valve are trademarks or registered trademarks of Valve Corporation; FACEIT is a trademark of its owner. No game content is included in this repository or its container images: maps, models, sounds and artwork are downloaded from Valve's servers at runtime by each operator's own instance and are never redistributed by this project.
+cswatch is an independent project. It is not affiliated with, endorsed by or sponsored by Valve Corporation, Steam or FACEIT. Counter-Strike, Counter-Strike 2, Steam and Valve are trademarks or registered trademarks of Valve Corporation; FACEIT is a trademark of its owner. No game files are included in this repository or its container images: maps, models, sounds and artwork are downloaded from Valve's servers at runtime by each operator's own instance and are never redistributed by this project. Documentation screenshots are captures of the running app.

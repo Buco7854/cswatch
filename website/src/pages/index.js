@@ -4,8 +4,8 @@ import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
 import styles from './index.module.css';
 
-// Screenshots live in docs/images (captured by scripts/capture.mjs from the app's original
-// test content) and are copied beside the synced pages.
+// Screenshots live in docs/images (captured by scripts/capture.mjs from the running app with
+// the public Mirage fixture) and are copied beside the synced pages.
 const shot = (name) => require(`@site/.generated/docs/images/${name}.webp`).default;
 
 const features = [
@@ -152,8 +152,8 @@ export default function Home() {
             </div>
           ))}
           <p className={styles.note}>
-            Screenshots show the app's original practice map and synthetic test replays. Your
-            instance draws the official maps it prepares from Valve's servers.
+            Screenshots show a public demo on Mirage, drawn from the official map an instance
+            prepares from Valve's servers, and synthetic accounts.
           </p>
         </section>
 
