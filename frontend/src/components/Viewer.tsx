@@ -50,6 +50,7 @@ import { useReviewLayout } from '../useReviewLayout';
 import { useApp, useWorkspaceConcealed } from '../context';
 import type { Bookmark } from '../types';
 import { crosshairSourceOf, frameAt, skipDeadTime, type DeadTimeFilter } from '../playback';
+import { COMPACT_PANEL_QUERY } from '../render-device';
 import { useViewerPreferences } from '../viewer-device';
 import { typingOrDialog } from '../free-camera';
 import { roundAt, roundEvents } from '../review-events';
@@ -335,10 +336,10 @@ export default function Viewer({ theme, toggleTheme }: { theme: string; toggleTh
   }, [communicationsOpen]);
   const [panel, setPanel] = useState<'players' | 'review' | null>(null);
   const [compactPanels, setCompactPanels] = useState(
-    () => window.matchMedia('(max-width:540px),(pointer:coarse) and (max-height:560px)').matches,
+    () => window.matchMedia(COMPACT_PANEL_QUERY).matches,
   );
   useEffect(() => {
-    const media = window.matchMedia('(max-width:540px),(pointer:coarse) and (max-height:560px)');
+    const media = window.matchMedia(COMPACT_PANEL_QUERY);
     const update = () => setCompactPanels(media.matches);
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);

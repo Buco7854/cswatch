@@ -26,6 +26,7 @@ export function useViewerPreferences() {
             },
       );
     media.addEventListener('change', update);
+    update();
     return () => media.removeEventListener('change', update);
   }, []);
   useEffect(() => {

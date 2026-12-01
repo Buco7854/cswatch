@@ -32,12 +32,12 @@ export function textureTier(gl: WebGL2RenderingContext): TextureTier | null {
   return supports(gl, 'desktop') ? 'desktop' : supports(gl, 'phone') ? 'phone' : null;
 }
 let probed: TextureTier | null | undefined;
-let probedOnce = false;
-/** Device tier from a throwaway WebGL2 context. Undefined means WebGL2 itself is unavailable. */
+/** Prefetch hint while the viewer canvas is starting. The renderer selects its tier on its own context. */
 export function deviceTextureTier() {
-  if (probedOnce) return probed;
-  probedOnce = true;
-  const gl = document.createElement('canvas').getContext('webgl2');
+  if (probed !== undefined) return probed;
+  const gl = document
+    .createElement('canvas')
+    .getContext('webgl2', { powerPreference: 'high-performance' });
   probed = gl ? textureTier(gl) : undefined;
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
   return probed;

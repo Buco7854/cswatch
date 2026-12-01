@@ -124,6 +124,14 @@ async function navigate(page: Page, id: string) {
 test('map discovery overlaps replay loading and preparation waits for a readable replay', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.addInitScript(() => {
+    const get = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (name: string) {
+      return name === 'WEBGL_debug_renderer_info' ? null : get.call(this, name);
+    } as typeof get;
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 });
+  });
   await install(page, true);
   let resumeManifest!: () => void;
   const manifest = new Promise<void>((resolve) => (resumeManifest = resolve));
@@ -175,6 +183,8 @@ test('map discovery overlaps replay loading and preparation waits for a readable
     modelResponse.resolve();
   }
   await expect(page.locator('.scene')).toHaveAttribute('data-map-model-state', 'ready');
+  await expect(page.locator('.scene')).toHaveAttribute('data-quality', 'high');
+  await expect(page.locator('.scene')).toHaveAttribute('data-map-tier', 'desktop');
   expect(requests).toBe(1);
   await page.route('**/api/demos/acquisition-b/map-assets', (route) =>
     route.fulfill({ json: preparing }),
@@ -400,7 +410,10 @@ test('lost enqueue response is observed without duplicate POST and terminal prep
   await expect(page.locator('.scene canvas,.tactical-plot')).toHaveCount(0);
 });
 
-test('eligible failed jobs require an explicit retry and serialize repeated clicks without an automatic retry loop', async ({
+// Phone layout depends on the input device as well as the viewport.
+const it = test.extend({ hasTouch: true });
+
+it('eligible failed jobs require an explicit retry and serialize repeated clicks without an automatic retry loop', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 360 });

@@ -42,7 +42,7 @@ import type { Playback } from '../types';
 import { useModelInstanceStatuses } from '../useModelInstanceStatuses';
 import { buildUtilityZoneIndex, projectilesAt } from '../utility-state';
 import type { ListenerPose } from '../viewer-audio';
-import { deviceTextureTier } from '../world/textures';
+import { textureTier as selectTextureTier, type TextureTier } from '../world/textures';
 import ActorOverlays, { createActorOverlay } from './ActorOverlays';
 import EquipmentFire from './EquipmentFire';
 import MapUnavailable from './MapUnavailable';
@@ -254,6 +254,7 @@ export default function Scene({
   }, [equipmentStatuses, equipmentIdentity]);
   const mobile = useSyncExternalStore(subscribeMobile, mobileProfile);
   const [gpu, setGpu] = useState<RenderDevice>();
+  const [textureTier, setTextureTier] = useState<TextureTier | null>();
   const auto = settings.quality === 'auto';
   const probingGpu = auto && gpu === undefined;
   const low = settings.quality === 'low' || (auto && autoLowDetail(gpu, mobile));
@@ -383,7 +384,9 @@ export default function Scene({
   const reportRendererCreated = useCallback(
     ({ gl }: RootState) => {
       if (currentRendererAttempt.current !== rendererAttempt || rendererAttempt.failed) return;
-      setGpu(renderDevice(gl.getContext()));
+      const context = gl.getContext() as WebGL2RenderingContext;
+      setGpu(renderDevice(context));
+      setTextureTier(selectTextureTier(context));
       setRendererFailure((previous) => (previous === rendererAttempt.map ? undefined : previous));
     },
     [rendererAttempt],
@@ -396,7 +399,6 @@ export default function Scene({
       ? 0
       : unavailableEquipment;
   const [smokeUnavailable, setSmokeUnavailable] = useState(false);
-  const textureTier = useMemo(deviceTextureTier, []);
   const surface = mapSurface({
     sample: Boolean(data.sample),
     requested2D: mode === '2d',
@@ -601,7 +603,7 @@ export default function Scene({
                 />
               )}
               {settings.performanceOverlay && !preview && <PerformanceProbe />}
-              {!probingGpu && (
+              {!probingGpu && (data.sample || textureTier) && (
                 <EquipmentFire
                   data={data}
                   tick={tick}

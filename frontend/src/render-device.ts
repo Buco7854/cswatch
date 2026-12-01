@@ -22,8 +22,9 @@ export function renderDevice(gl: WebGLRenderingContext | WebGL2RenderingContext)
   return 'unknown';
 }
 
-export const MOBILE_VIEWER_QUERY =
-  '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))';
+const touchOnly = '(pointer: coarse) and (not (any-pointer: fine))';
+export const COMPACT_PANEL_QUERY = `(max-width: 540px), ${touchOnly} and (max-height: 560px)`;
+export const MOBILE_VIEWER_QUERY = `${touchOnly} and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))`;
 
 export function autoLowDetail(gpu: RenderDevice | undefined, mobile: boolean) {
   return mobile || gpu === 'software' || gpu === 'limited';

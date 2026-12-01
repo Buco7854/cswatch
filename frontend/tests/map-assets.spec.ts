@@ -166,6 +166,7 @@ test('a GPU with 16 fragment texture units keeps the desktop tier and draws the 
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1280, height: 600 });
   await setRendererEvidence(page, 'ANGLE (Intel, Intel UHD Graphics)');
+  await hideTextureExtensions(page, /^EXT_color_buffer_half_float$/);
   // ANGLE on D3D11 and Metal report 16.
   await page.addInitScript(() => {
     const gl = WebGL2RenderingContext.prototype;
@@ -181,6 +182,17 @@ test('a GPU with 16 fragment texture units keeps the desktop tier and draws the 
   await expect(page.locator('.scene')).toHaveAttribute('data-map-tier', 'desktop');
   await expect(page.locator('.scene')).toHaveAttribute('data-map-model-state', 'ready');
   await expect(page.locator('.map-failure, [data-map-failure]')).toHaveCount(0);
+  // 1280 × 600 logical pixels at 150% browser zoom.
+  await page.setViewportSize({ width: 853, height: 400 });
+  await expect(page.locator('.scene')).toHaveAttribute('data-quality', 'high');
+  const players = page.getByRole('button', { name: 'Players', exact: true });
+  if (await players.isVisible()) await players.click();
+  else {
+    await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Players', exact: true }).click();
+  }
+  await expect(page.locator('.viewer-drawer')).toBeVisible();
+  await expect(page.locator('.viewer-drawer')).not.toHaveAttribute('aria-modal', 'true');
   expect(errors).toEqual([]);
 });
 
