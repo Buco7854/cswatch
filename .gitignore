@@ -27,3 +27,8 @@ playwright-report/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# Documentation site
+website/.generated/
+website/.docusaurus/
+website/build/

@@ -1,0 +1,325 @@
+/* The documentation wears the app's identity: the same tokens as frontend/src/brand.css and
+   ui.css (ground, surface, raised, text, signal, border, focus ring), IBM Plex Sans for text,
+   Barlow Condensed for headings, 6 px control radius, dark and light themes. */
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-400-italic.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+
+:root {
+  --ground: #eff3f0;
+  --surface: #fff;
+  --raised: #e5ece7;
+  --text: #15221d;
+  --muted: #4b6055;
+  --faint: #526a5c;
+  --border: #cbd8d0;
+  --control: #99b2a4;
+  --signal: #136b57;
+  --focus-ring: #3d9480;
+  --focus-halo: rgb(61 148 128 / 0.16);
+  --control-radius: 6px;
+
+  --ifm-color-primary: #136b57;
+  --ifm-color-primary-dark: #116050;
+  --ifm-color-primary-darker: #105b4a;
+  --ifm-color-primary-darkest: #0d4b3d;
+  --ifm-color-primary-light: #157660;
+  --ifm-color-primary-lighter: #167b65;
+  --ifm-color-primary-lightest: #1a8f75;
+
+  --ifm-font-family-base: 'IBM Plex Sans', system-ui, sans-serif;
+  --ifm-heading-font-family: 'Barlow Condensed', 'IBM Plex Sans', sans-serif;
+  --ifm-font-family-monospace:
+    ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  --ifm-font-size-base: 16px;
+  --ifm-line-height-base: 1.6;
+  --ifm-heading-font-weight: 600;
+  --ifm-code-font-size: 88%;
+  --ifm-global-radius: var(--control-radius);
+  --ifm-code-border-radius: 4px;
+  --ifm-pre-border-radius: var(--control-radius);
+  --ifm-card-border-radius: 8px;
+
+  --ifm-background-color: var(--ground);
+  --ifm-background-surface-color: var(--ground);
+  --ifm-font-color-base: var(--text);
+  --ifm-heading-color: var(--text);
+  --ifm-color-content: var(--text);
+  --ifm-color-content-secondary: var(--muted);
+  --ifm-link-color: var(--signal);
+  --ifm-link-hover-color: var(--signal);
+  --ifm-hr-border-color: var(--border);
+  --ifm-toc-border-color: var(--border);
+  --ifm-table-border-color: var(--border);
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: var(--surface);
+  --ifm-code-background: var(--raised);
+  --ifm-pre-background: var(--surface);
+  --ifm-navbar-background-color: var(--ground);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-height: 64px;
+  --ifm-navbar-link-color: var(--muted);
+  --ifm-navbar-link-hover-color: var(--text);
+  --ifm-navbar-link-active-color: var(--text);
+  --ifm-menu-color: var(--muted);
+  --ifm-menu-color-active: var(--text);
+  --ifm-menu-color-background-active: var(--raised);
+  --ifm-menu-color-background-hover: var(--raised);
+  --ifm-footer-background-color: var(--ground);
+  --ifm-footer-color: var(--faint);
+  --ifm-footer-link-color: var(--muted);
+  --ifm-footer-link-hover-color: var(--text);
+  --ifm-footer-title-color: var(--text);
+  --ifm-dropdown-background-color: var(--surface);
+  --ifm-color-emphasis-100: var(--raised);
+  --ifm-color-emphasis-200: var(--border);
+  --ifm-color-emphasis-300: var(--border);
+  --docusaurus-highlighted-code-line-bg: rgb(19 107 87 / 0.12);
+  --docusaurus-collapse-button-bg-hover: var(--raised);
+}
+
+[data-theme='dark'] {
+  --ground: #0d1011;
+  --surface: #151a1b;
+  --raised: #1e2526;
+  --text: #f1f4ef;
+  --muted: #b4bfbc;
+  --faint: #a0afaa;
+  --border: #2b3737;
+  --control: #50625d;
+  --signal: #83e2cd;
+  --focus-ring: #9eddd0;
+  --focus-halo: rgb(158 221 208 / 0.2);
+
+  --ifm-color-primary: #83e2cd;
+  --ifm-color-primary-dark: #6bdcc3;
+  --ifm-color-primary-darker: #5fd8bd;
+  --ifm-color-primary-darkest: #3ccfaf;
+  --ifm-color-primary-light: #9be8d7;
+  --ifm-color-primary-lighter: #a7ebdc;
+  --ifm-color-primary-lightest: #c9f3ea;
+  --docusaurus-highlighted-code-line-bg: rgb(131 226 205 / 0.1);
+}
+
+html {
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keyboard focus: the app's ring, just outside the control. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+input:focus-visible {
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--focus-halo);
+}
+
+/* Headings */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.markdown h1:first-child {
+  --ifm-h1-font-size: 2.75rem;
+  line-height: 1.06;
+  margin-bottom: 1.25rem;
+}
+.markdown h2 {
+  --ifm-h2-font-size: 1.9rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.markdown h3 {
+  --ifm-h3-font-size: 1.4rem;
+  margin-top: 1.75rem;
+}
+.markdown h4 {
+  font-family: var(--ifm-font-family-base);
+  font-weight: 600;
+}
+.markdown > p:first-of-type {
+  color: var(--muted);
+  font-size: 1.075rem;
+}
+
+/* Navbar: the app's header. */
+.navbar {
+  border-bottom: 1px solid var(--border);
+  padding-inline: clamp(16px, 3vw, 32px);
+}
+.navbar__brand {
+  gap: 2px;
+}
+.navbar__logo {
+  height: 26px;
+}
+.navbar__title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.navbar__link {
+  font-weight: 500;
+  font-size: 15px;
+}
+.navbar__link--active {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--signal);
+  border-radius: 0;
+}
+.navbar__items--right .navbar__link--active {
+  box-shadow: none;
+}
+
+/* Sidebar */
+.theme-doc-sidebar-container {
+  border-inline-end-color: var(--border) !important;
+}
+.menu {
+  font-size: 15px;
+  padding-top: 1rem !important;
+}
+.menu__list-item-collapsible,
+.menu__link {
+  border-radius: var(--control-radius);
+}
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible .menu__link {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.theme-doc-sidebar-item-category-level-1 + .theme-doc-sidebar-item-category-level-1 {
+  margin-top: 0.75rem;
+}
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible,
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible .menu__link {
+  background: none !important;
+  box-shadow: none !important;
+}
+.menu__link--active:not(.menu__link--sublist) {
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--signal);
+}
+
+/* Content blocks */
+.markdown table {
+  display: table;
+  width: 100%;
+  font-size: 0.92rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  overflow: hidden;
+}
+@media (max-width: 996px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+.markdown table th,
+.markdown table td {
+  border-width: 0 0 1px;
+  padding: 0.55rem 0.8rem;
+  vertical-align: top;
+}
+.markdown table tr:last-child td {
+  border-bottom-width: 0;
+}
+.markdown table thead tr {
+  border-bottom: 0;
+}
+.markdown table tr {
+  border-top: 0;
+}
+.markdown table th {
+  font-weight: 600;
+  text-align: start;
+}
+code {
+  border: 0;
+  overflow-wrap: anywhere;
+}
+pre code {
+  overflow-wrap: normal;
+}
+.theme-code-block {
+  border: 1px solid var(--border);
+  box-shadow: none !important;
+}
+/* Phone captures keep a phone's width. */
+.markdown img[src*='/phone-'] {
+  max-width: 320px;
+}
+.markdown img {
+  display: block;
+  margin-block: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.markdown blockquote {
+  border-inline-start-color: var(--signal);
+  color: var(--muted);
+}
+.table-of-contents__link--active {
+  color: var(--text);
+  font-weight: 500;
+}
+.pagination-nav__link {
+  border-color: var(--border);
+  border-radius: 8px;
+}
+.pagination-nav__link:hover {
+  border-color: var(--signal);
+}
+.theme-edit-this-page {
+  font-size: 14px;
+}
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.footer__copyright {
+  max-width: 760px;
+  margin-inline: auto;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--faint);
+}
+.footer__title {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Mermaid diagrams sit on the surface like code. */
+.docusaurus-mermaid-container {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: var(--ifm-leading);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

@@ -3,10 +3,10 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    # Documentation-only changes skip the workflow (path filters do not apply to tag pushes).
-    paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
+    # Documentation and docs-site changes skip the workflow (path filters do not apply to tag pushes).
+    paths-ignore: ['docs/**', '**/*.md', 'LICENSE', 'website/**', '.github/workflows/docs.yaml']
   pull_request:
-    paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
+    paths-ignore: ['docs/**', '**/*.md', 'LICENSE', 'website/**', '.github/workflows/docs.yaml']
   schedule:
     - cron: '23 4 1 * *'
   workflow_dispatch:
