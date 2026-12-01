@@ -528,6 +528,7 @@ export async function createApp(
       ].map((k) => [k, row[k]]),
     ),
     source: row.source_ref?.startsWith('steam:') ? 'steam' : row.source,
+    public: Boolean(row.public),
     owned: row.owner_id === uid,
     guest_owned: row.owner_id === guestId,
     expires_at:

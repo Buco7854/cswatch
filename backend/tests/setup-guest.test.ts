@@ -596,7 +596,7 @@ test('guest uploads use expiring private ownership with CSRF, isolation, bounded
     );
     const own = (await f.app.inject({ url: `/api/demos/${id}`, headers: { host, cookie } })).json();
     assert.equal(own.name, longDemoName.slice(0, 116) + '.DEM');
-    assert.equal(own.public, 0);
+    assert.equal(own.public, false);
     assert.equal(own.owned, false);
     assert.equal(own.guest_owned, true);
     assert.equal(own.expires_at, created.json().expires_at);
