@@ -112,18 +112,24 @@ async function startServer(port, dataDir, withAdmin = true) {
     stdio: ['ignore', 'inherit', 'inherit'],
     env: { ...env, WORKER_ROLE: 'parse' },
   });
-  server.on('exit', () => worker.kill());
+  // Stops both processes; called before the script exits, also on failure.
+  const stop = () => {
+    server.kill();
+    worker.kill();
+  };
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
-    if (server.exitCode !== null) throw new Error('The server exited during start-up.');
+    if (server.exitCode !== null) {
+      stop();
+      throw new Error('The server exited during start-up.');
+    }
     try {
       const response = await fetch(`${origin}/api/health`);
-      if (response.ok) return { origin, server };
+      if (response.ok) return { origin, stop };
     } catch {}
     await new Promise((done) => setTimeout(done, 250));
   }
-  server.kill();
-  worker.kill();
+  stop();
   throw new Error('The server did not become healthy within 30 s.');
 }
 
@@ -509,7 +515,7 @@ const scenes = {
   async setup(browser) {
     // A second instance without an administrator shows first-run enrollment.
     const dataDir = mkdtempSync(join(tmpdir(), 'cswatch-docs-setup-'));
-    const { origin, server } = await startServer(await freePort(), dataDir, false);
+    const { origin, stop } = await startServer(await freePort(), dataDir, false);
     try {
       const page = await (await context(browser, origin, { theme: 'light' })).newPage();
       await page.goto('/setup');
@@ -517,7 +523,7 @@ const scenes = {
       await save(page, 'setup');
       await page.context().close();
     } finally {
-      server.kill();
+      stop();
       rmSync(dataDir, { recursive: true, force: true });
     }
   },
@@ -663,7 +669,7 @@ const scenes = {
 
 mkdirSync(out, { recursive: true });
 const dataDir = mkdtempSync(join(tmpdir(), 'cswatch-docs-capture-'));
-const { origin, server } = await startServer(await freePort(), dataDir);
+const { origin, stop } = await startServer(await freePort(), dataDir);
 const browser = await chromium.launch({
   args: [
     '--no-sandbox',
@@ -682,6 +688,6 @@ try {
   }
 } finally {
   await browser.close();
-  server.kill();
+  stop();
   rmSync(dataDir, { recursive: true, force: true });
 }
