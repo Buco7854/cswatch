@@ -44,7 +44,7 @@ function addressForVerification(db: Store, userId: string): Address | undefined 
 function addressForRecovery(db: Store, email: string): Address | undefined {
   return db.one(
     `SELECT id,email,email_revision,auth_generation FROM users u
-     WHERE email=? COLLATE NOCASE AND email_verified_at IS NOT NULL
+     WHERE email=? COLLATE NOCASE AND email_verified_at IS NOT NULL AND setup_pending=0
      AND NOT EXISTS(SELECT 1 FROM guest_sessions g WHERE g.owner_id=u.id)
      AND NOT EXISTS(SELECT 1 FROM password_resets p WHERE p.user_id=u.id
        AND p.generation=u.auth_generation AND p.expires_at>?)

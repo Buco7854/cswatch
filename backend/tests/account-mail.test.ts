@@ -598,6 +598,38 @@ test('SMTP verifies the relay hostname and account mail shuts down with a stalle
   assert.equal(f.smtp.delivered.length, 0);
 });
 
+test('marking a pending address verified sends no mail and keeps activation behind a setup link', async (t) => {
+  const f = await fixture(t);
+  await f.configure(true);
+  const email = 'pending@example.test';
+  const id = 'a'.repeat(32);
+  f.db.run(
+    'INSERT INTO users(id,username,created_at,email,setup_pending) VALUES(?,?,0,?,1)',
+    id,
+    'pending',
+    email,
+  );
+  const actions = (action: string) =>
+    f.post('admin/users/' + id + '/actions', f.headers, { action, expected_email: email });
+  assert.equal((await actions('verify-email')).statusCode, 200);
+  const browser = await f.bootstrap();
+  await f.post('auth/recover/request', browser, { email });
+  // Drain a subsequent eligible request through the same relay.
+  const active = 'active@example.test';
+  f.db.run(
+    'INSERT INTO users(id,username,created_at,email,email_verified_at) VALUES(?,?,0,?,?)',
+    'active',
+    'active',
+    active,
+    now(),
+  );
+  await f.post('auth/recover/request', browser, { email: active });
+  await f.codeAt(1, 'recover', active);
+  assert.equal(f.db.one('SELECT 1 FROM email_recovery_codes WHERE user_id=?', id), undefined);
+  assert.equal((await actions('unverify-email')).statusCode, 200);
+  assert.equal(f.smtp.connections(), 1);
+});
+
 test('an administrator can email a setup link that proves the address and reports relay refusals', async (t) => {
   const f = await fixture(t);
   const create = (username: string, email: string) =>

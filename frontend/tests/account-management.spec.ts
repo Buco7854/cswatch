@@ -195,6 +195,28 @@ test('account email and sessions, administrative reset audit, and browser-bound 
     await expect(
       admin.getByRole('button', { name: 'Change email address', exact: true }),
     ).toBeDisabled();
+    const more = admin.getByRole('button', { name: 'More actions for ' + username });
+    await more.click();
+    await admin.getByRole('menuitem', { name: 'Mark email verified' }).click();
+    const verification = admin.getByRole('dialog', {
+      name: 'Mark email verified for ' + username + '?',
+    });
+    await expect(verification).toContainText('Reset links can be sent to ' + adminEmail);
+    await verification.getByRole('button', { name: 'Cancel' }).click();
+    await expect(more).toBeFocused();
+    for (const [label, status] of [
+      ['Mark email verified', 'Verified email address'],
+      ['Mark email unverified', 'Unverified email address'],
+    ]) {
+      await more.click();
+      const menu = admin.getByRole('menu');
+      await expect(menu.getByRole('menuitem')).toHaveCount(1);
+      await menu.getByRole('menuitem', { name: label }).click();
+      const confirm = admin.getByRole('dialog', { name: label + ' for ' + username + '?' });
+      await expect(confirm).toContainText(adminEmail);
+      await confirm.getByRole('button', { name: label, exact: true }).click();
+      await expect(admin.getByText(status, { exact: true })).toBeVisible();
+    }
     await member.goto('/account');
     await expect(member.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
     await login(other, memberEmail, oldPassword);

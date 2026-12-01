@@ -115,6 +115,88 @@ async function fixture(
   return { app, routes, db, config, root, owner, admin, user, passkey, session, inject, action };
 }
 
+test('changing email verification requires a fresh authorized administrator and the confirmed address', async (t) => {
+  const f = await fixture(t, { MFA_REQUIRED_ROLES: 'none' });
+  const member = f.user('verification-member');
+  const email = 'member@example.test';
+  const verify = { action: 'verify-email', expected_email: email };
+  const unverify = { action: 'unverify-email', expected_email: email };
+  assert.equal((await f.action(member, { ...verify, expected_email: null })).statusCode, 409);
+  f.db.run('UPDATE users SET email=?,email_verification_required=1 WHERE id=?', email, member);
+  const memberSession = f.session(member);
+  for (const headers of [
+    memberSession,
+    f.session(f.owner, 'challenge'),
+    f.session(f.owner, 'full', true),
+    { ...f.admin, origin: 'https://other.invalid' },
+    { ...f.admin, 'x-csrf-token': token() },
+  ])
+    assert.equal((await f.action(member, verify, headers)).statusCode, 403);
+  assert.equal(
+    (await f.action(member, { ...verify, expected_email: 'stale@example.test' })).statusCode,
+    409,
+  );
+  const status = () =>
+    f.db.one(
+      'SELECT email_verified_at,email_verification_required,email_revision FROM users WHERE id=?',
+      member,
+    )!;
+  assert.equal(status().email_verified_at, null);
+  const verificationCode = () =>
+    f.db.run(
+      'INSERT INTO email_verifications VALUES(?,?,?,?,?)',
+      member,
+      token(),
+      status().email_revision,
+      now(),
+      now() + 600,
+    );
+  verificationCode();
+  assert.equal((await f.action(member, verify)).statusCode, 200);
+  assert.ok(status().email_verified_at);
+  assert.equal(status().email_verification_required, 0);
+  assert.equal(f.db.one('SELECT 1 FROM sessions WHERE user_id=?', member), undefined);
+  assert.equal(f.db.one('SELECT 1 FROM email_verifications WHERE user_id=?', member), undefined);
+  issuePasswordReset(f.db, member, { emailed: true });
+  verificationCode();
+  f.db.run(
+    'INSERT INTO email_recovery_codes VALUES(?,?,?,?,?)',
+    member,
+    token(),
+    1,
+    status().email_revision,
+    now() + 600,
+  );
+  const revision = status().email_revision;
+  assert.equal((await f.action(member, unverify)).statusCode, 200);
+  assert.equal(status().email_verified_at, null);
+  assert.equal(status().email_revision, revision + 1);
+  for (const table of ['email_verifications', 'email_recovery_codes', 'password_resets'])
+    assert.equal(f.db.one(`SELECT 1 FROM ${table} WHERE user_id=?`, member), undefined);
+  for (const { action } of [verify, unverify])
+    assert.equal(
+      f.db.one(
+        "SELECT count(*) AS n FROM audit WHERE actor=? AND target=? AND action=? AND outcome='success'",
+        f.owner,
+        member,
+        'admin.user.' + action,
+      )?.n,
+      1,
+    );
+
+  // The same role rule permits an administrator to act on their own or a peer's address.
+  for (const id of [f.owner, f.user('verification-peer', 'admin')]) {
+    const address = id + '@example.test';
+    f.db.run('UPDATE users SET email=? WHERE id=?', address, id);
+    issuePasswordReset(f.db, id);
+    for (const { action } of [verify, unverify])
+      assert.equal((await f.action(id, { action, expected_email: address })).statusCode, 200);
+    assert.ok(
+      f.db.one('SELECT 1 FROM password_resets WHERE user_id=? AND email_revision IS NULL', id),
+    );
+  }
+});
+
 test('a bound administrative action signals loss of its original session', async (t) => {
   const f = await fixture(t, { MFA_REQUIRED_ROLES: 'none' });
   const headers = { ...f.admin, 'x-session-context': f.admin['x-csrf-token'] };

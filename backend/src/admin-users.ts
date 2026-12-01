@@ -39,6 +39,8 @@ const accountScope = 'NOT EXISTS (SELECT 1 FROM guest_sessions g WHERE g.owner_i
 const actions = [
   'change-role',
   'change-email',
+  'verify-email',
+  'unverify-email',
   'sign-out',
   'reset-password',
   'reset-totp',
@@ -61,6 +63,8 @@ const setupActions: readonly Action[] = [
 const pendingActions: readonly Action[] = [
   'change-role',
   'change-email',
+  'verify-email',
+  'unverify-email',
   'delete',
   ...setupActions,
 ];
@@ -82,7 +86,11 @@ const actionBody = z
   .strict()
   .refine((body) => (body.action === 'change-role') === (body.role !== undefined))
   .refine((body) => (body.action === 'change-email') === (body.email !== undefined))
-  .refine((body) => (body.action === 'change-email') === (body.expected_email !== undefined));
+  .refine(
+    (body) =>
+      ['change-email', 'verify-email', 'unverify-email'].includes(body.action) ===
+      (body.expected_email !== undefined),
+  );
 
 function account(db: Store, id: string) {
   const user = db.one(
@@ -179,7 +187,11 @@ function applyAccountAction(
     const code = issuePasswordReset(db, id, { purpose: 'setup', emailed });
     return { ok: true, setup: { code, emailed, expiresInMs: issuedResetLifetimeMs(db, id) } };
   }
-  if (body.action === 'change-email') {
+  if (
+    body.action === 'change-email' ||
+    body.action === 'verify-email' ||
+    body.action === 'unverify-email'
+  ) {
     if (prior.email !== body.expected_email)
       throw new HttpError(
         409,
@@ -187,6 +199,32 @@ function applyAccountAction(
         undefined,
         'email_changed',
       );
+    if (body.action !== 'change-email') {
+      requireGrant(actor, prior.role);
+      if (!prior.email)
+        throw new HttpError(409, 'This account has no email address.', undefined, 'email_missing');
+      const verified = body.action === 'verify-email';
+      if (verified === (prior.email_verified_at !== null)) return { ok: true };
+      db.run('DELETE FROM email_verifications WHERE user_id=?', id);
+      if (verified) {
+        // Limited signup sessions cannot inherit full access from an operator's proof.
+        if (db.one('SELECT 1 FROM users WHERE id=? AND email_verification_required=1', id))
+          revokeUserSessions(db, id);
+        db.run(
+          'UPDATE users SET email_verified_at=?,email_verification_required=0 WHERE id=?',
+          now(),
+          id,
+        );
+      } else {
+        db.run(
+          'UPDATE users SET email_verified_at=NULL,email_revision=email_revision+1 WHERE id=?',
+          id,
+        );
+        db.run('DELETE FROM email_recovery_codes WHERE user_id=?', id);
+        db.run('DELETE FROM password_resets WHERE user_id=? AND email_revision IS NOT NULL', id);
+      }
+      return { ok: true };
+    }
     const emailChanged = changeAccountEmail(db, id, body.email!);
     if (emailChanged) revokeUserSessions(db, id);
     return { ok: true, email_changed: emailChanged };
