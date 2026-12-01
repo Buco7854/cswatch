@@ -2,6 +2,12 @@
 
 How to sign in, keep your account secure, manage sessions and linked services, and choose language and theme. The technical security contract is in [account security](ACCOUNT-SECURITY.md).
 
+## Creating an account
+
+If the instance allows new registrations, choose **New here? Create an account** on the sign-in page. Enter a **Display name**, an **Email address** and a **Password** of at least 12 characters, then choose **Create account**.
+
+cswatch then shows **Save your sign-in name**: the username it assigned to your account. Copy it and choose **Continue**. You can sign in with that username or your email address. If the instance sends email, open the verification link sent to your address before you continue. When registrations are closed, an administrator creates your account and gives you a setup link instead.
+
 ## Signing in
 
 The sign-in page offers the methods the instance allows:
@@ -17,7 +23,7 @@ If your account has a second factor, cswatch asks for it after your password or 
 Choose **Recover your account** on the sign-in page:
 
 - If the instance sends email and your address is verified, request a reset link. It lasts ten minutes.
-- Otherwise, ask an administrator or the operator for a one-time reset code, and enter it with **or use a reset code**.
+- Otherwise, ask an administrator for a one-time recovery link, or the operator for a reset code, which you enter as the **Password reset code**.
 
 A reset changes only your password. Your passkeys and authenticator app keep working, and you still need one of them to finish signing in.
 
@@ -31,7 +37,7 @@ Some changes ask you to **Confirm your identity** first, with your password, a p
 
 **Your account** shows your display name, your role and **Your sign-in username**, which you can copy. You can't change your display name here.
 
-**Change email address** replaces your address. If the instance sends email, a new or unverified address needs confirming: choose **Send verification email**, open the link while signed in, then choose **Confirm email**. Email recovery only works with a verified address.
+Use **Change email address**, then **Save email address**, to replace your address. If the instance sends email, a new or unverified address needs confirming: choose **Send verification email**, open the link while signed in, then choose **Confirm email**. Email recovery only works with a verified address.
 
 ## Password
 

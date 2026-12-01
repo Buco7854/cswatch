@@ -96,10 +96,10 @@ For unattended installs, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` (and optional
 
 ## First upload
 
-1. Sign in and open **Library**, then choose or drop a `.dem` or `.dem.zst` file in the upload area.
-2. The worker parses it in the sandbox; the row shows its progress.
-3. As soon as the parser has read the header, the `assets` service starts preparing that map. The first time, this takes 2–6 minutes on a small server; the viewer shows each phase while it waits and offers the 2D map meanwhile.
-4. Open the demo. It starts in a living player's first-person view at the first live round.
+1. Sign in, open **Demo library** and choose **Add a demo**, then choose or drop a `.dem` or `.dem.zst` file.
+2. When the file has been sent, the viewer opens and shows the processing state while the worker parses the demo in the sandbox. The library's **Status** column shows it too.
+3. As soon as the parser has read the header, the `assets` service starts preparing that map. The first time, this takes 2–6 minutes on a small server; the viewer shows each phase while it waits, and **Open timeline** starts reviewing on the 2D map meanwhile.
+4. The demo opens paused, in a living player's first-person view at the first live round.
 
 ![The Add a demo dialog in the library](images/library-upload.webp)
 

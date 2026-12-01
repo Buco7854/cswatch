@@ -26,7 +26,7 @@ Your notes are under **Key moments → Your notes**. Select a note to jump to it
 
 - Your notes are visible only to you. The owner of a shared demo can't read your notes, and you can't read theirs.
 - Deleting a demo deletes everyone's notes on it.
-- Without an account, **Add note** asks you to sign in. Guest uploads can't have notes.
+- Without an account, **Save note** asks you to sign in. Guest uploads can't have notes.
 
 ## Sharing a demo
 

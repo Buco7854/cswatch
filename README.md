@@ -50,7 +50,7 @@ docker compose up -d
 
 1. Point your reverse proxy at port 8000 on the Docker host. Keep the original `Host` header, allow request bodies up to `MAX_UPLOAD_MB` (512 MB by default), and set `TRUSTED_PROXY_IPS` to the proxy's address if it forwards client IPs.
 2. Open `APP_URL/setup` and enter the one-time code from `docker compose exec web cat /data/setup-token` to create the first administrator. (Or set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env` before the first start. There is no default password.)
-3. Upload a demo. Its map starts preparing as soon as the upload finishes.
+3. Upload a demo. Its map starts preparing as soon as the parser has read the demo's header.
 
 More: [install guide](docs/GETTING-STARTED.md), [access setup](docs/ACCESS-SETUP.md).
 

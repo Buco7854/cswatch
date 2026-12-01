@@ -23,7 +23,7 @@ A separate worker reads each demo. You can leave the page while it works. The li
 
 | Status           | Meaning                                                                                          |
 | ---------------- | ------------------------------------------------------------------------------------------------ |
-| `uploading`      | The file is still being sent.                                                                    |
+| **Uploading**    | The file is still being sent.                                                                    |
 | **In queue**     | Waiting for the worker.                                                                          |
 | **Processing…**  | The worker is reading the match.                                                                 |
 | **Watch**        | Ready. Select the row to open the viewer.                                                        |

@@ -12,7 +12,7 @@ Administrators find **Administration** in the account menu, at `/admin`. It has 
 
 ## Instance settings
 
-### Access and providers
+### Access & providers
 
 Each policy is a switch. If its environment variable is set, the environment value wins: the switch is locked and shows **Managed by environment**. Remove the variable to control the policy here. Choose **Save settings** to apply your changes.
 
@@ -97,4 +97,4 @@ Anyone with shell access to the host can run `backend/src/cli.ts` in the web con
 | `encryption-key change`         | Re-encrypts saved secrets with the current key. Stop the web service first.                                                                              |
 | `encryption-key forget [--yes]` | Counts saved secrets the current key can't open. With `--yes`, removes them.                                                                             |
 
-The owner enters a recovery code under **Recover your account → or use a reset code**. A reset that would leave no administrator able to sign in is refused: create another administrator first. Commands that change data are recorded under **Security events**. The encryption key commands are explained in [encryption key](ACCESS-SETUP.md#encryption-key).
+The owner enters a recovery code as the **Password reset code** under **Recover your account**. A reset that would leave no administrator able to sign in is refused: create another administrator first. Commands that change data are recorded under **Security events**. The encryption key commands are explained in [encryption key](ACCESS-SETUP.md#encryption-key).
