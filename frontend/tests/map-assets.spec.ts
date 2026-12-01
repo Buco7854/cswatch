@@ -182,6 +182,13 @@ test('a GPU with 16 fragment texture units keeps the desktop tier and draws the 
   await expect(page.locator('.scene')).toHaveAttribute('data-map-tier', 'desktop');
   await expect(page.locator('.scene')).toHaveAttribute('data-map-model-state', 'ready');
   await expect(page.locator('.map-failure, [data-map-failure]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await selectOptionsCategory(page, 'Performance');
+  await page.getByRole('switch', { name: /^Performance overlay/ }).check();
+  await page.getByRole('button', { name: 'Close viewer options' }).click();
+  const monitor = page.getByRole('region', { name: 'Performance overlay' });
+  await expect(monitor.getByText('Desktop · Integrated GPU')).toBeVisible();
+  await expect(monitor.getByText('Map tier').locator('+ dd')).toHaveText('Desktop');
   // 1280 × 600 logical pixels at 150% browser zoom.
   await page.setViewportSize({ width: 853, height: 400 });
   await expect(page.locator('.scene')).toHaveAttribute('data-quality', 'high');
