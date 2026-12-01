@@ -1,7 +1,8 @@
 import { t, locale } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { Search, RefreshCw, Globe, Upload, Play, Trash2, X } from 'lucide-react';
+import { Search, RefreshCw, Globe, Upload, Play, Trash2, X, ListX } from 'lucide-react';
+import { api } from '../api';
 import { useApp } from '../context';
 import { useDeleteDemo } from '../demo-deletion';
 import { captureFocusReturn, focusMovedSince, type FocusReturnContext } from '../focus-return';
@@ -33,7 +34,7 @@ export default function Library({ activity }: { activity: MatchActivity }) {
   const addDemo = useRef<HTMLButtonElement>(null);
   const uploadTrigger = useRef<HTMLElement | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
-  const tabs: ('mine' | MatchSource)[] = ['mine'];
+  const tabs: ('mine' | 'shared' | MatchSource)[] = ['mine', 'shared'];
   if (user?.match_sources?.faceit) tabs.push('faceit');
   if (user?.match_sources?.steam) tabs.push('steam');
   const requested = params.get('source');
@@ -42,11 +43,13 @@ export default function Library({ activity }: { activity: MatchActivity }) {
       ? 'faceit'
       : requested === 'steam' && tabs.includes('steam')
         ? 'steam'
-        : 'mine';
+        : !requested && params.get('tab') === 'shared'
+          ? 'shared'
+          : 'mine';
   const unavailable = !!requested && active === 'mine';
   function selectTab(tab: typeof active) {
     if (tab === active && !unavailable) return;
-    setParams(tab === 'mine' ? {} : { source: tab });
+    setParams(tab === 'mine' ? {} : tab === 'shared' ? { tab } : { source: tab });
   }
   const uploadRequested = params.get('upload') === '1';
   useEffect(() => {
@@ -124,8 +127,16 @@ export default function Library({ activity }: { activity: MatchActivity }) {
             tabIndex={tab === active ? 0 : -1}
             onClick={() => selectTab(tab)}
           >
-            {tab !== 'mine' && <ProviderLogo provider={tab} />}
-            {t(tab === 'mine' ? 'My demos' : tab === 'steam' ? 'Steam' : 'FACEIT')}
+            {tab !== 'mine' && tab !== 'shared' && <ProviderLogo provider={tab} />}
+            {t(
+              tab === 'mine'
+                ? 'My demos'
+                : tab === 'shared'
+                  ? 'Shared with me'
+                  : tab === 'steam'
+                    ? 'Steam'
+                    : 'FACEIT',
+            )}
           </button>
         ))}
       </div>
@@ -144,8 +155,8 @@ export default function Library({ activity }: { activity: MatchActivity }) {
           hidden={tab !== active}
         >
           {tab === active &&
-            (tab === 'mine' ? (
-              <MyDemos />
+            (tab === 'mine' || tab === 'shared' ? (
+              <DemoList list={tab} />
             ) : (
               <ProviderMatches
                 source={tab}
@@ -166,13 +177,20 @@ export default function Library({ activity }: { activity: MatchActivity }) {
   );
 }
 
-function MyDemos() {
+/** My demos, or the shared demos this member has opened ("Shared with me"). */
+function DemoList({ list }: { list: 'mine' | 'shared' }) {
   const { user, config, notify } = useApp();
+  const shared = list === 'shared';
   const [source, setSource] = useState('');
   const [search, setSearch] = useState('');
   const [deleting, setDeleting] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
-  const { demos, total, loading, error, more, load } = useDemoLibrary(user?.id, search, source);
+  const { demos, total, loading, error, more, load } = useDemoLibrary(
+    user?.id,
+    search,
+    source,
+    list,
+  );
   const deleteDemo = useDeleteDemo();
   const latestLoad = useRef(load);
   latestLoad.current = load;
@@ -200,6 +218,26 @@ function MyDemos() {
       )
         return;
       notify(t('Demo deleted.'));
+      await latestLoad.current();
+      if (scope.active) returnFocus(searchInput.current, focusReturn);
+    } catch (error) {
+      if (scope.active) notify(t((error as Error).message));
+    } finally {
+      scope.pending = false;
+      if (scope.active) setDeleting(false);
+    }
+  }
+  /** Removes a shared demo from this member's list; the demo itself is untouched. */
+  async function forget(demo: Demo) {
+    const scope = deletion.current;
+    if (demo.owned || scope.pending) return;
+    scope.pending = true;
+    setDeleting(true);
+    const focusReturn = captureFocusReturn();
+    try {
+      await api('/api/shared-demos/' + demo.id, { method: 'DELETE' });
+      if (!scope.active) return;
+      notify(t('Removed from list.'));
       await latestLoad.current();
       if (scope.active) returnFocus(searchInput.current, focusReturn);
     } catch (error) {
@@ -285,7 +323,11 @@ function MyDemos() {
             </div>
             {demos.map((demo) => (
               <div className="demo-row-shell" key={demo.id}>
-                <Link className="demo-row" to={'/watch/' + demo.id} state={{ from: '/library' }}>
+                <Link
+                  className="demo-row"
+                  to={'/watch/' + demo.id}
+                  state={{ from: shared ? '/library?tab=shared' : '/library' }}
+                >
                   <div className="match-name">
                     <MapThumbnail map={demo.map} />
                     <span>
@@ -310,8 +352,8 @@ function MyDemos() {
                             ? 'Steam'
                             : 'Upload',
                       )}
-                      {/* Private is the default; only a shared demo carries a badge. */}
-                      {demo.public && (
+                      {/* Private is the default; only a demo you shared carries a badge. */}
+                      {demo.public && demo.owned && (
                         <small>
                           <Globe size={12} aria-hidden="true" />
                           {t(config.public_access ? 'Public' : 'Shared')}
@@ -350,28 +392,48 @@ function MyDemos() {
                     )}
                   </span>
                 </Link>
-                {demo.owned && (
+                {shared && !demo.owned ? (
                   <MoreActions
                     className="demo-more"
                     id={'demo-more-' + demo.id}
                     label={t('More actions for {{v0}}', { v0: demo.name })}
                     items={[
                       {
-                        id: 'delete',
-                        label: t('Delete demo'),
-                        icon: <Trash2 size={16} aria-hidden="true" />,
-                        danger: true,
-                        disabled:
-                          deleting || demo.status === 'uploading' || demo.status === 'processing',
+                        id: 'forget',
+                        label: t('Remove from list'),
+                        icon: <ListX size={16} aria-hidden="true" />,
+                        disabled: deleting,
                         onSelect: () => {
-                          // The confirmation returns to the row's menu button; when the row
-                          // goes away, focus moves on to search.
                           document.getElementById('demo-more-' + demo.id)?.focus();
-                          void remove(demo);
+                          void forget(demo);
                         },
                       },
                     ]}
                   />
+                ) : (
+                  demo.owned && (
+                    <MoreActions
+                      className="demo-more"
+                      id={'demo-more-' + demo.id}
+                      label={t('More actions for {{v0}}', { v0: demo.name })}
+                      items={[
+                        {
+                          id: 'delete',
+                          label: t('Delete demo'),
+                          icon: <Trash2 size={16} aria-hidden="true" />,
+                          danger: true,
+                          disabled:
+                            deleting || demo.status === 'uploading' || demo.status === 'processing',
+                          onSelect: () => {
+                            // The confirmation returns to the row's menu button; when the row
+                            // goes away, focus moves on to search.
+                            document.getElementById('demo-more-' + demo.id)?.focus();
+                            void remove(demo);
+                          },
+                        },
+                      ]}
+                    />
+                  )
                 )}
               </div>
             ))}
@@ -392,10 +454,12 @@ function MyDemos() {
                     ? 'Loading matches…'
                     : search || source
                       ? 'No matching demos.'
-                      : 'No demos yet.',
+                      : shared
+                        ? 'Demos others share with you appear here once you open their link.'
+                        : 'No demos yet.',
                 )}
               </h2>
-              {!loading && (
+              {!loading && (search || source || !shared) && (
                 <p>
                   {t(
                     source

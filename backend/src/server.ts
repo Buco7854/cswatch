@@ -41,7 +41,8 @@ import {
   touchSession,
 } from './security.js';
 import { linkedSteamId, matchEvidence } from './match-library.js';
-import { accessDemo } from './ingestion.js';
+import { accessDemo, canOpenDemo } from './ingestion.js';
+import { forgetSharedDemo, rememberSharedDemo } from './shared-demos.js';
 import {
   adminAccess,
   adminDenialRecorder,
@@ -570,33 +571,39 @@ export async function createApp(
   app.get('/api/demos', async (r) => {
     const q = z
       .object({
-        scope: z.literal('mine').default('mine'),
+        scope: z.enum(['mine', 'shared']).default('mine'),
         offset: z.coerce.number().int().min(0).max(100000).default(0),
         q: z.string().trim().max(120).default(''),
         source: z.enum(['upload', 'faceit', 'steam']).optional(),
       })
       .parse(r.query);
-    const filter = 'owner_id=?';
     const member = requireUser(r).id;
-    const args: (string | number)[] = [member];
+    const shared = q.scope === 'shared';
+    // Shared entries list only demos this member can still open: the same rule as
+    // accessDemo, checked again per row below.
+    const from = shared ? 'shared_demo_visits v JOIN demos d ON d.id=v.demo_id' : 'demos d';
+    const filter = shared ? 'v.user_id=? AND d.owner_id!=? AND d.public=1' : 'd.owner_id=?';
+    const args: (string | number)[] = shared ? [member, member] : [member];
     const search = q.q
-      ? " AND (name LIKE ? ESCAPE '\\' OR coalesce(map,'') LIKE ? ESCAPE '\\')"
+      ? " AND (d.name LIKE ? ESCAPE '\\' OR coalesce(d.map,'') LIKE ? ESCAPE '\\')"
       : '';
     if (q.q) {
       const pattern = '%' + q.q.replace(/[\\%_]/g, '\\$&') + '%';
       args.push(pattern, pattern);
     }
     const source = q.source
-      ? " AND CASE WHEN source_ref LIKE 'steam:%' THEN 'steam' ELSE source END=?"
+      ? " AND CASE WHEN d.source_ref LIKE 'steam:%' THEN 'steam' ELSE d.source END=?"
       : '';
     if (q.source) args.push(q.source);
     const where = `WHERE ${filter}${search}${source}`;
-    const rows = db.all(
-      `SELECT * FROM demos ${where} ORDER BY created_at DESC,id DESC LIMIT 50 OFFSET ?`,
-      ...args,
-      q.offset,
-    );
-    const total = db.one(`SELECT count(*) AS count FROM demos ${where}`, ...args)!.count;
+    const rows = db
+      .all(
+        `SELECT d.* FROM ${from} ${where} ORDER BY ${shared ? 'v.opened_at DESC,' : ''}d.created_at DESC,d.id DESC LIMIT 50 OFFSET ?`,
+        ...args,
+        q.offset,
+      )
+      .filter((row) => !shared || canOpenDemo(row, { id: member }));
+    const total = db.one(`SELECT count(*) AS count FROM ${from} ${where}`, ...args)!.count;
     const subject = linkedSteamId(db, member);
     const faceitSubject = db.one(
       "SELECT subject FROM identities WHERE user_id=? AND provider='faceit'",
@@ -614,7 +621,11 @@ export async function createApp(
   app.get<{ Params: { id: string } }>('/api/demos/:id', (r, reply) =>
     db.transaction(() => {
       checkReadContext(r, reply);
-      return visible(accessDemo(db, r.params.id, r.user, false, r.guest), r.user?.id, r.guest?.id);
+      const demo = accessDemo(db, r.params.id, r.user, false, r.guest);
+      // A member who opens someone else's shared demo finds it again under Shared with me.
+      // Guests keep nothing, and a cross-site read cannot add entries.
+      if (r.user && firstPartyRequest(r, c)) rememberSharedDemo(db, r.user, demo);
+      return visible(demo, r.user?.id, r.guest?.id);
     }),
   );
   demoPlaybackRoutes(app, db, c, revalidatePrincipal);
@@ -636,7 +647,20 @@ export async function createApp(
         b.public === undefined ? d.public : Number(b.public),
         d.id,
       );
+      if (b.public === false) forgetSharedDemo(db, d.id);
       db.audit(u.id, b.public === undefined ? 'demo.renamed' : 'demo.visibility_changed');
+      return { ok: true };
+    }),
+  );
+  app.delete<{ Params: { id: string } }>('/api/shared-demos/:id', (r) =>
+    db.transaction(() => {
+      revalidatePrincipal(r);
+      // Removes the entry from this member's list only; the demo itself is untouched.
+      db.run(
+        'DELETE FROM shared_demo_visits WHERE user_id=? AND demo_id=?',
+        requireUser(r).id,
+        r.params.id,
+      );
       return { ok: true };
     }),
   );

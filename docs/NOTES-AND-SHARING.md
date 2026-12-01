@@ -42,9 +42,9 @@ What sharing means depends on the instance:
 | Public   | Anyone with the link, even without an account | **Public**    |
 | Private  | Members of this instance who are signed in    | **Shared**    |
 
-People you share with can watch the replay and hear and read its recorded voice, chat and subtitles, and they can add their own notes. They can't see your notes, rename, delete or re-share the demo, or download the original file. A shared demo doesn't appear in their library, so they need to keep the link.
+People you share with can watch the replay and hear and read its recorded voice, chat and subtitles, and they can add their own notes. They can't see your notes, rename, delete or re-share the demo, or download the original file. Signed-in members who open the link find the demo again under **Shared with me** in their library; visitors without an account need to keep the link. See [Shared with me](LIBRARY.md#shared-with-me).
 
-To stop sharing, choose **Viewer menu → Make private**. The link stops working at once. Replay data someone has already loaded can't be taken back.
+To stop sharing, choose **Viewer menu → Make private**. The link stops working at once and the demo leaves everyone's **Shared with me** list. Replay data someone has already loaded can't be taken back.
 
 ## Guest demos
 

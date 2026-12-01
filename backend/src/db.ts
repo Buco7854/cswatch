@@ -30,7 +30,7 @@ const auditLimits = [
   ['authorized', 'public', 0, ''],
   ['unknown', 'public', 0, ''],
 ] as const;
-export const databaseVersion = 10;
+export const databaseVersion = 11;
 export class DatabaseVersionError extends Error {
   constructor() {
     super('Unsupported database schema. Start cswatch with an empty data directory.');
@@ -157,6 +157,9 @@ export class Store {
   CREATE INDEX guest_upload_grants_session ON guest_upload_grants(session_hash);
   CREATE TABLE pending_demo_deletions(id TEXT PRIMARY KEY,size INTEGER NOT NULL,ready_at INTEGER NOT NULL);
   CREATE INDEX pending_demo_deletions_ready ON pending_demo_deletions(ready_at,id);
+  CREATE TABLE shared_demo_visits(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,demo_id TEXT NOT NULL REFERENCES demos(id) ON DELETE CASCADE,opened_at INTEGER NOT NULL,PRIMARY KEY(user_id,demo_id)) WITHOUT ROWID;
+  CREATE INDEX shared_demo_visits_recent ON shared_demo_visits(user_id,opened_at);
+  CREATE INDEX shared_demo_visits_demo ON shared_demo_visits(demo_id);
   CREATE TABLE bookmarks(id TEXT PRIMARY KEY,demo_id TEXT NOT NULL REFERENCES demos(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,tick INTEGER NOT NULL,label TEXT NOT NULL);
   CREATE TABLE auth_relying_party(id INTEGER PRIMARY KEY CHECK(id=1),hostname TEXT NOT NULL);
   CREATE TABLE settings(key TEXT PRIMARY KEY,value INTEGER NOT NULL);

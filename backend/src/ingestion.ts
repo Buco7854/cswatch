@@ -106,6 +106,17 @@ export function abandonUpload(db: Store, id: string) {
   });
 }
 
+/** The demo access rule: the owner (a member or a guest browser) always, anyone else only
+ * while the demo is shared and the caller does not need ownership. */
+export function canOpenDemo(
+  d: Record<string, unknown>,
+  user: { id: string } | null,
+  ownerOnly = false,
+  guest?: { id: string } | null,
+) {
+  return user?.id === d.owner_id || guest?.id === d.owner_id || (!ownerOnly && !!d.public);
+}
+
 export function accessDemo(
   db: Store,
   id: string,
@@ -114,10 +125,6 @@ export function accessDemo(
   guest?: { id: string } | null,
 ) {
   const d = db.one('SELECT * FROM demos WHERE id=?', id);
-  if (
-    !d ||
-    ((!user || user.id !== d.owner_id) && guest?.id !== d.owner_id && (ownerOnly || !d.public))
-  )
-    throw new HttpError(404, 'Demo not found.');
+  if (!d || !canOpenDemo(d, user, ownerOnly, guest)) throw new HttpError(404, 'Demo not found.');
   return d;
 }

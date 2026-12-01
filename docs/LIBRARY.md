@@ -63,7 +63,7 @@ The operator's side is covered in [guest upload policy](ACCESS-SETUP.md#guest-up
 
 ![The demo library with uploaded and imported demos](images/library-dark.webp)
 
-The library opens on **My demos**. A **Steam** tab appears after you save your Steam sync codes, and a **FACEIT** tab appears after you verify your FACEIT profile. Use the arrow keys, Home and End to move between tabs.
+The library opens on **My demos**. **Shared with me** lists demos other members have shared with you. A **Steam** tab appears after you save your Steam sync codes, and a **FACEIT** tab appears after you verify your FACEIT profile. Use the arrow keys, Home and End to move between tabs.
 
 - **Demo source** filters by **All sources**, **Upload**, **FACEIT** or **Steam**.
 - **Search demos** matches map and match names. **Refresh demos** reloads the list, and **Load more demos** shows the next page.
@@ -71,6 +71,16 @@ The library opens on **My demos**. A **Steam** tab appears after you save your S
 - A row's **More actions** menu has **Delete demo**, which asks for confirmation first. You can't delete a demo while it is uploading or processing.
 
 ![The library on a phone](images/phone-library.webp)
+
+### Shared with me
+
+When you open a demo someone else has shared with you while you're signed in, it appears under **Shared with me**, most recently opened first. Rows show the same map, name, score and date as your own demos, and the same search and source filter apply. The owner's name isn't shown.
+
+- A row's **More actions** menu has **Remove from list**. It only removes the row from your list; the demo and its sharing don't change. Opening the link again adds it back.
+- A demo leaves every list as soon as its owner stops sharing it or deletes it. If it's shared again later, it comes back only when you open its link again.
+- The list keeps the 500 demos you opened most recently. Visitors without an account keep no list.
+
+### Managing a demo
 
 In the viewer, open the **Viewer menu** and choose **Manage demo**. There you can rename the demo (up to 120 characters) with **Save name**, or remove it with **Delete permanently**. Deleting removes the original file, the playback data and everyone's notes, and it can't be undone.
 

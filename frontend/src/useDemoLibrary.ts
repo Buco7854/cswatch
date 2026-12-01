@@ -6,7 +6,12 @@ type DemoPage = { demos: Demo[]; total: number };
 const pageSize = 50;
 const unique = (demos: Demo[]) => [...new Map(demos.map((demo) => [demo.id, demo])).values()];
 
-export function useDemoLibrary(userId: string | undefined, search: string, source = '') {
+export function useDemoLibrary(
+  userId: string | undefined,
+  search: string,
+  source = '',
+  scope: 'mine' | 'shared' = 'mine',
+) {
   const [query, setQuery] = useState(search.trim());
   const [demos, setDemos] = useState<Demo[]>([]);
   const [total, setTotal] = useState(0);
@@ -32,7 +37,7 @@ export function useDemoLibrary(userId: string | undefined, search: string, sourc
         api<DemoPage>(
           '/api/demos?' +
             new URLSearchParams({
-              scope: 'mine',
+              scope,
               q: query,
               offset: String(offset),
               ...(source ? { source } : {}),
@@ -65,7 +70,7 @@ export function useDemoLibrary(userId: string | undefined, search: string, sourc
         }
       }
     },
-    [userId, query, source],
+    [userId, query, source, scope],
   );
 
   useEffect(() => {
