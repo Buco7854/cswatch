@@ -915,6 +915,7 @@
     display: none;
   }
   .viewer-frame .viewer-panel-controls {
+    justify-self: end;
     grid-row: 1;
   }
 }

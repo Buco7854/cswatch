@@ -22,6 +22,8 @@ Choose a camera with the buttons at the top right, or with the **Camera mode** m
 | Overhead | Overhead                | The 3D map from above, with players shown through roofs.                                       |
 | 2D       | 2D tactical · low power | The flat map overview. Works on any device and uses the least power.                           |
 
+While the map is preparing, choose **Open timeline**. Use **Match** in the playback bar to switch between the full match and the current round.
+
 The 3D cameras are unavailable until the map's 3D files are ready. If your device can't draw the 3D map, the viewer switches to **2D map fallback**.
 
 ![The follow camera behind a player walking into a smoke](images/viewer-follow.webp)
