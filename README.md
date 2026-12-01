@@ -2,7 +2,10 @@
 
 **Self-hosted Counter-Strike 2 demo review in the browser.** Upload a demo, or import it from Steam or FACEIT, and watch the match in 3D on the game's own maps, from any player's eyes or from above. It runs on an ordinary CPU-only server behind your own HTTPS reverse proxy.
 
+**Documentation: [buco7854.github.io/cswatch](https://buco7854.github.io/cswatch/)** (built from [docs/](docs/)).
+
 [![CI](https://github.com/Buco7854/cswatch/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/Buco7854/cswatch/actions/workflows/ci.yaml)
+[![Docs](https://img.shields.io/badge/docs-buco7854.github.io%2Fcswatch-83e2cd)](https://buco7854.github.io/cswatch/)
 [![Latest release](https://img.shields.io/github/v/release/Buco7854/cswatch?sort=semver)](https://github.com/Buco7854/cswatch/releases)
 [![Container image](https://img.shields.io/badge/ghcr.io-buco7854%2Fcswatch-2496ED?logo=docker&logoColor=white)](https://github.com/Buco7854/cswatch/pkgs/container/cswatch)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -49,11 +52,11 @@ docker compose up -d
 2. Open `APP_URL/setup` and enter the one-time code from `docker compose exec web cat /data/setup-token` to create the first administrator. (Or set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env` before the first start. There is no default password.)
 3. Upload a demo. Its map starts preparing as soon as the upload finishes.
 
-More: [access setup](docs/ACCESS-SETUP.md).
+More: [install guide](docs/GETTING-STARTED.md), [access setup](docs/ACCESS-SETUP.md).
 
 ## Configuration
 
-Only `APP_URL` is required. [`.env.example`](.env.example) lists every setting, grouped by purpose, with its default. Instance policies (public access, guest uploads, registrations, Steam, FACEIT, email, captions, automatic maps) can stay unset and be changed by administrators in the app; setting one in `.env` locks it.
+Only `APP_URL` is required. [`.env.example`](.env.example) lists every setting, grouped by purpose, with its default, and the [configuration reference](docs/CONFIGURATION.md) explains each one. Instance policies (public access, guest uploads, registrations, Steam, FACEIT, email, captions, automatic maps) can stay unset and be changed by administrators in the app; setting one in `.env` locks it.
 
 | Topic                                 | Guide                                                                           |
 | ------------------------------------- | ------------------------------------------------------------------------------- |
@@ -117,14 +120,21 @@ The web service handles accounts, uploads and streaming. The parser worker turns
 
 ## Documentation
 
-| For operators                                    | For developers                                                                                                                |
+The [documentation site](https://buco7854.github.io/cswatch/) renders these pages.
+
+| For users and operators                          | For developers                                                                                                                |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| [Access and account setup](docs/ACCESS-SETUP.md) | [Contributing](CONTRIBUTING.md)                                                                                               |
-| [Maps and game assets](docs/MAP-ASSETS.md)       | [Architecture](docs/ARCHITECTURE.md)                                                                                          |
-| [Feature status and limits](docs/STATUS.md)      | [Replay metadata](docs/REPLAY-METADATA.md)                                                                                    |
-| [Security policy](SECURITY.md)                   | [Viewer and renderer](docs/VIEWER.md)                                                                                         |
-| [Account security](docs/ACCOUNT-SECURITY.md)     | [Interface and access contract](docs/UX.md)                                                                                   |
-|                                                  | [Asset tools](tools/assets/README.md) · [exporter](tools/cs2export/README.md) · [speech model](tools/transcription/README.md) |
+| [Install](docs/GETTING-STARTED.md)               | [Contributing](CONTRIBUTING.md)                                                                                               |
+| [Configuration](docs/CONFIGURATION.md)           | [Architecture](docs/ARCHITECTURE.md)                                                                                          |
+| [Library and imports](docs/LIBRARY.md)           | [Replay metadata](docs/REPLAY-METADATA.md)                                                                                    |
+| [Watching a demo](docs/WATCHING.md)              | [Viewer and renderer](docs/VIEWER.md)                                                                                         |
+| [Notes and sharing](docs/NOTES-AND-SHARING.md)   | [Interface and access contract](docs/UX.md)                                                                                   |
+| [Your account](docs/ACCOUNT.md)                  | [Account security](docs/ACCOUNT-SECURITY.md)                                                                                  |
+| [Administration](docs/ADMINISTRATION.md)         | [Asset tools](tools/assets/README.md) · [exporter](tools/cs2export/README.md) · [speech model](tools/transcription/README.md) |
+| [Access and account setup](docs/ACCESS-SETUP.md) |                                                                                                                               |
+| [Maps and game assets](docs/MAP-ASSETS.md)       |                                                                                                                               |
+| [Feature status and limits](docs/STATUS.md)      |                                                                                                                               |
+| [Security policy](SECURITY.md)                   |                                                                                                                               |
 
 ## Contributing
 

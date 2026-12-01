@@ -2,7 +2,7 @@
 
 Self-hosted CS2 demo review: Fastify + SQLite backend, React + three.js/WebGL2 viewer, a confined parser/speech worker and an isolated asset worker that prepares official maps and presentation banks from Valve's depots on the operator's server. No game content is in Git or the images.
 
-Setup, tests, CI-only checks and commit style are in [CONTRIBUTING.md](CONTRIBUTING.md). Read [architecture](docs/ARCHITECTURE.md) and the doc for your area (table in CONTRIBUTING) before changing a subsystem, and [SECURITY.md](SECURITY.md) before touching access, uploads, providers or workers. Update [status](docs/STATUS.md) when a capability or known limitation changes.
+Setup, tests, CI-only checks and commit style are in [CONTRIBUTING.md](CONTRIBUTING.md). Read [architecture](docs/ARCHITECTURE.md) and the doc for your area (table in CONTRIBUTING) before changing a subsystem, and [SECURITY.md](SECURITY.md) before touching access, uploads, providers or workers. Update [status](docs/STATUS.md) when a capability or known limitation changes. The docs site in `website/` renders `docs/`; user-visible changes update the matching guide page (and `website/scripts/capture.mjs` when a captured screen changes).
 
 ## Where things live
 

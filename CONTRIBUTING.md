@@ -91,6 +91,18 @@ When you change the Dockerfile's copied files or a tool's arguments, update the 
 - **Measurements.** When you report a timing, size or frame rate, state the fixture, renderer, device and conditions.
 - Run heavy jobs (native parsing, inference, map exports, software-rendered browser suites) one at a time on small machines.
 
+## Documentation site
+
+The [documentation site](https://buco7854.github.io/cswatch/) is a Docusaurus project in `website/` that renders `docs/*.md`, `CONTRIBUTING.md` and `SECURITY.md`. Edit those files, not copies: `website/scripts/sync-docs.mjs` copies them into a gitignored folder and turns links to other repository files into GitHub links. Add a new page to `website/sidebars.js`.
+
+```sh
+npm ci --prefix website
+npm run --prefix website start     # http://localhost:3090/cswatch/, follows edits in docs/
+npm run --prefix website build     # fails on broken links and anchors, as CI does
+```
+
+Screenshots in `docs/images` come from the production build with the app's original practice scene and synthetic data, never game content. Regenerate them with `npm run build && node website/scripts/capture.mjs` (Chromium from `npx --prefix frontend playwright install chromium`; `--only name,…` limits the set). Pushes to `main` that touch the docs deploy the site to GitHub Pages.
+
 ## Commits and pull requests
 
 - One focused change per commit. Write the subject in the imperative, in sentence case, without a type prefix or trailing period, saying what changes for the user or the code (for example "Evict older map snapshots only under storage pressure"). Use the body for the why.
