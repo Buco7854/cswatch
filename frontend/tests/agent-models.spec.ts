@@ -37,7 +37,7 @@ async function install(
     localStorage.setItem('cswatch.language', 'en');
     localStorage.setItem('theme', 'dark');
     localStorage.setItem(
-      'viewer-settings-v2',
+      'viewer-settings-v3',
       JSON.stringify({
         quality: 'high',
         autoHideControls: false,

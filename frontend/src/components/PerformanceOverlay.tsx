@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useTranslation } from 'react-i18next';
 import { performanceMonitor } from '../performance-monitor';
+import type { RenderDevice } from '../render-device';
 import { loadedModelBytes } from '../equipment-loader';
 import './performance-overlay.css';
 
@@ -34,10 +35,14 @@ const refreshMs = 250;
 
 /** Outside the canvas: text rewritten four times a second, no React state per frame. */
 export function PerformanceOverlay({
+  gpu,
+  mobile,
   resolution,
   pixelRatio,
   tier,
 }: {
+  gpu?: RenderDevice;
+  mobile: boolean;
   resolution: number;
   pixelRatio: number;
   tier?: string;
@@ -75,6 +80,13 @@ export function PerformanceOverlay({
     }, refreshMs);
     return () => clearInterval(timer);
   }, [t, i18n.language]);
+  const gpuLabels: Record<RenderDevice, string> = {
+    integrated: t('Integrated GPU'),
+    hardware: t('Hardware GPU'),
+    software: t('Software renderer'),
+    limited: t('Limited GPU'),
+    unknown: t('Unknown GPU'),
+  };
   const row = (key: string, label: string) => (
     <div key={key}>
       <dt>{label}</dt>
@@ -91,6 +103,12 @@ export function PerformanceOverlay({
         {row('triangles', t('Triangles per frame'))}
         {row('memory', t('Estimated GPU memory'))}
         {row('scale', t('Render scale'))}
+        <div>
+          <dt>{t('Device')}</dt>
+          <dd>
+            {mobile ? t('Phone') : t('Desktop')} · {gpu ? gpuLabels[gpu] : '–'}
+          </dd>
+        </div>
         {row('tier', t('Map tier'))}
       </dl>
     </section>

@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 import type { Playback } from '../../shared/playback';
 import { selectOptionsCategory, enableViewerOverlay } from './fixtures/viewer-options';
 
+// Phone layout depends on the input device as well as the viewport.
+const it = test.extend({ hasTouch: true });
+
 type Language = 'en' | 'fr';
 type Theme = 'light' | 'dark';
 const french = JSON.parse(
@@ -158,7 +161,7 @@ async function openFixture(
     ({ language, theme }) => {
       localStorage.setItem('theme', theme);
       localStorage.setItem('cswatch.language', language);
-      ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+      ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
         localStorage.setItem(
           key,
           JSON.stringify({
@@ -556,7 +559,7 @@ async function checkPlayersPanel(page: Page, language: Language, modal: boolean)
 
 for (const language of ['en', 'fr'] as const)
   for (const theme of ['dark', 'light'] as const)
-    test(`${language} ${theme}: actual input text and simultaneous overlays fit phone through TV`, async ({
+    it(`${language} ${theme}: actual input text and simultaneous overlays fit phone through TV`, async ({
       page,
     }) => {
       test.skip(Boolean(process.env.E2E_PRIVATE), 'Synthetic public replay UI fixture.');
@@ -699,7 +702,7 @@ test.describe('touch design recovery', () => {
 
 for (const language of ['en', 'fr'] as const)
   for (const theme of ['dark', 'light'] as const)
-    test(`${language} ${theme}: round review uses a bounded modal on compact screens and restores instruments`, async ({
+    it(`${language} ${theme}: round review uses a bounded modal on compact screens and restores instruments`, async ({
       page,
     }) => {
       test.skip(Boolean(process.env.E2E_PRIVATE), 'Synthetic public replay UI fixture.');
@@ -764,7 +767,10 @@ for (const language of ['en', 'fr'] as const)
             { message: 'Recorded killfeed must remain visible outside the objective ribbon' },
           )
           .toBe(false);
-        const more = page.getByRole('button', { name: message(language, 'Options'), exact: true });
+        const more = page.getByRole('button', {
+          name: message(language, 'Options'),
+          exact: true,
+        });
         await enableViewerOverlay(page, 'Kills and utility review');
         const feed = page.locator('.review-feed');
         await feed.getByRole('tab', { name: new RegExp('^' + message(language, 'Kills')) }).click();
@@ -867,9 +873,9 @@ test('a fully crowded viewport hides only the passive feed and restores it when 
   await expect(markers).toHaveCount(eventCount);
   expect(
     await page.evaluate(
-      () => JSON.parse(localStorage.getItem('viewer-settings-v2-mobile') || '{}').killfeed,
+      () => JSON.parse(localStorage.getItem('viewer-settings-v3') || '{}').killfeed,
     ),
-  ).toBe(true);
+  ).toBeUndefined();
   await page.setViewportSize({ width: 320, height: 740 });
   await expect(feed).toBeVisible();
   await expect(frame).not.toHaveAttribute('data-killfeed-crowded', 'true');

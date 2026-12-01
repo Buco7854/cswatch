@@ -11,10 +11,10 @@ if (
   previewRegistry.schemaVersion !== 1 ||
   !Array.isArray(previewRegistry.maps) ||
   !previewRegistry.maps.length ||
-  previewRegistry.maps.length > 8 ||
+  previewRegistry.maps.length > 32 ||
   new Set(previewRegistry.maps).size !== previewRegistry.maps.length ||
   previewRegistry.maps.some(
-    (name) => typeof name !== 'string' || !/^de_[a-z0-9_]{1,76}$/.test(name),
+    (name) => typeof name !== 'string' || !/^[a-z][a-z0-9_]{1,79}$/.test(name),
   )
 )
   throw Error('Invalid fixed preview publication registry.');

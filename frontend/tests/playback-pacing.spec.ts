@@ -35,7 +35,7 @@ async function fixture(page: Page, id: string, gpu = false, quality: 'low' | 'au
   if (gpu) data.frames[2].players = data.frames[2].players.filter((p) => p.id !== qaActor);
   await page.addInitScript((quality) => {
     localStorage.setItem('cswatch.language', 'en');
-    for (const key of ['viewer-settings-v2', 'viewer-settings-v2-mobile'])
+    for (const key of ['viewer-settings-v3', 'viewer-settings-v3-mobile'])
       localStorage.setItem(
         key,
         JSON.stringify({

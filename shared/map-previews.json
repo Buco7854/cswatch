@@ -1,4 +1,28 @@
 {
   "schemaVersion": 1,
-  "maps": ["de_mirage", "de_dust2", "de_ancient", "de_cache"]
+  "maps": [
+    "de_mirage",
+    "de_dust2",
+    "de_ancient",
+    "de_cache",
+    "ar_baggage",
+    "ar_pool_day",
+    "ar_shoots",
+    "ar_shoots_night",
+    "cs_italy",
+    "cs_office",
+    "de_ancient_night",
+    "de_anubis",
+    "de_cbble",
+    "de_debris",
+    "de_eldorado",
+    "de_inferno",
+    "de_nuke",
+    "de_overpass",
+    "de_poseidon",
+    "de_train",
+    "de_vertigo",
+    "lobby_mapveto",
+    "rush_001"
+  ]
 }

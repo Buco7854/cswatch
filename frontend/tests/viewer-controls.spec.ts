@@ -8,6 +8,9 @@ import type { Playback } from '../src/types';
 import { originalMapReplay } from './fixtures/original-map';
 import { installOriginalCameraProbe, originalCameraView } from './fixtures/original-camera';
 
+// Phone layout depends on the input device as well as the viewport.
+const it = test.extend({ hasTouch: true });
+
 const ids = sample.players.map((_, index) => String(76561198000000100n + BigInt(index)));
 const replay = {
   ...sample,
@@ -35,7 +38,7 @@ async function fixture(
   await page.addInitScript(
     (settings) =>
       localStorage.setItem(
-        'viewer-settings-v2',
+        'viewer-settings-v3',
         JSON.stringify({ quality: 'low', autoHideControls: false, ...settings }),
       ),
     settings,
@@ -279,7 +282,7 @@ test.describe('compact recap with captions', () => {
             localStorage.setItem('cswatch.language', language);
             localStorage.setItem('theme', theme);
             localStorage.setItem(
-              'viewer-settings-v2-mobile',
+              'viewer-settings-v3-mobile',
               JSON.stringify({ subtitles: true, autoHideControls: false, quality: 'low' }),
             );
           },
@@ -323,7 +326,7 @@ test.describe('compact recap with captions', () => {
   });
 });
 
-test('phone defaults ignore desktop HUD opt-ins and playback range stays directly available', async ({
+it('phone defaults ignore desktop HUD opt-ins and playback range stays directly available', async ({
   page,
 }) => {
   test.skip(Boolean(process.env.E2E_PRIVATE));

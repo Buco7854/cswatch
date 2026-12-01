@@ -1,7 +1,7 @@
 import type { GrenadePathsMode } from './grenade-paths';
 import type { Playback, Frame } from './types';
 import type { PoseTiming } from './player-pose';
-import { customCrosshairStyle, type CrosshairStyle } from './crosshair';
+import { customCrosshairStyle, defaultCrosshairStyle, type CrosshairStyle } from './crosshair';
 export function playbackBounds(data: Playback) {
   if (data.worldBounds) return data.worldBounds;
   const bounds = {
@@ -161,7 +161,7 @@ export type ViewerSettings = {
 export const defaultSettings: ViewerSettings = {
   xray: true,
   playerLabels: true,
-  flashFeedback: 'indicator',
+  flashFeedback: 'reduced',
   damageFeedback: true,
   shotEffects: true,
   autoFollowDeath: true,
@@ -223,25 +223,40 @@ export function crosshairSourceOf(settings: Pick<ViewerSettings, 'povCrosshair'>
 }
 
 export const viewerPreferenceKey = (mobile: boolean) =>
-  mobile ? 'viewer-settings-v2-mobile' : 'viewer-settings-v2';
+  mobile ? 'viewer-settings-v3-mobile' : 'viewer-settings-v3';
+
+function profileDefaults(mobile: boolean): ViewerSettings {
+  return mobile ? { ...defaultSettings, economy: false, reviewFeed: false } : defaultSettings;
+}
+
+export function preferenceOverrides(settings: ViewerSettings, mobile: boolean) {
+  const defaults = { ...profileDefaults(mobile), shotTracers: true, povCrosshair: 'player' };
+  const { crosshairStyle, ...values } = settings;
+  const overrides = Object.fromEntries(
+    Object.entries(values).filter(
+      ([key, value]) => value !== defaults[key as keyof ViewerSettings],
+    ),
+  );
+  const custom = customCrosshairStyle(crosshairStyle);
+  if (!custom) return overrides;
+  return {
+    ...overrides,
+    crosshairStyle: Object.fromEntries(
+      Object.entries(custom).filter(
+        ([key, value]) => value !== defaultCrosshairStyle[key as keyof CrosshairStyle],
+      ),
+    ),
+  };
+}
 
 export function readSettings(mobile = false): ViewerSettings {
-  const defaults = mobile
-    ? { ...defaultSettings, economy: false, reviewFeed: false }
-    : defaultSettings;
+  const defaults = profileDefaults(mobile);
   try {
     const saved = JSON.parse(localStorage.getItem(viewerPreferenceKey(mobile)) || '{}');
     const settings = { ...defaults };
     if (typeof saved.shotTracers === 'boolean') settings.shotTracers = saved.shotTracers;
     if (saved.povCrosshair === 'custom' || saved.povCrosshair === 'player')
       settings.povCrosshair = saved.povCrosshair;
-    // Settings saved before this choice stored "Your crosshair" as the default for everyone:
-    // only one the viewer actually edited counts as choosing it.
-    else if (
-      saved.crosshairSource === 'custom' &&
-      customCrosshairStyle(saved.crosshairStyle) !== undefined
-    )
-      settings.povCrosshair = 'custom';
     for (const k of Object.keys(defaultSettings) as (keyof ViewerSettings)[]) {
       if (
         k !== 'crosshairStyle' &&

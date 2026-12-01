@@ -37,7 +37,7 @@ Provider keys are set only in the environment and never appear in the app. cswat
 
 ### Map preparation
 
-**Service status** reports whether automatic preparation is on, whether the asset worker is available, how many maps Valve's official inventory lists, and whether any historical map versions have been approved. Inventory failures show a hint and a diagnostic code. **Shared viewer assets** shows how far each shared category has been prepared: player models, weapon icons, weapon models, first-person rigs and recorded agent models. If a category fails, its **Try again** button queues another attempt. The full guide is [maps and game assets](MAP-ASSETS.md).
+**Service status** reports whether automatic preparation is on, whether the asset worker is available, how many maps Valve's official inventory lists, and whether any historical map versions have been approved. Inventory failures show a hint and a diagnostic code. **Shared viewer assets** shows player models, game sounds, first-person rigs, weapon icons, weapon models, effect textures and recorded agent models. **Waiting** means the worker is online and the category is queued. **Not prepared** means there is no active worker to prepare it. For eligible failures, **Try again** queues another attempt. The full guide is [maps and game assets](MAP-ASSETS.md).
 
 ### Installed maps
 

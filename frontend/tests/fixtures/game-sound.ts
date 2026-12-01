@@ -89,7 +89,7 @@ export async function installGameSoundFixture(page: Page) {
   const requests: string[] = [];
   await page.addInitScript(() => {
     localStorage.setItem(
-      'viewer-settings-v2',
+      'viewer-settings-v3',
       JSON.stringify({
         autoHideControls: false,
         killReplay: false,
@@ -98,7 +98,7 @@ export async function installGameSoundFixture(page: Page) {
       }),
     );
     localStorage.setItem(
-      'viewer-settings-v2-mobile',
+      'viewer-settings-v3-mobile',
       JSON.stringify({
         autoHideControls: false,
         killReplay: false,

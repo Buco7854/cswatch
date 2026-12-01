@@ -83,7 +83,7 @@ To review recorded voice and chat, choose **Review communications** at the botto
 
 ## Viewer options
 
-**Options** opens a panel with five tabs. Settings are saved on this device, and phones keep a separate set.
+**Options** opens a panel with five tabs. Only choices that differ from the defaults are saved on this device. Touch-only phones and tablets keep their own settings. Flashbang feedback defaults to **Reduced tint** on both profiles. Reduced motion keeps the flash indicator and hides the tint.
 
 ![The viewer options panel on the Visuals tab](images/viewer-options.webp)
 
@@ -104,6 +104,8 @@ To hide the interface, tap the scene or press H. Turn on **Hide controls during 
 When you open your own demo and its map hasn't been prepared yet, cswatch asks the asset worker to prepare it. The loading screen names the map and shows each step, such as **Retrieving map files**, **Building the desktop map** and **Installing the prepared map**. Leaving the viewer doesn't stop preparation.
 
 Choose **Open timeline** to start reviewing before the map is ready. Until then, the scene uses the 2D overview if one is installed. If preparation fails, the owner can choose **Retry map preparation**. Custom and Workshop maps aren't prepared. See [maps and game assets](MAP-ASSETS.md) and [known limitations](STATUS.md#known-limitations).
+
+The line below the map name shows when shared sounds, weapon models or artwork are waiting or unavailable. The viewer checks for new assets for up to 45 minutes. Sound and weapon models become available during review as their banks arrive. Administrators can follow the **Administration** link for details.
 
 ## Keyboard shortcuts
 

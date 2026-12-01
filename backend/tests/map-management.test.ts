@@ -562,6 +562,54 @@ test('map administration requires current admin, exact Origin, CSRF and reviewed
     expectedGeneration: 'a'.repeat(24),
   });
   const adminStatus = (await app.inject({ url: '/api/admin', headers: headers('admin') })).json();
+  const coarse = (
+    await app.inject({ url: '/api/assets/readiness', headers: headers('member') })
+  ).json();
+  assert.deepEqual(coarse, adminStatus.assetReadiness);
+  assert.deepEqual(
+    Object.keys(coarse).sort(),
+    [
+      'agents',
+      'equipment',
+      'equipment-models',
+      'viewmodels',
+      'agent-models',
+      'effects',
+      'sound',
+    ].sort(),
+  );
+  assert.equal(coarse.agents, 'failed');
+  assert.equal(coarse.sound, 'waiting');
+  assert.ok(Object.values(coarse).every((s) => typeof s === 'string'));
+  await writeMapWorkerStatus(f.jobs, {
+    schemaVersion: 1,
+    status: 'processing',
+    updatedAt: now(),
+    banks: { sound: 'failed', effects: 'preparing' },
+  });
+  await mkdir(join(f.assets, 'sounds'));
+  const incomplete = (
+    await app.inject({ url: '/api/assets/readiness', headers: headers('member') })
+  ).json();
+  assert.equal(incomplete.sound, 'failed', 'An empty operator directory has no playable sound.');
+  assert.equal(incomplete.effects, 'preparing');
+  await writeMapWorkerStatus(f.jobs, { schemaVersion: 1, status: 'idle', updatedAt: 0 });
+  const stopped = (
+    await app.inject({ url: '/api/assets/readiness', headers: headers('member') })
+  ).json();
+  assert.equal(stopped.effects, 'missing');
+  assert.equal(stopped.viewmodels, 'missing');
+  await writeMapWorkerStatus(f.jobs, {
+    schemaVersion: 1,
+    status: 'idle',
+    updatedAt: now(),
+    sharedPreparation: false,
+  });
+  const localWorker = (
+    await app.inject({ url: '/api/assets/readiness', headers: headers('member') })
+  ).json();
+  assert.equal(localWorker.sound, 'missing');
+  assert.equal(localWorker.viewmodels, 'missing');
   assert.equal(adminStatus.presentationAssets.categories.agents.status, 'failed');
   assert.equal(JSON.stringify(adminStatus.presentationAssets).includes(f.root), false);
 });

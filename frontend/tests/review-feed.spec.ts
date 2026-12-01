@@ -5,6 +5,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { recordedReplay, actor, target } from './fixtures/review-playback';
 import type { Playback } from '../../shared/playback';
+
+// Phone layout depends on the input device as well as the viewport.
+const it = test.extend({ hasTouch: true });
 const fr = JSON.parse(
   readFileSync(new URL('../src/locales/fr.json', import.meta.url), 'utf8'),
 ) as Record<string, string>;
@@ -60,7 +63,7 @@ async function open(
     ({ language, theme }) => {
       localStorage.setItem('theme', theme);
       localStorage.setItem('cswatch.language', language);
-      ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+      ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
         localStorage.setItem(
           key,
           JSON.stringify({
@@ -239,7 +242,7 @@ test('missing landing and input data keep a real throw replay without guessed ta
 
 for (const language of ['en', 'fr'] as const)
   for (const theme of ['dark', 'light'] as const)
-    test(`${language}/${theme}: requested round review fits phone and short landscape with keyboard recovery`, async ({
+    it(`${language}/${theme}: requested round review fits phone and short landscape with keyboard recovery`, async ({
       page,
     }) => {
       test.skip(Boolean(process.env.E2E_PRIVATE));

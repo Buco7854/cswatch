@@ -183,7 +183,7 @@ async function fixture(
     ({ language, theme }) => {
       localStorage.setItem('cswatch.language', language);
       localStorage.setItem('theme', theme);
-      ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+      ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
         localStorage.setItem(
           key,
           JSON.stringify({

@@ -287,7 +287,7 @@ try {
   const page = await context.newPage();
   await page.addInitScript({ path: join(root, 'scripts/graphics/viewer-probe.js') });
   await page.addInitScript((s) => {
-    for (const key of ['viewer-settings-v2', 'viewer-settings-v2-mobile'])
+    for (const key of ['viewer-settings-v3', 'viewer-settings-v3-mobile'])
       localStorage.setItem(key, JSON.stringify(s));
   }, settings);
   await page.goto(origin + '/login');

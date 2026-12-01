@@ -29,6 +29,7 @@ import { readableDirectory, regular } from './asset-storage.mjs';
 import { officialInventoryFailure } from './official-map-inventory.mjs';
 import { presentationDirectory } from '../../backend/dist/asset-preparer.js';
 import {
+  viewerAssetKinds,
   presentationKinds,
   consumePresentationRetries,
   readPresentationStatus,
@@ -171,12 +172,15 @@ export async function runMapWorker(options, adapters = {}) {
       if (!options.signal?.aborted) throw error;
     }
   };
+  const banks = {};
   const heartbeat = () => {
     if (beat) return beat;
     beat = writeMapWorkerStatus(options.jobs, {
       schemaVersion: 1,
       status: busy ? 'processing' : 'idle',
       updatedAt: clock(),
+      ...(options.gameRoot ? { sharedPreparation: false } : {}),
+      ...(Object.keys(banks).length ? { banks: { ...banks } } : {}),
       ...(inventoryFailure ? { inventoryFailure } : {}),
     }).finally(() => {
       beat = undefined;
@@ -312,16 +316,43 @@ export async function runMapWorker(options, adapters = {}) {
       }
       if (options.signal?.aborted) break;
       if (clock() < blockedUntil) continue;
+      const inventoryIsFresh = () =>
+        presentationCheckedAt !== undefined &&
+        clock() >= presentationCheckedAt &&
+        clock() - presentationCheckedAt <= officialMapInventoryLimits.maxAgeSeconds;
+      if (previewManifest && inventoryIsFresh()) {
+        const selected = previewManifest;
+        previewManifest = undefined;
+        previewAttempts++;
+        busy = true;
+        try {
+          const result = await preparePreview(
+            { ...workOptions, previewMaps: inventory.maps.map((row) => row.map) },
+            selected,
+          );
+          options.log?.({
+            event: 'preview.ready',
+            manifest: selected,
+            prepared: result?.status === 'prepared' ? result.maps?.length : 0,
+          });
+          previewAttempts = 3;
+        } catch (error) {
+          if (error?.code === 'STEAM_RATE_LIMIT') onSteamRateLimit();
+          if (error?.code === 'SOURCE_MAP_MISMATCH') previewAttempts = 3;
+          options.log?.({ event: 'preview.failed', code: mapFailureCode(error, options.signal) });
+        } finally {
+          busy = false;
+          await heartbeat();
+        }
+        // Recheck queued maps and the shared Steam cooldown before starting a large bank.
+        continue;
+      }
       busy = true;
       const worked = await processRequest(workOptions);
       busy = false;
       await heartbeat();
-      const inventoryIsFresh =
-        presentationCheckedAt !== undefined &&
-        clock() >= presentationCheckedAt &&
-        clock() - presentationCheckedAt <= officialMapInventoryLimits.maxAgeSeconds;
       if (
-        inventoryIsFresh &&
+        inventoryIsFresh() &&
         presentationManifest &&
         !pendingPresentation.length &&
         clock() >= presentationScanAt
@@ -329,9 +360,15 @@ export async function runMapWorker(options, adapters = {}) {
         pendingPresentation = [...presentationKinds];
         presentationScanAt = clock() + 60;
       }
+      const nextKind = () =>
+        viewerAssetKinds.find((kind) => {
+          if (kind === 'sound') return audioManifest;
+          if (kind === 'effects') return effectsManifest;
+          return pendingPresentation.includes(kind) && clock() >= (nextPresentation.get(kind) || 0);
+        });
       if (
         !worked &&
-        inventoryIsFresh &&
+        inventoryIsFresh() &&
         presentationManifest &&
         pendingPresentation.length &&
         !options.signal?.aborted
@@ -339,16 +376,8 @@ export async function runMapWorker(options, adapters = {}) {
         // One publication at a time. Ready banks do not delay or count as work.
         let published = false;
         while (pendingPresentation.length && !options.signal?.aborted && clock() >= blockedUntil) {
-          const eligible = pendingPresentation.findIndex(
-            (kind) => clock() >= (nextPresentation.get(kind) || 0),
-          );
+          const eligible = pendingPresentation.indexOf(nextKind());
           if (eligible < 0) break;
-          // Artwork and sounds follow players and icons. The weapon queue takes much longer than both.
-          if (
-            (previewManifest || audioManifest || effectsManifest) &&
-            !['agents', 'equipment'].includes(pendingPresentation[eligible])
-          )
-            break;
           const [kind] = pendingPresentation.splice(eligible, 1);
           busy = true;
           try {
@@ -398,42 +427,13 @@ export async function runMapWorker(options, adapters = {}) {
         }
         if (published || clock() < blockedUntil) continue;
       }
-      if (!worked && inventoryIsFresh && previewManifest && !options.signal?.aborted) {
-        const selected = previewManifest;
-        previewManifest = undefined;
-        previewAttempts++;
-        busy = true;
-        try {
-          if (
-            (
-              await yieldingToMaps(workOptions, pendingMaps, (work) =>
-                preparePreview(work, selected),
-              )
-            ).yielded
-          ) {
-            previewManifest = selected;
-            previewAttempts--;
-            options.log?.({ event: 'preview.yielded' });
-            continue;
-          }
-          options.log?.({ event: 'preview.ready', manifest: selected });
-          previewAttempts = 3;
-        } catch (error) {
-          if (error?.code === 'STEAM_RATE_LIMIT') onSteamRateLimit();
-          if (error?.code === 'SOURCE_MAP_MISMATCH') previewAttempts = 3;
-          options.log?.({ event: 'preview.failed', code: mapFailureCode(error, options.signal) });
-        } finally {
-          busy = false;
-          await heartbeat();
-        }
-        // Recheck queued maps and the shared Steam cooldown before starting a large bank.
-        continue;
-      }
-      if (!worked && inventoryIsFresh && audioManifest && !options.signal?.aborted) {
+      if (!worked && inventoryIsFresh() && nextKind() === 'sound' && !options.signal?.aborted) {
         const selected = audioManifest;
         audioManifest = undefined;
         audioAttempts++;
+        banks.sound = 'preparing';
         busy = true;
+        await heartbeat();
         try {
           if (
             (
@@ -444,12 +444,15 @@ export async function runMapWorker(options, adapters = {}) {
           ) {
             audioManifest = selected;
             audioAttempts--;
+            delete banks.sound;
             options.log?.({ event: 'sound.yielded' });
             continue;
           }
+          delete banks.sound;
           options.log?.({ event: 'sound.ready', manifest: selected });
           audioAttempts = 3;
         } catch (error) {
+          banks.sound = 'failed';
           if (error?.code === 'STEAM_RATE_LIMIT') onSteamRateLimit();
           if (error?.code === 'SOURCE_MAP_MISMATCH') audioAttempts = 3;
           // Fixed labels only: the reason and native logs stay in the private cache.
@@ -466,18 +469,15 @@ export async function runMapWorker(options, adapters = {}) {
           busy = false;
           await heartbeat();
         }
+        continue;
       }
-      if (
-        !worked &&
-        inventoryIsFresh &&
-        !audioManifest &&
-        effectsManifest &&
-        !options.signal?.aborted
-      ) {
+      if (!worked && inventoryIsFresh() && nextKind() === 'effects' && !options.signal?.aborted) {
         const selected = effectsManifest;
         effectsManifest = undefined;
         effectsAttempts++;
+        banks.effects = 'preparing';
         busy = true;
+        await heartbeat();
         try {
           if (
             (
@@ -488,12 +488,15 @@ export async function runMapWorker(options, adapters = {}) {
           ) {
             effectsManifest = selected;
             effectsAttempts--;
+            delete banks.effects;
             options.log?.({ event: 'effects.yielded' });
             continue;
           }
+          delete banks.effects;
           options.log?.({ event: 'effects.ready', manifest: selected });
           effectsAttempts = 3;
         } catch (error) {
+          banks.effects = 'failed';
           if (error?.code === 'STEAM_RATE_LIMIT') onSteamRateLimit();
           if (error?.code === 'SOURCE_MAP_MISMATCH') effectsAttempts = 3;
           options.log?.({ event: 'effects.failed', code: mapFailureCode(error, options.signal) });
@@ -501,11 +504,12 @@ export async function runMapWorker(options, adapters = {}) {
           busy = false;
           await heartbeat();
         }
+        continue;
       }
       if (
         !worked &&
         options.mapPool &&
-        inventoryIsFresh &&
+        inventoryIsFresh() &&
         inventory &&
         // A bank item waiting out its retry backoff does not hold the pool back.
         !pendingPresentation.some((kind) => clock() >= (nextPresentation.get(kind) || 0)) &&
@@ -570,6 +574,7 @@ export async function runMapWorker(options, adapters = {}) {
         schemaVersion: 1,
         status: 'idle',
         updatedAt: 0,
+        ...(Object.keys(banks).length ? { banks: { ...banks } } : {}),
         ...(inventoryFailure ? { inventoryFailure } : {}),
       });
     } finally {

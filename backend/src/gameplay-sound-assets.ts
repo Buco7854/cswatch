@@ -1,4 +1,4 @@
-import type { FileHandle } from 'node:fs/promises';
+import { opendir, type FileHandle } from 'node:fs/promises';
 import type { FastifyInstance } from 'fastify';
 import type { SharedGameplaySoundCatalog } from '../../shared/gameplay-sounds.js';
 import { createHash } from 'node:crypto';
@@ -101,6 +101,25 @@ async function readBankItem(directory: FileHandle, id: string, descriptorOnly: b
   } finally {
     await file.close();
   }
+}
+/** Managed sounds appear together by atomic rename. Operator banks can contain a subset. */
+export async function hasPublishedSounds(root: string) {
+  if (await withDirectory(root, [managedSoundDirectory, 'sounds'], async () => true)) return true;
+  return withDirectory(root, ['sounds'], async (directory) => {
+    const items = await opendir(`/proc/self/fd/${directory.fd}`);
+    const limit = Object.keys(gameplaySoundRegistry.items).length;
+    let seen = 0;
+    for await (const item of items) {
+      if (++seen > limit) break;
+      if (
+        item.isDirectory() &&
+        Object.hasOwn(gameplaySoundRegistry.items, item.name) &&
+        (await readGameplaySound(root, [['sounds']], item.name, true))
+      )
+        return true;
+    }
+    return false;
+  });
 }
 export async function gameplaySoundAssetRoutes(
   app: FastifyInstance,

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { ActorOverlayLayout, ScreenRect } from './actor-overlay';
 
 const blockerSelector =
-  '.viewer-titlebar,.viewer-dock,.review-feed,.review-inputs-panel,.broadcast-lineup-stack,.viewer-context-actions,.voice-caption,.position-radar,.viewer-match-score,.objective-hud,.replay-buffer';
+  '.viewer-asset-notice,.viewer-titlebar,.viewer-dock,.review-feed,.review-inputs-panel,.broadcast-lineup-stack,.viewer-context-actions,.voice-caption,.position-radar,.viewer-match-score,.objective-hud,.replay-buffer';
 const actorBlockerSelector =
   '.spectator-flash-label,.smoke-unavailable,.viewer-stage :is(.viewer-crosshair,.viewer-recorded-crosshair):not(.is-preview) > g';
 const observedSelector = blockerSelector + ',.killfeed,.viewer-drawer,' + actorBlockerSelector;
@@ -133,6 +133,11 @@ export function useReviewLayout(frame: RefObject<HTMLElement | null>, ready: boo
           : 0;
       };
       root.style.setProperty('--review-objective-bottom', `${occupiedBottom(objective)}px`);
+      const notice = root.querySelector('.viewer-asset-notice');
+      root.style.setProperty(
+        '--review-notice-height',
+        `${notice?.getBoundingClientRect().height ?? 0}px`,
+      );
       root.style.setProperty('--review-score-bottom', `${occupiedBottom(score)}px`);
       root.style.setProperty(
         '--review-feed-height',
@@ -215,6 +220,7 @@ export function useReviewLayout(frame: RefObject<HTMLElement | null>, ready: boo
       if (scheduled !== undefined) cancelAnimationFrame(scheduled);
       root.style.removeProperty('--review-objective-bottom');
       root.style.removeProperty('--review-score-bottom');
+      root.style.removeProperty('--review-notice-height');
       root.style.removeProperty('--review-feed-height');
       clearKillfeedPlacement(root);
       delete root.dataset.killfeedCrowded;

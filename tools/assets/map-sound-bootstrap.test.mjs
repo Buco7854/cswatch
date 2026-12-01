@@ -51,7 +51,7 @@ test('fixed sound bootstrap yields to queued maps and its integrity failure neve
       delay: async () => {},
     },
   );
-  assert.deepEqual(sequence, ['map', 'map', 'map', 'sound', 'map']);
+  assert.deepEqual(sequence, ['map', 'map', 'sound', 'map', 'map']);
   assert.deepEqual(
     logs.find((x) => x.event === 'sound.failed'),
     { event: 'sound.failed', code: 'source_mismatch' },
@@ -96,7 +96,7 @@ test('audio Steam rate limits share the worker cooldown while heartbeats and que
       },
     },
   );
-  assert.deepEqual(jobs, [1000, 1000, 1900]);
+  assert.deepEqual(jobs, [1000, 1900, 1900]);
   assert.equal(sounds, 1);
   assert.ok(beats.length >= 60);
 });

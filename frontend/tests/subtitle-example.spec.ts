@@ -2,6 +2,8 @@ import { capturePath } from './fixtures/capture-path';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+test.use({ hasTouch: true });
+
 const catalogs = {
   en: JSON.parse(readFileSync(new URL('../src/locales/en.json', import.meta.url), 'utf8')),
   fr: JSON.parse(readFileSync(new URL('../src/locales/fr.json', import.meta.url), 'utf8')),
@@ -19,7 +21,7 @@ for (const language of ['en', 'fr'] as const)
       ({ language, theme }) => {
         localStorage.setItem('cswatch.language', language);
         localStorage.setItem('theme', theme);
-        ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+        ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
           localStorage.setItem(
             key,
             JSON.stringify({
@@ -69,13 +71,13 @@ for (const language of ['en', 'fr'] as const)
         const settings = JSON.parse(
           localStorage.getItem(
             window.matchMedia(
-              '(max-width:760px),(max-width:960px) and (max-height:560px),(pointer:coarse) and (max-height:560px)',
+              '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
             ).matches
-              ? 'viewer-settings-v2-mobile'
-              : 'viewer-settings-v2',
+              ? 'viewer-settings-v3-mobile'
+              : 'viewer-settings-v3',
           ) || '{}',
         );
-        return settings.subtitles === true && settings.voice === false;
+        return settings.subtitles === true && settings.voice === undefined;
       }),
     ).toBe(true);
     const timeline = page.getByRole('slider', { name: t('Playback position'), exact: true });

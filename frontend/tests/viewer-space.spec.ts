@@ -111,13 +111,13 @@ async function fixture(
       if (
         !localStorage.getItem(
           window.matchMedia(
-            '(max-width:760px),(max-width:960px) and (max-height:560px),(pointer:coarse) and (max-height:560px)',
+            '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
           ).matches
-            ? 'viewer-settings-v2-mobile'
-            : 'viewer-settings-v2',
+            ? 'viewer-settings-v3-mobile'
+            : 'viewer-settings-v3',
         )
       )
-        ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+        ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
           localStorage.setItem(key, JSON.stringify({ quality: 'low' })),
         );
     },
@@ -172,10 +172,10 @@ const settings = (page: Page) =>
     JSON.parse(
       localStorage.getItem(
         window.matchMedia(
-          '(max-width:760px),(max-width:960px) and (max-height:560px),(pointer:coarse) and (max-height:560px)',
+          '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
         ).matches
-          ? 'viewer-settings-v2-mobile'
-          : 'viewer-settings-v2',
+          ? 'viewer-settings-v3-mobile'
+          : 'viewer-settings-v3',
       ) || '{}',
     ),
   );
@@ -186,8 +186,8 @@ test('recorded movement and mouse visualization require separate opt-ins', async
   await fixture(page);
   await expect(page.locator('.review-inputs-panel')).toHaveCount(0);
   await expect(page.locator('.input-mouse-device')).toHaveCount(0);
-  await expect.poll(async () => (await settings(page)).inputs).toBe(false);
-  await expect.poll(async () => (await settings(page)).mouseInput).toBe(false);
+  await expect.poll(async () => (await settings(page)).inputs).toBeUndefined();
+  await expect.poll(async () => (await settings(page)).mouseInput).toBeUndefined();
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await expect(optionSwitch(page, 'Recorded inputs')).not.toBeChecked();
   await optionSwitch(page, 'Recorded inputs').check();
@@ -304,7 +304,7 @@ test('whole viewer controls hide without invisible focus targets and remain reco
   await stage.press('Shift+Tab');
   await expect(frame).toHaveAttribute('data-chrome-visible', 'true');
   await expect(page.getByRole('button', { name: 'Options', exact: true })).toBeFocused();
-  await expect.poll(async () => (await settings(page)).controlsHidden).toBe(false);
+  await expect.poll(async () => (await settings(page)).controlsHidden).toBeUndefined();
   await stage.focus();
   await stage.press('h');
   await hiddenChrome(page);
@@ -323,7 +323,7 @@ test('whole viewer controls hide without invisible focus targets and remain reco
   await hiddenChrome(page);
   await page.keyboard.press('h');
   await expect(frame).toHaveAttribute('data-chrome-visible', 'true');
-  await expect.poll(async () => (await settings(page)).controlsHidden).toBe(false);
+  await expect.poll(async () => (await settings(page)).controlsHidden).toBeUndefined();
   await page.keyboard.down('h');
   await hiddenChrome(page);
   await page.keyboard.down('h');
@@ -346,7 +346,7 @@ test('H keeps its normal typing behavior and does not change visibility inside d
   await note.press('h');
   await expect(note).toHaveValue('Review h');
   await expect(dock).toBeVisible();
-  await expect.poll(async () => (await settings(page)).controlsHidden).toBe(false);
+  await expect.poll(async () => (await settings(page)).controlsHidden).toBeUndefined();
   await page.getByRole('button', { name: 'Close panel', exact: true }).click();
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Viewer options', exact: true });
@@ -355,7 +355,7 @@ test('H keeps its normal typing behavior and does not change visibility inside d
   await page.keyboard.press('h');
   await expect(dialog).toBeVisible();
   await expect(dock).toBeVisible();
-  await expect.poll(async () => (await settings(page)).controlsHidden).toBe(false);
+  await expect.poll(async () => (await settings(page)).controlsHidden).toBeUndefined();
   await dialog.getByRole('button', { name: 'Close viewer options', exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Replay tools', exact: true }).click();
@@ -366,7 +366,7 @@ test('H keeps its normal typing behavior and does not change visibility inside d
   await closePanel.focus();
   await page.keyboard.press('h');
   await expect(mobilePanel).toBeVisible();
-  await expect.poll(async () => (await settings(page)).controlsHidden).toBe(false);
+  await expect.poll(async () => (await settings(page)).controlsHidden).toBeUndefined();
   await closePanel.click();
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await selectOptionsCategory(page, 'Playback');
@@ -385,7 +385,7 @@ test.describe('scene touch gestures', () => {
     test.skip(Boolean(process.env.E2E_PRIVATE));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() =>
-      ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+      ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
         localStorage.setItem(key, JSON.stringify({ quality: 'low', inputs: true, economy: true })),
       ),
     );
@@ -578,7 +578,7 @@ test('idle fade follows playback but respects paused state, dialogs, focus, menu
   await page.waitForTimeout(3300);
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
   await expect(frame).toHaveAttribute('data-chrome-visible', 'true');
-  await expect.poll(async () => (await settings(page)).autoHideControls).toBe(false);
+  await expect.poll(async () => (await settings(page)).autoHideControls).toBeUndefined();
 });
 
 for (const language of ['en', 'fr'] as const)

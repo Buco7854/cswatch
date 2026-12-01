@@ -10,7 +10,7 @@ test('a late private note response cannot reopen review after leaving and revisi
 }) => {
   test.skip(Boolean(process.env.E2E_PRIVATE));
   await page.addInitScript(() =>
-    ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+    ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
       localStorage.setItem(key, JSON.stringify({ quality: 'low' })),
     ),
   );

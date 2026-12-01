@@ -60,7 +60,7 @@ test('third-person follow renders the selected actor, follows real recorded tran
     localStorage.setItem('theme', 'dark');
     localStorage.setItem('cswatch.language', 'en');
     localStorage.setItem(
-      'viewer-settings-v2',
+      'viewer-settings-v3',
       JSON.stringify({
         quality: 'low',
         cameraFov: 75,

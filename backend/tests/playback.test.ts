@@ -1,9 +1,12 @@
+import { defaultCrosshairStyle } from '../../frontend/src/crosshair.js';
+import { autoLowDetail } from '../../frontend/src/render-device.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   frameAt,
   skipDeadTime,
   readSettings,
+  preferenceOverrides,
   defaultSettings,
 } from '../../frontend/src/playback.js';
 import { sample } from '../../frontend/src/sample.js';
@@ -76,5 +79,41 @@ test('saved display settings validate current fields and default invalid prefere
   } finally {
     if (original) Object.defineProperty(globalThis, 'localStorage', original);
     else Reflect.deleteProperty(globalThis, 'localStorage');
+  }
+});
+
+test('auto quality keeps hardware detail on laptops and protects constrained renderers', () => {
+  for (const gpu of ['hardware', 'integrated', 'unknown'] as const) {
+    assert.equal(autoLowDetail(gpu, false), false);
+    assert.equal(autoLowDetail(gpu, true), true);
+  }
+  for (const gpu of ['limited', 'software'] as const) assert.equal(autoLowDetail(gpu, false), true);
+});
+
+test('preferences store only overrides of the active profile', () => {
+  const mobile = { ...defaultSettings, economy: false, reviewFeed: false };
+  for (const [settings, phone] of [
+    [defaultSettings, false],
+    [mobile, true],
+  ] as const) {
+    assert.deepEqual(
+      preferenceOverrides({ ...settings, crosshairStyle: defaultCrosshairStyle }, phone),
+      {},
+    );
+    assert.deepEqual(
+      preferenceOverrides(
+        { ...settings, crosshairStyle: { ...defaultCrosshairStyle, color: '#abcdef' } },
+        phone,
+      ),
+      { crosshairStyle: { color: '#abcdef' } },
+    );
+    assert.equal(settings.flashFeedback, 'reduced');
+    assert.deepEqual(
+      preferenceOverrides({ ...settings, povCrosshair: 'player', shotTracers: true }, phone),
+      {},
+    );
+    assert.deepEqual(preferenceOverrides({ ...settings, flashFeedback: 'indicator' }, phone), {
+      flashFeedback: 'indicator',
+    });
   }
 });

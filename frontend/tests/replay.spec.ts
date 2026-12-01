@@ -17,7 +17,7 @@ test('viewer streams only nearby time slices, pauses on a failed seek, retries a
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() =>
-    ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+    ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
       localStorage.setItem(key, JSON.stringify({ economy: true, quality: 'low' })),
     ),
   );

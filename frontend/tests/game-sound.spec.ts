@@ -1,3 +1,4 @@
+import { installMemberWorkspace } from './fixtures/member-workspace';
 import { choosePlaybackSpeed } from './fixtures/viewer-transport';
 import { expect, test } from '@playwright/test';
 import { installGameSoundFixture, observeActualAudio } from './fixtures/game-sound';
@@ -102,6 +103,20 @@ test('an initially empty sound bank is rediscovered without reload and unsupport
 }) => {
   const fixture = await installGameSoundFixture(page);
   await observeActualAudio(page);
+  let published = false;
+  await page.route('**/api/assets/readiness', (route) =>
+    route.fulfill({
+      json: {
+        agents: 'ready',
+        equipment: 'ready',
+        viewmodels: 'ready',
+        'agent-models': 'ready',
+        effects: 'ready',
+        sound: published ? 'ready' : 'waiting',
+        'equipment-models': published ? 'ready' : 'preparing',
+      },
+    }),
+  );
   let catalogs = 0;
   await page.route('**/api/sound-assets', (route) =>
     route.fulfill({
@@ -112,6 +127,10 @@ test('an initially empty sound bank is rediscovered without reload and unsupport
     }),
   );
   await page.goto('/watch/game-sound-a');
+  await expect(page.getByText('Waiting for sound and weapon models.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open Administration' })).toHaveCount(0);
+  published = true;
+  await expect(page.locator('.viewer-asset-notice')).toHaveCount(0);
   await expect.poll(() => catalogs).toBe(2);
   expect(await page.evaluate(() => (window as any).__audioQA.contexts)).toBe(0);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -184,5 +203,44 @@ test.describe('phone audio', () => {
       }
     }
     expect(await page.evaluate(() => (window as any).__audioQA.violations)).toEqual([]);
+  });
+});
+
+test.describe('shared asset status on a phone', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });
+  test('an administrator can open the shared asset status in French from the viewer', async ({
+    page,
+  }) => {
+    await installGameSoundFixture(page);
+    await installMemberWorkspace(page);
+    await page.addInitScript(() => {
+      localStorage.setItem('cswatch.language', 'fr');
+      localStorage.setItem('theme', 'light');
+    });
+    await page.route('**/api/assets/readiness', (route) =>
+      route.fulfill({
+        json: {
+          agents: 'ready',
+          equipment: 'ready',
+          viewmodels: 'failed',
+          'equipment-models': 'failed',
+          'agent-models': 'ready',
+          sound: 'failed',
+          effects: 'ready',
+        },
+      }),
+    );
+    await page.goto('/watch/game-sound-a');
+    const notice = page.locator('.viewer-asset-notice');
+    await expect(notice).toContainText('Sons et modèles d’armes indisponibles.');
+    const admin = notice.getByRole('link', { name: 'Ouvrir l’administration' });
+    await expect(admin).toBeInViewport();
+    await expect(admin).toHaveAttribute('href', '/admin');
+    await expect
+      .poll(() => notice.evaluate((el) => el.getBoundingClientRect().right <= innerWidth))
+      .toBe(true);
+    expect((await notice.boundingBox())!.height).toBeLessThanOrEqual(22);
+    await admin.click();
+    await expect(page).toHaveURL(/\/admin$/);
   });
 });

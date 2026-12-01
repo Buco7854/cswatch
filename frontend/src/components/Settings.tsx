@@ -4,7 +4,11 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { SwitchRow } from './Controls';
 import type { MapPreparationDiagnostics } from '../../../shared/map-acquisition';
-import type { PresentationKind, PresentationStatus } from '../../../shared/presentation-assets';
+import type {
+  ViewerAssetReadiness,
+  PresentationKind,
+  PresentationStatus,
+} from '../../../shared/presentation-assets';
 import { api, sessionDeadline } from '../api';
 import { useApp } from '../context';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -35,6 +39,7 @@ const names: Record<string, string> = {
 };
 type AdminData = {
   mapReadiness?: MapPreparationDiagnostics;
+  assetReadiness?: ViewerAssetReadiness;
   presentationAssets?: PresentationStatus;
   flags: Record<string, { value: boolean; locked: boolean }>;
   mfa_required_roles: Policy;
@@ -491,6 +496,7 @@ function InstanceSettings() {
           <SteamStepUpNotice action="asset-retry" />
           <AdminMapReadiness
             data={data.mapReadiness}
+            readiness={data.assetReadiness}
             presentation={data.presentationAssets}
             retryingAsset={retryingAsset}
             retryAsset={(kind) => void retryAsset(kind)}
