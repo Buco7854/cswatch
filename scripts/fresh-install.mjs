@@ -36,12 +36,13 @@ const controller = new AbortController();
 const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(3 * 60 * 60 * 1000)]);
 for (const name of ['SIGINT', 'SIGTERM']) process.once(name, () => controller.abort(Error(name)));
 const status = Object.fromEntries(
-  [map, ...presentationKinds, 'sound', 'effects'].map((name) => [name, 'pending']),
+  ['preview', map, ...presentationKinds, 'sound', 'effects'].map((name) => [name, 'pending']),
 );
 let requestId;
 function log(record) {
   console.log(JSON.stringify(record));
   if (signal.aborted) return;
+  if (record.event === 'preview.ready') status.preview = record.prepared > 0 ? 'ready' : 'failed';
   if (record.event === 'sound.ready') status.sound = 'ready';
   if (record.event === 'effects.ready') status.effects = 'ready';
   if (record.event === 'map.inventory_unavailable') {
@@ -50,7 +51,9 @@ function log(record) {
   }
   if (
     (record.event === 'map.failed' && record.packId === requestId) ||
-    ['presentation.failed', 'sound.failed', 'effects.failed'].includes(record.event)
+    ['preview.failed', 'presentation.failed', 'sound.failed', 'effects.failed'].includes(
+      record.event,
+    )
   ) {
     const category = record.kind ?? record.event.split('.')[0];
     status[category === 'map' ? map : category] = 'failed';

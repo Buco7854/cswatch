@@ -640,11 +640,15 @@ test('explicit native retry retains source A through inventory B and restart bef
   const workerOptions = { ...options, cache: options.cacheRoot };
   const first = new AbortController();
   let firstPreparations = 0,
+    startupPreviews = 0,
     optionalPreparations = 0;
   await runMapWorker(
     { ...workerOptions, signal: first.signal },
     {
       refreshInventory: async () => ({ manifest: '2', maps: [{}] }),
+      preparePreview: async () => {
+        startupPreviews++;
+      },
       processRequest: async () => {
         first.abort();
         return false;
@@ -695,8 +699,7 @@ test('explicit native retry retains source A through inventory B and restart bef
         return result;
       },
       preparePreview: async () => {
-        optionalPreparations++;
-        throw Error('Core retained retry precedes optional preview.');
+        startupPreviews++;
       },
       prepareEffects: async () => ({ status: 'installed' }),
       prepareSounds: async () => {
@@ -707,6 +710,7 @@ test('explicit native retry retains source A through inventory B and restart bef
     },
   );
   assert.equal(optionalPreparations, 0);
+  assert.equal(startupPreviews, 2);
   assert.deepEqual(selections, [{ manifest: '1', cache: options.cache }]);
   const ready = (await readPresentationStatus(options.jobs)).categories.agents;
   assert.equal(ready.manifest, '1');
@@ -789,6 +793,7 @@ test('retained native retries require fresh observed inventory and survive a sta
     inventories = 0,
     maps = 0,
     preparations = 0,
+    startupPreviews = 0,
     optionalPreparations = 0;
   await runMapWorker(
     { ...options, cache: options.cacheRoot, signal: controller.signal },
@@ -818,7 +823,7 @@ test('retained native retries require fresh observed inventory and survive a sta
         return { status: 'installed' };
       },
       preparePreview: async () => {
-        optionalPreparations++;
+        startupPreviews++;
       },
       prepareEffects: async () => ({ status: 'installed' }),
       prepareSounds: async () => {
@@ -833,6 +838,7 @@ test('retained native retries require fresh observed inventory and survive a sta
     },
   );
   assert.equal(inventories, 3);
+  assert.equal(startupPreviews, 1);
   assert.equal(preparations, 1);
   assert.equal(optionalPreparations, 0);
   const retained = (await readPresentationStatus(options.jobs)).categories.agents;

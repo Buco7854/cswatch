@@ -209,6 +209,7 @@ test(
       },
       {
         now: () => clock,
+        preparePreview: async () => ({ status: 'installed' }),
         preparePresentation: async () => ({ status: 'installed' }),
         refreshInventory: (options) =>
           refreshOfficialMapInventory(options, {
@@ -270,6 +271,7 @@ test('shared Steam cooldown blocks queued work after inventory rate failure and 
     { ...f.options, signal: controller.signal },
     {
       now: () => clock,
+      preparePreview: async () => ({ status: 'installed' }),
       preparePresentation: async () => ({ status: 'installed' }),
       refreshInventory: async () => {
         refreshes.push(clock);

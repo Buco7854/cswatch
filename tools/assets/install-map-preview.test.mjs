@@ -1,16 +1,22 @@
+import { previewMaps } from './prepare-map-preview.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, symlink } from 'node:fs/promises';
+import {
+  mkdtemp,
+  mkdir,
+  writeFile,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  truncate,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { buildNetworkDeny } from './build-network-deny.mjs';
-import {
-  installMapPreview,
-  normalizeOfficialPreview,
-  officialPreview,
-} from './install-map-preview.mjs';
+import { installMapPreview, normalizeOfficialPreview } from './install-map-preview.mjs';
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'official-preview-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -39,16 +45,20 @@ function pipeline(f, settings = {}) {
     published = 0,
     entryAvailable = Boolean(settings.cachedEntry);
   const raw = Buffer.from('Original native resource fixture');
+  const resources = (settings.maps ?? ['de_mirage']).map(
+    (map) => `panorama/images/map_icons/screenshots/720p/${map}_png.vtex_c`,
+  );
+  const selectors = resources.map((resource) => `game/csgo/pak01_dir.vpk:${resource}`);
   const adapters = {
     storage: async () => {},
     reserve: async () => {},
     index: async () => ({
-      entries: new Map([
-        [
-          officialPreview.resource,
-          { length: raw.length, preloadBytes: 0, resource: officialPreview.resource, crc32: 1 },
-        ],
-      ]),
+      entries: new Map(
+        resources.map((resource) => [
+          resource,
+          { length: raw.length, preloadBytes: 0, resource, crc32: 1 },
+        ]),
+      ),
       readEntry: async () => (entryAvailable ? (settings.badCrc ? undefined : raw) : undefined),
     }),
     run: async (command, args, context) => {
@@ -64,13 +74,10 @@ function pipeline(f, settings = {}) {
         }
         downloads++;
         const selection = JSON.parse(await readFile(join(context.cwd, 'files.json'), 'utf8'));
-        if (selection[2347770].includes(`game/csgo/pak01_dir.vpk:${officialPreview.resource}`))
-          entryAvailable = true;
+        if (selection[2347770].some((value) => selectors.includes(value))) entryAvailable = true;
         assert.ok(
           selection[2347770].every(
-            (value) =>
-              value === 'game/csgo/pak01_dir.vpk' ||
-              value === `game/csgo/pak01_dir.vpk:${officialPreview.resource}`,
+            (value) => value === 'game/csgo/pak01_dir.vpk' || selectors.includes(value),
           ),
         );
         const directory = join(f.cache, 'steam/game/csgo');
@@ -132,9 +139,29 @@ test('fixed official screenshot acquisition checks pinned index/CRC, isolates bo
   assert.equal(metadata.imageSha256, createHash('sha256').update(bytes).digest('hex'));
   assert.equal(metadata.assetVersion, 'steam-2347770-123');
   const report = JSON.parse(await readFile(join(folder, 'provenance.json'), 'utf8'));
-  assert.equal(report.source.resource, officialPreview.resource);
+  assert.equal(
+    report.source.resource,
+    'panorama/images/map_icons/screenshots/720p/de_mirage_png.vtex_c',
+  );
   assert.equal(report.source.manifest, '123');
   assert.equal((await sharp(bytes).metadata()).width, 32);
+});
+test('one verified selection publishes every available screenshot and preserves individual operator previews', async (t) => {
+  const f = await fixture(t);
+  const maps = ['de_mirage', 'de_dust2', 'de_cache'];
+  const p = pipeline(f, { maps });
+  const operator = join(f.output, 'previews/de_cache');
+  await mkdir(operator, { recursive: true });
+  await writeFile(join(operator, 'preview.png'), f.image);
+  const options = { ...p.options, maps };
+  assert.deepEqual(await installMapPreview(options, p.adapters), {
+    status: 'prepared',
+    maps: ['de_mirage', 'de_dust2'],
+  });
+  assert.deepEqual(p.counts(), { downloads: 2, conversions: 4, listed: 1, published: 2 });
+  assert.deepEqual(await readdir(operator), ['preview.png']);
+  assert.deepEqual(await installMapPreview(options, p.adapters), { status: 'installed', maps });
+  assert.deepEqual(p.counts(), { downloads: 2, conversions: 4, listed: 1, published: 2 });
 });
 test('verified cached source bytes skip downloader allocation while a same-size index rewrite requires fresh acquisition', async (t) => {
   for (const corrupt of [false, true]) {
@@ -160,12 +187,18 @@ test('verified cached source bytes skip downloader allocation while a same-size 
     assert.deepEqual(await readFile(join(directory, 'pak01_dir.vpk')), f.indexBytes);
   }
 });
-test('any fixed operator preview is preserved without tool bootstrap or Steam contact, and linked roots fail before side effects', async (t) => {
+test('a requested operator preview is preserved without tool bootstrap or Steam contact, and linked roots fail before side effects', async (t) => {
   const f = await fixture(t);
   await mkdir(join(f.output, 'previews/de_cache'), { recursive: true });
   await writeFile(join(f.output, 'previews/de_cache/operator.txt'), 'preserve');
   const result = await installMapPreview(
-    { cache: f.cache, output: f.output, manifest: '123', networkDeny: f.networkDeny },
+    {
+      cache: f.cache,
+      output: f.output,
+      manifest: '123',
+      networkDeny: f.networkDeny,
+      maps: ['de_cache'],
+    },
     {
       prepareToolchain: async () => {
         throw Error('No bootstrap allowed');
@@ -175,7 +208,7 @@ test('any fixed operator preview is preserved without tool bootstrap or Steam co
       },
     },
   );
-  assert.deepEqual(result, { status: 'installed', map: 'de_cache' });
+  assert.deepEqual(result, { status: 'installed', maps: ['de_cache'] });
   assert.deepEqual(await readdir(join(f.output, 'previews')), ['de_cache']);
   const linked = join(f.root, 'linked');
   await symlink(f.cache, linked);
@@ -189,6 +222,19 @@ test('any fixed operator preview is preserved without tool bootstrap or Steam co
       }),
     /real directories/,
   );
+});
+test('installed screenshots count toward the aggregate byte limit before any new download', async (t) => {
+  const f = await fixture(t);
+  const p = pipeline(f);
+  for (const map of previewMaps.slice(0, 13)) {
+    const folder = join(f.output, 'previews', map);
+    await mkdir(folder, { recursive: true });
+    const file = join(folder, 'preview.png');
+    await writeFile(file, '');
+    await truncate(file, 8 * 1024 ** 2);
+  }
+  await assert.rejects(installMapPreview(p.options, p.adapters), /total image bound/);
+  assert.deepEqual(p.counts(), { downloads: 0, conversions: 0, listed: 0, published: 0 });
 });
 test('wrong source, failed CRC, corrupt output and exhausted prepared budget cannot publish a preview', async (t) => {
   for (const settings of [

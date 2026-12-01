@@ -11,13 +11,18 @@ import type {
   PresentationRetry,
 } from '../../shared/presentation-assets.js';
 
-export const presentationKinds = [
+export const viewerAssetKinds = [
   'agents',
+  'sound',
+  'viewmodels',
   'equipment',
   'equipment-models',
-  'viewmodels',
+  'effects',
   'agent-models',
 ] as const;
+export const presentationKinds = viewerAssetKinds.filter(
+  (kind): kind is PresentationKind => kind !== 'sound' && kind !== 'effects',
+);
 const itemId = z.string().regex(/^[a-z0-9]{1,40}$/);
 const failureCode = z.enum([
   'interrupted',

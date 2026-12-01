@@ -4,7 +4,8 @@ import { checkFreeReserve } from './asset-storage.mjs';
 import { deadlineSignal, runAssetProcess } from './asset-process.mjs';
 import { selectedSteamManifest } from './steam-assets-plan.mjs';
 import { refreshOfficialMapInventory } from './official-map-inventory.mjs';
-import { installMapPreview, officialPreview } from './install-map-preview.mjs';
+import { previewMaps } from './prepare-map-preview.mjs';
+import { installMapPreview, previewLimits } from './install-map-preview.mjs';
 import { installGameplaySounds, gameplaySoundDeadlineMs } from './install-gameplay-sounds.mjs';
 import { installEffectTextures, effectTextureDeadlineMs } from './install-effect-textures.mjs';
 import { installPresentationAssets } from './install-presentation-assets.mjs';
@@ -78,6 +79,9 @@ export function mapPreviewInstallOptions(options, manifest, signal) {
     cache: join(options.cache, 'sources', `steam-${manifest}`),
     output: options.assets,
     toolchainCache: join(options.cache, 'tools'),
+    ...(options.previewMaps && {
+      maps: previewMaps.filter((map) => options.previewMaps.includes(map)),
+    }),
     manifest,
     networkDeny: options.networkDeny || defaultNetworkDeny,
     signal,
@@ -86,7 +90,7 @@ export function mapPreviewInstallOptions(options, manifest, signal) {
 }
 export async function prepareIdleMapPreview(options, manifest, adapters = {}) {
   selectedSteamManifest(manifest);
-  const signal = deadlineSignal(options.signal, officialPreview.deadlineMs);
+  const signal = deadlineSignal(options.signal, previewLimits.deadlineMs);
   await checkStorageBudgets(options);
   const cache = await sourceCache(options, manifest);
   const installation = mapPreviewInstallOptions(options, manifest, signal);

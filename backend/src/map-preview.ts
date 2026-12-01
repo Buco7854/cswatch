@@ -23,7 +23,7 @@ const mapPreviewMaps = Object.freeze(
       maps: z
         .array(z.string().regex(/^[a-z0-9_]{1,80}$/))
         .min(1)
-        .max(8),
+        .max(32),
     })
     .strict()
     .parse(
@@ -126,7 +126,7 @@ export async function mapPreviewRoutes(
     if (!result) discard(map);
     return result;
   };
-  // Four known identities cap queued work. Each read closes its descriptors before returning a Buffer.
+  // Fixed registry identities cap queued work. Each read closes its descriptors before returning a Buffer.
   const load = (map: string) => {
     const existing = pending.get(map);
     if (existing) return existing;

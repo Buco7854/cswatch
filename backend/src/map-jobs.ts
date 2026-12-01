@@ -158,6 +158,9 @@ const mapWorkerStatusSchema = z
     updatedAt: z.number().int().min(0),
     status: z.enum(['idle', 'processing']),
     inventoryFailure: mapInventoryFailureSchema.optional(),
+    banks: z
+      .partialRecord(z.enum(['sound', 'effects']), z.enum(['preparing', 'failed']))
+      .optional(),
   })
   .strict();
 
@@ -784,6 +787,11 @@ export async function readMapWorkerStatus(root: string) {
   });
 }
 export async function mapWorkerAvailable(root: string, at = Math.floor(Date.now() / 1000)) {
-  const status = await readMapWorkerStatus(root);
+  return workerAvailable(await readMapWorkerStatus(root), at);
+}
+export function workerAvailable(
+  status: Awaited<ReturnType<typeof readMapWorkerStatus>>,
+  at = Math.floor(Date.now() / 1000),
+) {
   return Boolean(status && status.updatedAt <= at + 5 && status.updatedAt >= at - 90);
 }

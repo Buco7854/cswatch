@@ -30,7 +30,7 @@ async function fixture(t) {
   await prepareMapJobs(options.jobs);
   return options;
 }
-test('actors, HUD icons, artwork and sounds precede alternating static and first-person models, which yield to queued maps', async (t) => {
+test('shared banks follow review priority and check for a viewer map between every publication', async (t) => {
   const options = await fixture(t),
     controller = new AbortController(),
     sequence = [];
@@ -64,7 +64,9 @@ test('actors, HUD icons, artwork and sounds precede alternating static and first
       preparePreview: async () => {
         sequence.push('preview');
       },
-      prepareEffects: async () => ({ status: 'installed' }),
+      prepareEffects: async () => {
+        sequence.push('effects');
+      },
       prepareSounds: async () => {
         sequence.push('sounds');
       },
@@ -72,25 +74,25 @@ test('actors, HUD icons, artwork and sounds precede alternating static and first
     },
   );
   assert.deepEqual(sequence, [
+    'preview',
     'map',
     'agents',
     'map',
-    'equipment',
-    'map',
-    'preview',
-    'map',
     'sounds',
-    'map',
-    'model1',
     'map',
     'rig1',
     'map',
-    // Recorded official agents take their turn after the first rig.
-    'agent-models',
+    'rig2',
+    'map',
+    'equipment',
+    'map',
+    'model1',
     'map',
     'model2',
     'map',
-    'rig2',
+    'effects',
+    'map',
+    'agent-models',
     'map',
   ]);
 });
@@ -130,15 +132,15 @@ test('a transient native failure preserves its retry backoff while other present
   );
   assert.deepEqual(attempts, [
     ['agents', 1000],
+    ['viewmodels', 1000],
     ['equipment', 1000],
-    ['equipment-models', 1002],
-    ['viewmodels', 1002],
-    ['agent-models', 1002],
+    ['equipment-models', 1000],
+    ['agent-models', 1000],
     ['agents', 1300],
   ]);
   assert.ok(maps >= 150);
 });
-test('small native artwork yields to maps, runs before sounds and rechecks newly queued maps after preparing it', async (t) => {
+test('startup previews publish before waiting maps and shared banks', async (t) => {
   const options = await fixture(t),
     controller = new AbortController(),
     sequence = [];
@@ -156,7 +158,7 @@ test('small native artwork yields to maps, runs before sounds and rechecks newly
       },
       preparePreview: async (_options, manifest) => {
         assert.equal(manifest, '123');
-        assert.equal(maps, 2);
+        assert.equal(maps, 0);
         sequence.push('preview');
         return { status: 'prepared' };
       },
@@ -168,17 +170,17 @@ test('small native artwork yields to maps, runs before sounds and rechecks newly
       delay: async () => {},
     },
   );
-  assert.deepEqual(sequence, ['map', 'map', 'preview', 'map', 'map', 'sound', 'map']);
+  assert.deepEqual(sequence, ['preview', 'map', 'map', 'sound', 'map', 'map', 'map']);
   assert.deepEqual(await readdir(join(options.jobs, 'results')), []);
 });
-test('preview Steam rate limit blocks both sound and map acquisition until the shared cooldown while heartbeat continues', async (t) => {
+test('preview Steam rate limit blocks both effects and map acquisition until the shared cooldown while heartbeat continues', async (t) => {
   const options = await fixture(t),
     controller = new AbortController(),
     jobs = [],
     beats = [];
   let clock = 1000,
     previews = 0,
-    sounds = 0;
+    effects = 0;
   await runMapWorker(
     { ...options, signal: controller.signal },
     {
@@ -197,9 +199,9 @@ test('preview Steam rate limit blocks both sound and map acquisition until the s
         previews++;
         throw Object.assign(Error('Steam rate limited'), { code: 'STEAM_RATE_LIMIT' });
       },
-      prepareEffects: async () => ({ status: 'installed' }),
-      prepareSounds: async () => {
-        sounds++;
+      prepareSounds: async () => ({ status: 'installed' }),
+      prepareEffects: async () => {
+        effects++;
         assert.equal(clock, 1900);
         controller.abort();
         return { status: 'installed' };
@@ -207,7 +209,7 @@ test('preview Steam rate limit blocks both sound and map acquisition until the s
       delay: async (ms) => {
         if (ms === 2000) return;
         assert.ok(ms > 0 && ms <= 15000);
-        assert.equal(sounds, 0);
+        assert.equal(effects, 0);
         const state = JSON.parse(await readFile(join(options.jobs, 'worker-status.json'), 'utf8'));
         assert.equal(state.status, 'idle');
         assert.equal(state.updatedAt, clock);
@@ -217,8 +219,8 @@ test('preview Steam rate limit blocks both sound and map acquisition until the s
     },
   );
   assert.equal(previews, 1);
-  assert.equal(sounds, 1);
-  assert.deepEqual(jobs, [1000, 1900]);
+  assert.equal(effects, 1);
+  assert.deepEqual(jobs, [1900, 1900]);
   assert.ok(beats.length >= 60);
 });
 test('preview source-integrity failure remains terminal across inventory refresh and never mutates map result state', async (t) => {

@@ -85,11 +85,27 @@ The official listing refreshes at startup and about hourly. A new selection need
 
 ## Shared player, weapon and sound banks
 
-When no map is queued, the worker prepares fixed sets of official resources shared by every map: CT/T player models with Valve's animations, HUD icons, weapon and first-person models, the gameplay sound bank, effect textures and one landing image. Each set is pinned to a depot manifest and hash-checked, and yields to a queued map. A resource Valve no longer serves stays unavailable rather than being substituted. Player models of official agents recorded in a demo are prepared on demand. Details: [asset tools](../tools/assets/README.md).
+### Preparation order
+
+After refreshing the official inventory, the worker prepares landing screenshots for every listed map with a native 720p preview. It publishes Mirage first and keeps existing operator previews. A cold source cache took 30 seconds to download, verify and publish all 23 previews on a three-CPU host with the tools installed.
+
+Next comes the viewer’s requested map. Between map requests the worker prepares these shared banks in order:
+
+1. CT/T player models and animations
+2. Game sounds
+3. First-person weapon rigs
+4. Weapon and HUD icons
+5. World weapon models
+6. Effect textures
+7. Recorded agent models requested by demos
+
+The official map pool comes last. Each shared bank yields to a newly requested map. A bank waiting to retry yields to other eligible work. Viewing can begin as soon as the replay is available, and the viewer picks up published banks during the session. All artwork comes from hash-checked resources in the pinned depot. [Asset tools](../tools/assets/README.md)
 
 ## Installed maps, removal and eviction
 
 **Administration → Installed maps** lists worker-prepared snapshots, operator-installed maps (read-only there) and the status of the shared banks, with a bounded retry for a failed bank.
+
+A shared category marked **Waiting** has no published bank or recorded preparation step while the assets service is online. Sound and effect textures publish as complete banks. Their individual conversion stages are visible in the worker logs.
 
 **Removing a map** deletes that snapshot for every demo using it. Recordings, accounts, shared banks and source caches stay. A removed snapshot is not downloaded again automatically; a demo owner can request it again after the five-minute cooldown. The worker retires the pack with an atomic rename before deleting only its known files, so an interrupted removal recovers on restart. Unrecognised and operator files are never deleted.
 
