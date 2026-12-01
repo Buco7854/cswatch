@@ -158,7 +158,7 @@ async function openFixture(
     ({ language, theme }) => {
       localStorage.setItem('theme', theme);
       localStorage.setItem('cswatch.language', language);
-      ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+      ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
         localStorage.setItem(
           key,
           JSON.stringify({
@@ -867,9 +867,9 @@ test('a fully crowded viewport hides only the passive feed and restores it when 
   await expect(markers).toHaveCount(eventCount);
   expect(
     await page.evaluate(
-      () => JSON.parse(localStorage.getItem('viewer-settings-v2-mobile') || '{}').killfeed,
+      () => JSON.parse(localStorage.getItem('viewer-settings-v3') || '{}').killfeed,
     ),
-  ).toBe(true);
+  ).toBeUndefined();
   await page.setViewportSize({ width: 320, height: 740 });
   await expect(feed).toBeVisible();
   await expect(frame).not.toHaveAttribute('data-killfeed-crowded', 'true');

@@ -147,7 +147,7 @@ test('the production WebGL viewer submits only active, depth-tested utility spri
   await page.addInitScript(() => {
     localStorage.setItem('cswatch.language', 'en');
     localStorage.setItem(
-      'viewer-settings-v2',
+      'viewer-settings-v3',
       JSON.stringify({
         quality: 'high',
         autoHideControls: false,

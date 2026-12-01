@@ -25,11 +25,11 @@ async function openPractice(
           window.matchMedia(
             '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
           ).matches
-            ? 'viewer-settings-v2-mobile'
-            : 'viewer-settings-v2',
+            ? 'viewer-settings-v3-mobile'
+            : 'viewer-settings-v3',
         )
       )
-        ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+        ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
           localStorage.setItem(
             key,
             JSON.stringify({
@@ -64,8 +64,8 @@ const saved = (page: Page) =>
         window.matchMedia(
           '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
         ).matches
-          ? 'viewer-settings-v2-mobile'
-          : 'viewer-settings-v2',
+          ? 'viewer-settings-v3-mobile'
+          : 'viewer-settings-v3',
       ) || '{}',
     ),
   );

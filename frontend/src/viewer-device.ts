@@ -1,9 +1,14 @@
+import { MOBILE_VIEWER_QUERY } from './render-device';
 import { useCallback, useEffect, useState, type SetStateAction } from 'react';
-import { readSettings, viewerPreferenceKey, type ViewerSettings } from './playback';
+import {
+  preferenceOverrides,
+  readSettings,
+  viewerPreferenceKey,
+  type ViewerSettings,
+} from './playback';
 
 /** Phones keep their own opt-ins. A desktop's enabled HUD cannot silently fill
  * a phone screen. Rotation preserves the phone profile. */
-import { MOBILE_VIEWER_QUERY } from './render-device';
 export function useViewerPreferences() {
   const [state, setState] = useState(() => {
     const mobile = window.matchMedia(MOBILE_VIEWER_QUERY).matches;
@@ -25,7 +30,10 @@ export function useViewerPreferences() {
   }, []);
   useEffect(() => {
     try {
-      localStorage.setItem(viewerPreferenceKey(state.mobile), JSON.stringify(state.settings));
+      const key = viewerPreferenceKey(state.mobile);
+      const overrides = preferenceOverrides(state.settings, state.mobile);
+      if (Object.keys(overrides).length) localStorage.setItem(key, JSON.stringify(overrides));
+      else localStorage.removeItem(key);
     } catch {}
   }, [state]);
   const setSettings = useCallback((value: SetStateAction<ViewerSettings>) => {

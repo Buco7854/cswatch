@@ -5,6 +5,7 @@ import {
   frameAt,
   skipDeadTime,
   readSettings,
+  preferenceOverrides,
   defaultSettings,
 } from '../../frontend/src/playback.js';
 import { sample } from '../../frontend/src/sample.js';
@@ -86,4 +87,21 @@ test('auto quality keeps hardware detail on laptops and protects constrained ren
     assert.equal(autoLowDetail(gpu, true), true);
   }
   for (const gpu of ['limited', 'software'] as const) assert.equal(autoLowDetail(gpu, false), true);
+});
+
+test('preferences store only overrides of the active profile', () => {
+  const mobile = { ...defaultSettings, economy: false, reviewFeed: false };
+  for (const [settings, phone] of [
+    [defaultSettings, false],
+    [mobile, true],
+  ] as const) {
+    assert.equal(settings.flashFeedback, 'reduced');
+    assert.deepEqual(
+      preferenceOverrides({ ...settings, povCrosshair: 'player', shotTracers: true }, phone),
+      {},
+    );
+    assert.deepEqual(preferenceOverrides({ ...settings, flashFeedback: 'indicator' }, phone), {
+      flashFeedback: 'indicator',
+    });
+  }
 });

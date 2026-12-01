@@ -65,7 +65,7 @@ async function install(page: Page, controlsHidden = false) {
   await page.addInitScript((controlsHidden) => {
     localStorage.setItem('cswatch.language', 'en');
     localStorage.setItem(
-      'viewer-settings-v2',
+      'viewer-settings-v3',
       JSON.stringify({
         controlsHidden,
         autoHideControls: false,

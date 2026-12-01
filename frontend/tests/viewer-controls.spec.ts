@@ -35,7 +35,7 @@ async function fixture(
   await page.addInitScript(
     (settings) =>
       localStorage.setItem(
-        'viewer-settings-v2',
+        'viewer-settings-v3',
         JSON.stringify({ quality: 'low', autoHideControls: false, ...settings }),
       ),
     settings,
@@ -279,7 +279,7 @@ test.describe('compact recap with captions', () => {
             localStorage.setItem('cswatch.language', language);
             localStorage.setItem('theme', theme);
             localStorage.setItem(
-              'viewer-settings-v2-mobile',
+              'viewer-settings-v3-mobile',
               JSON.stringify({ subtitles: true, autoHideControls: false, quality: 'low' }),
             );
           },

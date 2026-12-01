@@ -26,11 +26,11 @@ async function openFixture(page: Page, current: () => Playback, language: 'en' |
         window.matchMedia(
           '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
         ).matches
-          ? 'viewer-settings-v2-mobile'
-          : 'viewer-settings-v2',
+          ? 'viewer-settings-v3-mobile'
+          : 'viewer-settings-v3',
       )
     )
-      ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+      ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
         localStorage.setItem(
           key,
           JSON.stringify({
@@ -184,7 +184,7 @@ test('automatic quality uses viewport and pointer fallback when the GPU identity
       WebGL2RenderingContext.prototype.getExtension = function (name: string) {
         return name === 'WEBGL_debug_renderer_info' ? null : getExtension.call(this, name);
       } as typeof getExtension;
-      ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+      ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
         localStorage.setItem(key, JSON.stringify({ quality: 'auto', autoHideControls: false })),
       );
     });

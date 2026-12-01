@@ -99,7 +99,7 @@ test('broadcast HUD shows recorded loadouts and inputs without inventing missing
   test.skip(Boolean(process.env.E2E_PRIVATE));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() =>
-    ['viewer-settings-v2', 'viewer-settings-v2-mobile'].forEach((key) =>
+    ['viewer-settings-v3', 'viewer-settings-v3-mobile'].forEach((key) =>
       localStorage.setItem(
         key,
         JSON.stringify({
@@ -287,11 +287,13 @@ test('broadcast HUD shows recorded loadouts and inputs without inventing missing
           window.matchMedia(
             '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
           ).matches
-            ? 'viewer-settings-v2-mobile'
-            : 'viewer-settings-v2',
+            ? 'viewer-settings-v3-mobile'
+            : 'viewer-settings-v3',
         ) || '{}',
       );
-      return value.inputs === false && value.economy === true && value.inputLayout === 'zqsd';
+      return (
+        value.inputs === undefined && value.economy === undefined && value.inputLayout === undefined
+      );
     }),
   ).toBe(true);
   await expect(hud.locator('.observed-player,.broadcast-compact-card')).toHaveCount(0);

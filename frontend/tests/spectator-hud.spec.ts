@@ -96,14 +96,14 @@ async function fixture(
   ];
   await page.addInitScript((crosshair) => {
     localStorage.setItem('cswatch.language', 'en');
-    for (const key of ['viewer-settings-v2', 'viewer-settings-v2-mobile'])
+    for (const key of ['viewer-settings-v3', 'viewer-settings-v3-mobile'])
       localStorage.setItem(
         key,
         JSON.stringify({
           quality: 'low',
           xray: true,
           playerLabels: true,
-          economy: key === 'viewer-settings-v2',
+          economy: key === 'viewer-settings-v3',
           autoHideControls: false,
           killReplay: false,
           grenadeLanding: false,
@@ -433,6 +433,12 @@ test('first-person flash feedback follows recorded pawn state, presentation and 
   const indicator = page.getByText('Flashed', { exact: true });
   const tint = page.locator('.spectator-flash-tint');
   await expect(indicator).toBeVisible();
+  await expect(tint).toBeVisible();
+  await expect(tint).toHaveAttribute('data-strength', 'reduced');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Flashbang feedback', exact: true }).click();
+  await page.getByRole('option', { name: 'Indicator only', exact: true }).click();
+  await page.getByRole('button', { name: 'Close viewer options', exact: true }).click();
   await expect(tint).toHaveCount(0);
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await page.getByRole('combobox', { name: 'Flashbang feedback', exact: true }).click();
@@ -1050,6 +1056,12 @@ test('the POV shows fatal damage after the ordinary hit has faded and restores i
   await expect(tint).toBeVisible();
   await expect(tint.locator('svg')).toHaveCount(0);
   await slider.fill('142');
+  await expect(tint).toBeVisible();
+  await expect(tint).toHaveAttribute('data-strength', 'reduced');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Flashbang feedback', exact: true }).click();
+  await page.getByRole('option', { name: 'Indicator only', exact: true }).click();
+  await page.getByRole('button', { name: 'Close viewer options', exact: true }).click();
   await expect(tint).toHaveCount(0);
   await slider.fill('92');
   await expect(tint).toBeVisible();

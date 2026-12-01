@@ -25,7 +25,7 @@ async function viewer(page: Page, catalog: (route: Route) => Promise<unknown>) {
   await page.addInitScript(() => {
     localStorage.setItem('cswatch.language', 'en');
     localStorage.setItem(
-      'viewer-settings-v2',
+      'viewer-settings-v3',
       JSON.stringify({ autoHideControls: false, quality: 'low', gameSounds: false }),
     );
   });

@@ -46,7 +46,7 @@ test('the normal WebGL viewer draws the C4 wave during the recorded window and r
   await page.addInitScript(() => {
     localStorage.setItem('cswatch.language', 'en');
     localStorage.setItem(
-      'viewer-settings-v2',
+      'viewer-settings-v3',
       JSON.stringify({ quality: 'low', autoHideControls: false, utilities: true }),
     );
     const locations = new WeakSet<WebGLUniformLocation>();

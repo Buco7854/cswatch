@@ -25,7 +25,7 @@ async function openViewer(page: Page, replay: () => Playback) {
   await page.addInitScript(() => {
     localStorage.setItem('theme', 'dark');
     localStorage.setItem('cswatch.language', 'en');
-    for (const key of ['viewer-settings-v2', 'viewer-settings-v2-mobile'])
+    for (const key of ['viewer-settings-v3', 'viewer-settings-v3-mobile'])
       localStorage.setItem(
         key,
         JSON.stringify({

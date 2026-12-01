@@ -21,7 +21,7 @@ test('directional clips deform skinned actors from recorded speed and duck on de
   test.skip(Boolean(process.env.E2E_PRIVATE));
   await page.addInitScript(() => {
     localStorage.setItem('cswatch.language', 'en');
-    for (const key of ['viewer-settings-v2', 'viewer-settings-v2-mobile'])
+    for (const key of ['viewer-settings-v3', 'viewer-settings-v3-mobile'])
       localStorage.setItem(
         key,
         JSON.stringify({

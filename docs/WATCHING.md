@@ -83,7 +83,7 @@ To review recorded voice and chat, choose **Review communications** at the botto
 
 ## Viewer options
 
-**Options** opens a panel with five tabs. Settings are saved on this device, and phones keep a separate set.
+**Options** opens a panel with five tabs. Only choices that differ from the defaults are saved on this device. Touch-only phones and tablets keep their own settings. Flashbang feedback defaults to **Reduced tint** on both profiles. Reduced motion keeps the flash indicator and hides the tint.
 
 ![The viewer options panel on the Visuals tab](images/viewer-options.webp)
 

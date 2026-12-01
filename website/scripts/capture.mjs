@@ -226,7 +226,7 @@ async function context(browser, origin, { theme = 'dark', phone = false } = {}) 
     localStorage.setItem('theme', theme);
     localStorage.setItem('cswatch.language', 'en');
     // Highest quality on every profile; captures show what a capable device draws.
-    for (const key of ['viewer-settings-v2', 'viewer-settings-v2-mobile'])
+    for (const key of ['viewer-settings-v3', 'viewer-settings-v3-mobile'])
       localStorage.setItem(key, JSON.stringify({ quality: 'high' }));
   }, theme);
   return ctx;

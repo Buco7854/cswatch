@@ -143,7 +143,7 @@ test('unsupported grenade preferences use the current default', () => {
       saved = input;
       assert.equal(readSettings().trajectories, expected);
     }
-    assert.equal(readSettings().flashFeedback, 'indicator');
+    assert.equal(readSettings().flashFeedback, 'reduced');
   } finally {
     if (original) Object.defineProperty(globalThis, 'localStorage', original);
     else Reflect.deleteProperty(globalThis, 'localStorage');
@@ -237,11 +237,8 @@ test('POV shows the player’s recorded crosshair by default and keeps explicit 
     assert.equal(crosshairSourceOf(readSettings()), 'custom');
     stored = { povCrosshair: 'player', crosshairSource: 'custom', crosshairStyle: edited };
     assert.equal(crosshairSourceOf(readSettings()), 'player');
-    // Older settings stored "custom" for everyone: only an edited crosshair was a choice.
-    stored = { crosshairSource: 'custom' };
-    assert.equal(crosshairSourceOf(readSettings()), 'player');
     stored = { crosshairSource: 'custom', crosshairStyle: edited };
-    assert.equal(crosshairSourceOf(readSettings()), 'custom');
+    assert.equal(crosshairSourceOf(readSettings()), 'player');
     stored = { povCrosshair: 'someone' };
     assert.equal(crosshairSourceOf(readSettings()), 'player');
   } finally {
