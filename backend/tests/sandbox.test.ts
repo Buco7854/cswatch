@@ -18,8 +18,9 @@ import { join, resolve } from 'node:path';
 import { Store, now } from '../src/db.js';
 import { loadConfig } from '../src/config.js';
 import { reserve } from '../src/ingestion.js';
-import { processOne, housekeeping } from '../src/worker.js';
+import { processOne, housekeeping, queueOlderReplays } from '../src/worker.js';
 import { validateReplayArtifacts, writeReplay } from '../src/replay.js';
+import { performanceFile } from '../src/match-performance.js';
 import { inspectParserScratch } from '../src/parser-job.js';
 
 const sandbox = resolve('dist/parser-sandbox');
@@ -401,6 +402,7 @@ function workerState(
 async function preparedRunner(state: ReturnType<typeof workerState>, sample = false) {
   const template = join(state.dir, 'template');
   mkdirSync(template);
+  writeFileSync(join(template, performanceFile), '{}');
   await writeReplay(template, {
     map: 'training',
     tickRate: 64,
@@ -434,6 +436,74 @@ async function preparedRunner(state: ReturnType<typeof workerState>, sample = fa
     { mode: 0o700 },
   );
 }
+
+test('only ready replays with a known older version enter the rebuild queue', () => {
+  const state = workerState();
+  const { db, demo } = state;
+  try {
+    for (const metadata of [
+      '{}',
+      '{',
+      '{"replayVersion":"2"}',
+      '{"replayVersion":3}',
+      '{"replayVersion":4}',
+    ]) {
+      db.run("UPDATE demos SET status='ready',metadata=? WHERE id=?", metadata, demo.id);
+      queueOlderReplays(db);
+      assert.equal(db.one('SELECT status FROM demos WHERE id=?', demo.id)?.status, 'ready');
+    }
+    db.run(
+      "UPDATE demos SET status='failed',metadata=? WHERE id=?",
+      '{"replayVersion":2}',
+      demo.id,
+    );
+    queueOlderReplays(db);
+    assert.equal(db.one('SELECT status FROM demos WHERE id=?', demo.id)?.status, 'failed');
+  } finally {
+    state.close();
+  }
+});
+
+test('a parse worker rebuilds older replays from the stored input and preserves library ownership and notes', async () => {
+  const state = workerState();
+  const { db, demo, config } = state;
+  try {
+    await preparedRunner(state);
+    const oldCaption = 'captions-' + 'a'.repeat(32) + '.json.gz';
+    writeFileSync(join(demo.folder, oldCaption), 'old');
+    mkdirSync(join(demo.folder, 'chunks'));
+    writeFileSync(join(demo.folder, 'chunks', '511.json.gz'), 'old');
+    writeFileSync(join(demo.folder, 'manifest.json.gz'), 'old');
+    db.run(
+      `UPDATE demos SET status='ready',public=1,metadata=?,size=17,
+      transcription_status='ready',transcription_bytes=3,transcription_artifact=? WHERE id=?`,
+      JSON.stringify({ replayVersion: 2, faceitSubject: 'keep', recordedScore: [1, 5] }),
+      oldCaption,
+      demo.id,
+    );
+    db.run("INSERT INTO bookmarks VALUES('note',?,'queue-user',0,'opening')", demo.id);
+    queueOlderReplays(db);
+    queueOlderReplays(db);
+    assert.equal(await processOne(db, config), true);
+    const row = db.one('SELECT * FROM demos WHERE id=?', demo.id)!;
+    assert.equal(row.status, 'ready', row.error);
+    assert.equal(row.public, 1);
+    assert.equal(row.owner_id, 'queue-user');
+    assert.equal(JSON.parse(row.metadata).replayVersion, 3);
+    assert.equal(JSON.parse(row.metadata).faceitSubject, 'keep');
+    assert.equal(JSON.parse(row.metadata).recordedScore, undefined);
+    assert.equal(row.transcription_artifact, null);
+    assert.equal(row.transcription_bytes, 0);
+    assert.equal(existsSync(join(demo.folder, oldCaption)), false);
+    assert.equal(existsSync(join(demo.folder, 'chunks', '511.json.gz')), false);
+    assert.equal(row.size, 8 + validateReplayArtifacts(demo.folder).bytes);
+    assert.equal(db.one('SELECT label FROM bookmarks WHERE demo_id=?', demo.id)?.label, 'opening');
+    queueOlderReplays(db);
+    assert.equal(await processOne(db, config), false);
+  } finally {
+    state.close();
+  }
+});
 
 test('deleting a processing demo cancels the child and removes disposable scratch', async () => {
   const state = workerState();

@@ -8,6 +8,14 @@ import { roles, type Role } from './roles.js';
 import { factorsSchema } from './factor-schema.js';
 import { recoverySchema } from './recovery-schema.js';
 import { emailMailSchema } from './email-mail-schema.js';
+import {
+  DatabaseVersionError,
+  databaseVersion,
+  firstReleasedVersion,
+  migrateDatabase,
+  migrations,
+} from './database-migrations.js';
+export { DatabaseVersionError, databaseVersion } from './database-migrations.js';
 export type Row = Record<string, any>;
 export const auditOutcomes = ['success', 'denied', 'authorized', 'unknown'] as const;
 export type AuditOutcome = (typeof auditOutcomes)[number];
@@ -30,16 +38,9 @@ const auditLimits = [
   ['authorized', 'public', 0, ''],
   ['unknown', 'public', 0, ''],
 ] as const;
-export const databaseVersion = 11;
-export class DatabaseVersionError extends Error {
-  constructor() {
-    super('Unsupported database schema. Start cswatch with an empty data directory.');
-  }
-}
-
-/** Read the SQLite header without opening SQLite, so a rejected database and
- * its WAL/SHM files never undergo recovery, checkpointing or permission changes. */
-function checkDatabaseHeader(path: string) {
+/** Reject incompatible headers before SQLite touches the file or its sidecars.
+ * The locked version read below also sees changes that are still in the WAL. */
+function checkDatabaseHeader(path: string, target: number) {
   let fd: number;
   try {
     fd = openSync(path, 'r');
@@ -52,10 +53,12 @@ function checkDatabaseHeader(path: string) {
     const header = Buffer.alloc(64);
     if (
       readSync(fd, header, 0, header.length, 0) !== header.length ||
-      header.toString('ascii', 0, 16) !== 'SQLite format 3\0' ||
-      header.readUInt32BE(60) !== databaseVersion
+      header.toString('ascii', 0, 16) !== 'SQLite format 3\0'
     )
       throw new DatabaseVersionError();
+    const version = header.readInt32BE(60);
+    if (version < firstReleasedVersion || version > target)
+      throw new DatabaseVersionError(version, target);
   } finally {
     closeSync(fd);
   }
@@ -73,9 +76,12 @@ export function openStoreForStartup(root: string) {
 
 export class Store {
   readonly db: DatabaseSync;
-  constructor(readonly root: string) {
+  constructor(
+    readonly root: string,
+    schema = { version: databaseVersion, steps: migrations },
+  ) {
     const path = join(root, 'replay.db');
-    checkDatabaseHeader(path);
+    checkDatabaseHeader(path, schema.version);
     for (const p of [root, join(root, 'demos')]) {
       mkdirSync(p, { recursive: true, mode: 0o700 });
       chmodSync(p, 0o700);
@@ -86,12 +92,12 @@ export class Store {
     chmodSync(path, 0o600);
     this.db = new DatabaseSync(path);
     try {
-      this.db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=30000;');
+      this.db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=30000; PRAGMA synchronous=FULL;');
       this.transaction(() => {
-        const version = this.one('PRAGMA user_version')?.user_version;
-        if (version === databaseVersion) return;
+        const version = this.one('PRAGMA user_version')!.user_version;
+        if (version === schema.version) return;
         if (version !== 0 || this.one('SELECT 1 FROM sqlite_schema LIMIT 1'))
-          throw new DatabaseVersionError();
+          return migrateDatabase(this.db, path, version, schema.version, schema.steps);
         this.db.exec(`  CREATE TABLE users(
     id TEXT PRIMARY KEY,username TEXT COLLATE NOCASE UNIQUE NOT NULL,password_hash TEXT,
     role TEXT NOT NULL DEFAULT 'member' CHECK(role IN (${roles.map((role) => `'${role}'`).join(',')})),
@@ -175,9 +181,9 @@ export class Store {
   ${factorsSchema}
   ${recoverySchema}
   ${emailMailSchema}
-  PRAGMA user_version=${databaseVersion};`);
+  PRAGMA user_version=${schema.version};`);
       });
-      this.db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;');
+      this.db.exec('PRAGMA journal_mode=WAL;');
     } catch (error) {
       this.db.close();
       throw error;
@@ -199,7 +205,7 @@ export class Store {
       this.db.exec('COMMIT');
       return r;
     } catch (e) {
-      this.db.exec('ROLLBACK');
+      if (this.db.isTransaction) this.db.exec('ROLLBACK');
       throw e;
     }
   }

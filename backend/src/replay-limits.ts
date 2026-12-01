@@ -1,3 +1,4 @@
+export const replayVersion = 3;
 export const replayLimits = {
   chunkFrames: 480,
   contextFrames: 80,

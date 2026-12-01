@@ -31,6 +31,8 @@ A separate worker reads each demo. You can leave the page while it works. The li
 | **Watch**        | Ready. Select the row to open the viewer.                                                        |
 | **Parse failed** | The demo could not be read. Open it to see the reason and a demo reference to give the operator. |
 
+After a replay format upgrade, an older ready demo briefly returns to the processing queue. The worker uses its stored input and keeps the same library entry, sharing settings and notes.
+
 There is no retry button. To try a failed demo again, delete it and upload it again. If processing is interrupted, the demo is marked failed with "Processing was interrupted. Upload the demo again."
 
 ## Limits and expiry

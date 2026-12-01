@@ -11,6 +11,7 @@ What works today, and where cswatch stops short of the game. For setup see the [
 - **Sound.** Recorded shots, steps, hits, grenades, objectives and round announcements from the game's sound bank, with CS2's mix, distance curves, HRTF and occlusion.
 - **Review.** Round and event timeline, kill and utility lists with killer/victim and throw/landing replays, recorded scoreboard and match clock, economy, recorded inputs, bomb objectives, recorded crosshairs, voice, chat and optional offline captions.
 - **Asset readiness.** The viewer reports missing shared assets during review. The worker prepares official landing screenshots first, then requested maps, team models, sounds and first-person weapon rigs. Administration lists all seven shared categories, including sound and effects.
+- **Upgrades.** Database migrations from v0.1.0 are automatic, with a private backup before schema changes. The parser rebuilds older versioned replays from retained uploads and imports.
 - **Devices.** Desktop, tablet, phone and TV layouts with keyboard, touch and remote navigation, English and French, light and dark themes, reduced motion.
 
 ## Accounts and sources

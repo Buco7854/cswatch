@@ -12,7 +12,7 @@ import { replayStride } from './replay-stride.js';
 import { recordedAgentModels } from './agent-model-requests.js';
 import type { AimSlices } from './aim-track.js';
 import { ItemSliceIndex, itemChunkSampleLimit } from './item-state-replay.js';
-import { replayLimits } from './replay-limits.js';
+import { replayLimits, replayVersion } from './replay-limits.js';
 
 const unavailableSoundCoverage = {
   weapon: 'unavailable',
@@ -180,7 +180,7 @@ async function writeReplayCore(
     }
   const manifest: PlaybackManifest = {
     ...metadata,
-    version: 3,
+    version: replayVersion,
     worldBounds: bounds,
     deadTimes: data.deadTimes ?? [],
     warnings: data.warnings ?? [],
@@ -233,7 +233,7 @@ async function writeReplayCore(
     const itemsAt = items.from(frames[contextStart].tick);
     const overhead = Buffer.byteLength(
       replayJSON({
-        version: 3,
+        version: replayVersion,
         index,
         frames: [],
         grenades: [],
@@ -296,7 +296,7 @@ async function writeReplayCore(
         end,
         bytes,
         payload: {
-          version: 3 as const,
+          version: replayVersion,
           index,
           frames: [...context, ...frames.slice(offset, end + 1)],
           grenades: paths,

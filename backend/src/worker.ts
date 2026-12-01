@@ -13,6 +13,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type Store, now, openStoreForStartup } from './db.js';
 import { loadConfig, type Config } from './config.js';
+import { replayVersion } from './replay-limits.js';
+import { captionArtifactName } from './captions.js';
+import { syncDirectory } from './directory-sync.js';
 import { readMatchPerformance } from './match-performance.js';
 import { runParserJob } from './parser-job.js';
 import { validateReplayArtifacts } from './replay-validation.js';
@@ -30,9 +33,24 @@ import {
   processTranscriptionOne,
 } from './transcription-worker.js';
 export { processTranscriptionOne } from './transcription-worker.js';
+// Only a known older format authorizes replacing published artifacts.
+const olderReplay = `CASE WHEN json_valid(metadata) THEN
+  json_type(metadata,'$.replayVersion')='integer' AND json_extract(metadata,'$.replayVersion') BETWEEN 1 AND ? END`;
+
+export function queueOlderReplays(db: Store) {
+  db.run(
+    `UPDATE demos SET status='queued', transcription_status='disabled', transcription_job_id=NULL
+     WHERE status='ready' AND (${olderReplay})`,
+    replayVersion - 1,
+  );
+}
+
 export async function processOne(db: Store, c: Config) {
   const row = db.transaction(() => {
-    const r = db.one("SELECT * FROM demos WHERE status='queued' ORDER BY created_at LIMIT 1");
+    const r = db.one(
+      `SELECT *, (${olderReplay}) AS reparse FROM demos WHERE status='queued' ORDER BY created_at LIMIT 1`,
+      replayVersion - 1,
+    );
     if (r) db.run("UPDATE demos SET status='processing',started_at=? WHERE id=?", now(), r.id);
     return r;
   });
@@ -47,6 +65,13 @@ export async function processOne(db: Store, c: Config) {
     manifestPromoted = false;
   let stage = 'input';
   try {
+    if (
+      row.reparse &&
+      (!/^[a-f0-9]{32}$/.test(row.id) ||
+        !lstatSync(join(db.root, 'demos')).isDirectory() ||
+        !lstatSync(folder).isDirectory())
+    )
+      throw new Error('Invalid stored demo directory');
     job = createDemoScratch(db, row.id, 'jobs', stillOwned);
     const inputs = ['input.dem', 'input.zst', 'input.gz', 'input.bz2'].filter((name) => {
       try {
@@ -61,6 +86,25 @@ export async function processOne(db: Store, c: Config) {
       throw new Error('Invalid input size');
     copyFileSync(join(folder, inputs[0]), join(job, inputs[0]), constants.COPYFILE_EXCL);
     chmodSync(join(job, inputs[0]), 0o600);
+    if (row.reparse) {
+      // The old format is already unplayable. Retire only derived files and
+      // release their quota after removal, keeping the input and library row.
+      db.transaction(() => {
+        if (!stillOwned()) throw new Error('Job cancelled before reparse');
+        if (row.transcription_artifact)
+          rmSync(join(folder, captionArtifactName(row.transcription_artifact)), { force: true });
+        rmSync(join(folder, 'manifest.json.gz'), { force: true });
+        rmSync(join(folder, 'chunks'), { recursive: true, force: true });
+        syncDirectory(folder);
+        db.run(
+          `UPDATE demos SET size=?, transcription_artifact=NULL, transcription_bytes=0,
+          metadata=json_remove(metadata,'$.recordedScore','$.mapIdentity','$.matchPerformance')
+          WHERE id=?`,
+          input.size,
+          row.id,
+        );
+      });
+    }
     stage = 'sandbox';
     // The header names the map within a second; the web starts its preparation from this.
     await runParserJob(
@@ -241,6 +285,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   process.umask(0o077);
   const c = loadConfig(),
     db = openStoreForStartup(c.dataDir);
+  if (c.workerRole !== 'transcription') queueOlderReplays(db);
   if (c.parserSandbox === 'off')
     console.warn(
       'Parser filesystem sandbox is disabled. Only process trusted demos in this development mode.',

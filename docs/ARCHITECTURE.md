@@ -43,6 +43,10 @@ flowchart LR
 
 `WORKER_ROLE=parse|transcription|all` selects what a worker process schedules, so long speech jobs never delay uploads.
 
+### Database startup
+
+Every store opener takes a SQLite write lock with `BEGIN IMMEDIATE` before reading `user_version`. On an upgrade from schema 11 or later, the lock holder takes a private `VACUUM INTO` snapshot through a second, read-only connection. The lock prevents concurrent writes while the snapshot includes committed WAL data. Other processes wait up to 30 seconds for the lock and then see the committed version or fail with a lock error. All pending steps, their version bumps, `foreign_key_check` and `quick_check` share a transaction. A failure rolls back the batch. Fresh installations create the current schema directly. The three newest migration backups stay beside `replay.db`.
+
 ## Repository layout
 
 | Path                  | Contents                                                                                          |
@@ -75,7 +79,7 @@ States: `uploading → queued → processing → ready | failed`. Interrupted jo
 - **Access.** The server checks access on the manifest and on every chunk.
 - **Browser.** `replay-cache.ts` keeps at most three decoded slices and two requests, prefetches forward and cancels on seek. The playback clock follows monotonic elapsed time but advances only through contiguous decoded chunks, so buffering never produces catch-up jumps. One recorded-pose sampler interpolates positions on a monotone cubic through neighbouring samples and shortest-angle yaw/pitch, shared by cameras, players and equipment.
 - **Audio.** Gameplay sound cues are optional chunk data (at most 100,000 cues, 4,096 per chunk). If they overflow the budget, the writer republishes the primary data intact and marks audio coverage truncated.
-- **Versioning.** Incompatible changes bump the transport or schema version. A database from another schema is refused at startup rather than migrated.
+- **Versioning.** On startup a parser worker queues ready demos whose recorded replay version is older than its own. It copies the retained input, retires derived chunks, manifest and captions, and releases their storage reservation before parsing. The demo ID, owner, sharing and bookmarks survive. Captions follow the usual transcription policy after publication.
 
 ## Maps and shared assets
 

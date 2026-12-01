@@ -8,7 +8,7 @@ import { HttpError, rateLimit, requireUser } from './security.js';
 import { accessDemo } from './ingestion.js';
 import { captionArtifactName } from './captions.js';
 import { requeueTranscription } from './transcription-worker.js';
-import { replayLimits } from './replay-limits.js';
+import { replayLimits, replayVersion } from './replay-limits.js';
 
 function sendReplayFile(
   reply: FastifyReply,
@@ -36,7 +36,7 @@ export function demoPlaybackRoutes(
     } catch {
       /* Invalid metadata cannot establish a playable replay. */
     }
-    if (demo.status !== 'ready' || version !== 3)
+    if (demo.status !== 'ready' || version !== replayVersion)
       throw new HttpError(409, 'This demo is not ready.');
   };
   app.get<{ Params: { id: string } }>('/api/demos/:id/playback', async (r, reply) => {

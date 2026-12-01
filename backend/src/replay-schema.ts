@@ -13,7 +13,7 @@ import type { InfernoBank } from '../../shared/inferno-state.mjs';
 import { agentModelLimits } from './agent-model-requests.js';
 import { recordedReloadTickLimit } from './parser-fields.js';
 import { itemSampleSchema, itemChunkSampleLimit } from './item-state-replay.js';
-import { replayLimits } from './replay-limits.js';
+import { replayLimits, replayVersion } from './replay-limits.js';
 
 const tick = z
   .number()
@@ -354,7 +354,7 @@ const descriptor = z
   .strict();
 export const manifestSchema = z
   .object({
-    version: z.literal(3),
+    version: z.literal(replayVersion),
     map: z.string().min(1).max(80),
     mapIdentity: mapIdentitySchema.optional(),
     tickRate: z.number().int().min(1).max(128),
@@ -469,7 +469,7 @@ export const manifestSchema = z
   .strict();
 export const chunkSchema = z
   .object({
-    version: z.literal(3),
+    version: z.literal(replayVersion),
     index: z
       .number()
       .int()

@@ -17,7 +17,7 @@ Setup, tests, CI-only checks and commit style are in [CONTRIBUTING.md](CONTRIBUT
 
 ## Owner decisions
 
-- No backward compatibility while in development: delete old paths; an incompatible database or replay is refused, never migrated.
+- Migrate released SQLite schemas forward from v11. Reparse older replay formats from retained demos. Prepared assets and caches are rebuildable.
 - Official maps from Valve's fixed depots prepare automatically by default; operators can turn it off. Every official map works without per-map presets. Phones keep 3D (ASTC tier). Baked lighting is never reduced to save size.
 - Old map snapshots are kept. Only under disk or cap pressure are superseded snapshots evicted, least recently used first, never the newest, in-use or operator-managed ones.
 - FACEIT is the only demo-download provider; Steam import uses the member's own key and codes. Steam sign-in alone never authorizes downloads.
@@ -28,6 +28,7 @@ Setup, tests, CI-only checks and commit style are in [CONTRIBUTING.md](CONTRIBUT
 ## Invariants that are easy to break
 
 - Demos are private by default: read routes use `accessDemo`, mutations require ownership; notes and guest capabilities stay separate from accounts. Keep exact Origin, CSRF, identity and asynchronous revalidation checks; SQLite transactions stay synchronous.
+- Every schema change adds a synchronous, numbered migration, updates fresh-install SQL and extends the frozen v0.1.0 upgrade test.
 - Viewer: no React state per frame. Scene time is sampled per frame through `useSceneTick`; seeking stays deterministic.
 - S2V metres/Y-up and replay inches/Z-up conversions stay distinct.
 - Shot rays come from the recorded firearm message, whose angles already include 2× aim punch. Tracers use the official per-weapon data in `shared/weapon-tracers.json`.
