@@ -18,6 +18,8 @@ type SecurityEvent = {
   target: string | null;
   address: string | null;
   outcome: keyof typeof outcomes;
+  previous_username?: string | null;
+  new_username?: string | null;
   intent_id?: number | null;
   created_at: number;
 };
@@ -106,6 +108,14 @@ export function AdminAudit() {
                       <dt>{t('Network address')}</dt>
                       <dd>{event.address ?? t('Unavailable')}</dd>
                     </div>
+                    {event.new_username && (
+                      <div>
+                        <dt>{t('Username')}</dt>
+                        <dd>
+                          {event.previous_username} → {event.new_username}
+                        </dd>
+                      </div>
+                    )}
                     {event.intent_id != null && (
                       <div>
                         <dt>{t('Authorization event ID')}</dt>

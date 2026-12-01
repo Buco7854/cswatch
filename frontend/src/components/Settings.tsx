@@ -16,6 +16,7 @@ import { hasPermission } from '../../../shared/roles.mjs';
 import { authReturnPath } from '../auth-navigation';
 import { useAction } from '../useAction';
 import { ActionError, CopyValue, roleLabel, SecuritySection } from './AuthControls';
+import { AccountNameEditor, nameActions, type NameAction } from './AccountNameEditor';
 import AccountSecurity from './AccountSecurity';
 import { AccountEmail } from './AccountEmail';
 import AccountSessions from './AccountSessions';
@@ -62,6 +63,7 @@ export function Account({
   const { search } = useLocation();
   const signOut = useAction();
   const title = useRef<HTMLHeadingElement>(null);
+  const [editingName, setEditingName] = useState<NameAction | null>(null);
   const limited = session.stage === 'enroll';
   const destination = authReturnPath(new URLSearchParams(search).get('returnTo'));
   useEffect(() => {
@@ -127,12 +129,32 @@ export function Account({
       ) : (
         <>
           <SecuritySection title={t('Your account')}>
-            <div className="settings-panel security-panel">
+            <div className="settings-panel security-panel stack">
               <div className="account-identity">
                 <h3>{user.display_name || user.username}</h3>
                 <span className="member-role">{roleLabel(user.role)}</span>
               </div>
               <CopyValue wrap label={t('Your sign-in username')} value={user.username} />
+              {editingName ? (
+                <AccountNameEditor
+                  key={user.id + editingName}
+                  action={editingName}
+                  account={user}
+                  close={() => setEditingName(null)}
+                />
+              ) : (
+                <div className="action-group">
+                  {(['change-display-name', 'change-username'] as const).map((action) => (
+                    <button
+                      className="button ghost"
+                      key={action}
+                      onClick={() => setEditingName(action)}
+                    >
+                      {t(nameActions[action])}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </SecuritySection>
           <SecuritySection title={t('Email address')}>

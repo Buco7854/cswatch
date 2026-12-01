@@ -541,6 +541,7 @@ const scenes = {
     const page = await (await context(browser, origin)).newPage();
     await page.goto('/');
     await page.getByRole('heading', { level: 1 }).waitFor();
+    await page.locator('[data-preview-pending]').waitFor({ state: 'detached' });
     await save(page, 'landing');
     await page.context().close();
   },

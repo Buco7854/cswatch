@@ -1,4 +1,5 @@
 import { accountDisplayName, accountEmail, accountPassword } from './credentials.js';
+import { changeName, nameChange, auditUsernameValues } from './account-names.js';
 import { accountEntry } from './auth-routes.js';
 import type { AccountMail } from './account-mail.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -301,6 +302,29 @@ export async function authRoutes(
       });
     });
     return sendSession(c, reply, grant);
+  });
+
+  app.post('/api/auth/name', accountEntry('full'), (r, reply) => {
+    const change = nameChange.parse(r.body);
+    const username = change.action === 'change-username';
+    const actor = requireSession(db, r, c, ['full']);
+    rateLimit(db, r, 'account-name', 10, 900, actor.user_id);
+    const grant = db.transaction(() => {
+      const live = username ? requireFreshSession(db, r, c) : requireSession(db, r, c, ['full']);
+      if (!changeName(db, live.user_id, change)) return null;
+      const event = db.audit(
+        live.user_id,
+        username ? 'account.username_changed' : 'account.display_name_changed',
+        {
+          address: r.clientAddress,
+          target: live.user_id,
+        },
+      );
+      if (!username) return null;
+      auditUsernameValues(db, event, change);
+      return renewAfterIdentityChange(db, c, r, live);
+    });
+    return grant ? sendSession(c, reply, grant) : { ok: true };
   });
 
   app.post('/api/auth/profile', accountEntry('full', true), async (r, reply) => {

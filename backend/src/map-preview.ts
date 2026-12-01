@@ -140,8 +140,13 @@ export async function mapPreviewRoutes(
   };
   app.get('/api/map-preview', async (_request, reply): Promise<MapPreview> => {
     reply.header('Cache-Control', 'private, no-store');
-    for (const map of mapPreviewMaps)
+    // Sample without replacement until a validated, prepared preview is found.
+    const candidates = [...mapPreviewMaps];
+    while (candidates.length) {
+      const index = Math.floor(Math.random() * candidates.length);
+      const [map] = candidates.splice(index, 1);
       if (await load(map)) return { image: `/api/map-preview/${map}.png`, map };
+    }
     return { image: null, map: null };
   });
   app.route<{ Params: { map: string } }>({

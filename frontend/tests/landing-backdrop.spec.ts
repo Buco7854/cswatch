@@ -44,11 +44,12 @@ test('optional map artwork leaves upload geometry, language menus and file picki
           const upload = page.getByRole('button', {
             name: language === 'fr' ? /Choisir le fichier de démo/ : /Choose demo file/,
           });
-          await expect(upload).toBeVisible();
+          await expect(page.locator('[data-preview-pending]')).toBeAttached();
+          await expect(upload).toBeHidden();
           await fonts(page);
-          const before = await upload.boundingBox();
+          const before = await page.locator('.demo-file-picker').boundingBox();
           releaseImage.resolve();
-          await expect(page.locator('.landing-backdrop')).toHaveAttribute('data-ready', 'true');
+          await expect(page.locator('.landing-backdrop')).toBeVisible();
           expect(await upload.boundingBox()).toEqual(before);
           const decorative = page.locator('.landing-backdrop img');
           await expect(decorative).toHaveAttribute('alt', '');
@@ -121,7 +122,7 @@ test('missing, failed or malformed optional previews preserve entry and never fe
     await page.goto('/');
     await previewResponse;
     if (imageResponse) await imageResponse;
-    await expect(page.getByRole('button', { name: /Choose demo file/ })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /Choose demo file/ })).toBeVisible();
     await expect(page.locator('.landing-backdrop')).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
     await page.unroute('**/api/map-preview');
@@ -129,6 +130,37 @@ test('missing, failed or malformed optional previews preserve entry and never fe
   expect(requestedImages).toHaveLength(1);
   expect(new URL(requestedImages[0]).pathname).toBe(descriptor.image);
   expect(errors).toEqual([]);
+});
+
+test('a stalled decode releases the page at the deadline and late artwork stays hidden', async ({
+  page,
+}) => {
+  test.skip(publicOnly);
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = async function () {
+      await decode.call(this);
+      if (this.classList.contains('landing-backdrop-image')) {
+        this.dataset.decoding = 'true';
+        await new Promise<void>((resolve) =>
+          window.addEventListener('finish-decode', () => resolve(), { once: true }),
+        );
+      }
+    };
+  });
+  await page.route('**/api/map-preview', (route) => route.fulfill({ json: descriptor }));
+  await page.route('**/api/map-preview/*.png', (route) =>
+    route.fulfill({ contentType: 'image/png', body: image }),
+  );
+  await page.goto('/');
+  await expect(page.locator('[data-decoding]')).toBeAttached();
+  const upload = page.getByRole('button', { name: /Choose demo file/ });
+  await expect(upload).toBeHidden();
+  await page.clock.fastForward(2500);
+  await expect(upload).toBeVisible();
+  await page.evaluate(() => dispatchEvent(new Event('finish-decode')));
+  await expect(page.locator('.landing-backdrop')).toHaveCount(0);
 });
 
 test('leaving public entry cancels a delayed preview without loading artwork on another screen', async ({
@@ -179,10 +211,10 @@ test('a newly prepared official preview appears without reloading and discovery 
   );
   await page.goto('/');
   await expect.poll(() => checks).toBe(1);
-  await expect(page.getByRole('button', { name: /Choose demo file/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Choose demo file/ })).toBeVisible();
   await expect(page.locator('.landing-backdrop')).toHaveCount(0);
   await page.clock.runFor(2000);
-  await expect(page.locator('.landing-backdrop')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.landing-backdrop')).toBeVisible();
   expect(checks).toBe(2);
   await page.clock.runFor(120000);
   expect(checks).toBe(2);

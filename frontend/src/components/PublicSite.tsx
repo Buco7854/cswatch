@@ -54,7 +54,7 @@ export function Landing() {
   const { config, signIn } = useApp();
   return (
     <section className="landing-upload" aria-labelledby="landing-title">
-      <LandingBackdrop enabled={config.public_access && !config.setup_required} />
+      {config.public_access && !config.setup_required && <LandingBackdrop />}
       <div className="landing-workspace">
         <header className="landing-copy">
           <h1 id="landing-title">{t('Review your CS2 demos.')}</h1>

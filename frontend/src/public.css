@@ -62,18 +62,16 @@
 [data-theme='light'] .landing-upload {
   --landing-art-wash: rgb(246 247 250 / 13%);
 }
+.public-site:has([data-preview-pending]) {
+  visibility: hidden;
+}
 .landing-backdrop {
   position: absolute;
   z-index: -1;
   inset: 0 0 0 32%;
   overflow: hidden;
-  opacity: 0;
   pointer-events: none;
   user-select: none;
-  transition: opacity 400ms ease-out;
-}
-.landing-backdrop[data-ready='true'] {
-  opacity: 1;
 }
 .landing-backdrop::after {
   position: absolute;
@@ -242,8 +240,5 @@
 @media (prefers-reduced-motion: reduce) {
   .landing-workspace {
     animation: none;
-  }
-  .landing-backdrop {
-    transition: none;
   }
 }

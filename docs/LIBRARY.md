@@ -7,6 +7,8 @@ How to add CS2 demos to cswatch by uploading a file or importing a Steam or FACE
 - **Members:** open **Demo library**, choose **Add a demo**, then **Choose demo file** or drop the file onto the dialog.
 - **Visitors without an account:** on a public instance with guest uploads turned on, the home page has the same file picker. See [guest uploads](#guest-uploads).
 
+The public home page picks a random prepared map image on each visit. It opens without artwork if none is ready or the image takes more than 2.5 seconds to load.
+
 | Upload                         | Accepted files                 |
 | ------------------------------ | ------------------------------ |
 | From the library or home page  | `.dem`, `.dem.zst`             |

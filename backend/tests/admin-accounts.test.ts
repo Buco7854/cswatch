@@ -30,7 +30,7 @@ import { abandonUpload, reserve } from '../src/ingestion.js';
 import { mapPackId } from '../src/map-catalog.js';
 import { prepareMapJobs, readMapRequest, writeMapWorkerStatus } from '../src/map-jobs.js';
 import { issuePasswordReset } from '../src/recovery.js';
-import { COOKIE, digest, token } from '../src/security.js';
+import { COOKIE, digest, hashPassword, token } from '../src/security.js';
 import { browserBootstrap } from './fixtures/browser-bootstrap.js';
 import { withRouteInventory } from './fixtures/route-inventory.js';
 import { createApp } from '../src/server.js';
@@ -114,6 +114,185 @@ async function fixture(
     inject({ method: 'POST', url: `/api/admin/users/${id}/actions`, payload, headers });
   return { app, routes, db, config, root, owner, admin, user, passkey, session, inject, action };
 }
+
+test('changing email verification requires a fresh authorized administrator and the confirmed address', async (t) => {
+  const f = await fixture(t, { MFA_REQUIRED_ROLES: 'none' });
+  const member = f.user('verification-member');
+  const email = 'member@example.test';
+  const verify = { action: 'verify-email', expected_email: email };
+  const unverify = { action: 'unverify-email', expected_email: email };
+  assert.equal((await f.action(member, { ...verify, expected_email: null })).statusCode, 409);
+  f.db.run('UPDATE users SET email=?,email_verification_required=1 WHERE id=?', email, member);
+  const memberSession = f.session(member);
+  for (const headers of [
+    memberSession,
+    f.session(f.owner, 'challenge'),
+    f.session(f.owner, 'full', true),
+    { ...f.admin, origin: 'https://other.invalid' },
+    { ...f.admin, 'x-csrf-token': token() },
+  ])
+    assert.equal((await f.action(member, verify, headers)).statusCode, 403);
+  assert.equal(
+    (await f.action(member, { ...verify, expected_email: 'stale@example.test' })).statusCode,
+    409,
+  );
+  const status = () =>
+    f.db.one(
+      'SELECT email_verified_at,email_verification_required,email_revision FROM users WHERE id=?',
+      member,
+    )!;
+  assert.equal(status().email_verified_at, null);
+  const verificationCode = () =>
+    f.db.run(
+      'INSERT INTO email_verifications VALUES(?,?,?,?,?)',
+      member,
+      token(),
+      status().email_revision,
+      now(),
+      now() + 600,
+    );
+  verificationCode();
+  assert.equal((await f.action(member, verify)).statusCode, 200);
+  assert.ok(status().email_verified_at);
+  assert.equal(status().email_verification_required, 0);
+  assert.equal(f.db.one('SELECT 1 FROM sessions WHERE user_id=?', member), undefined);
+  assert.equal(f.db.one('SELECT 1 FROM email_verifications WHERE user_id=?', member), undefined);
+  issuePasswordReset(f.db, member, { emailed: true });
+  verificationCode();
+  f.db.run(
+    'INSERT INTO email_recovery_codes VALUES(?,?,?,?,?)',
+    member,
+    token(),
+    1,
+    status().email_revision,
+    now() + 600,
+  );
+  const revision = status().email_revision;
+  assert.equal((await f.action(member, unverify)).statusCode, 200);
+  assert.equal(status().email_verified_at, null);
+  assert.equal(status().email_revision, revision + 1);
+  for (const table of ['email_verifications', 'email_recovery_codes', 'password_resets'])
+    assert.equal(f.db.one(`SELECT 1 FROM ${table} WHERE user_id=?`, member), undefined);
+  for (const { action } of [verify, unverify])
+    assert.equal(
+      f.db.one(
+        "SELECT count(*) AS n FROM audit WHERE actor=? AND target=? AND action=? AND outcome='success'",
+        f.owner,
+        member,
+        'admin.user.' + action,
+      )?.n,
+      1,
+    );
+
+  // The same role rule permits an administrator to act on their own or a peer's address.
+  for (const id of [f.owner, f.user('verification-peer', 'admin')]) {
+    const address = id + '@example.test';
+    f.db.run('UPDATE users SET email=? WHERE id=?', address, id);
+    issuePasswordReset(f.db, id);
+    for (const { action } of [verify, unverify])
+      assert.equal((await f.action(id, { action, expected_email: address })).statusCode, 200);
+    assert.ok(
+      f.db.one('SELECT 1 FROM password_resets WHERE user_id=? AND email_revision IS NULL', id),
+    );
+  }
+});
+
+test('a member can change display name with a session and username with fresh proof', async (t) => {
+  const f = await fixture(t, { MFA_REQUIRED_ROLES: 'none' });
+  const id = f.user('before-name');
+  const pending = f.user('pending-name', 'member', false);
+  f.db.run('UPDATE users SET setup_pending=1 WHERE id=?', pending);
+  const password = 'Synthetic-password-for-name-fixture';
+  f.db.run('UPDATE users SET password_hash=? WHERE id=?', await hashPassword(password), id);
+  const stale = f.session(id, 'full', true),
+    active = f.session(id);
+  const post = (payload: Record<string, string>, headers = active) =>
+    f.inject({ method: 'POST', url: '/api/auth/name', payload, headers });
+  const display = {
+    action: 'change-display-name',
+    name: '  Cafe\u0301  ',
+    expected_name: 'before-name',
+  };
+  const username = { action: 'change-username', name: 'After-Name', expected_name: 'before-name' };
+  assert.equal((await post(display, { ...stale, 'x-csrf-token': 'invalid' })).statusCode, 403);
+  assert.equal((await post({ ...display, name: '\u200b' }, stale)).statusCode, 400);
+  assert.equal((await post(display, stale)).statusCode, 200);
+  assert.equal(f.db.one('SELECT display_name FROM users WHERE id=?', id)?.display_name, 'Café');
+  assert.equal((await post(username, stale)).statusCode, 403);
+  for (const name of ['$guest_reserved', 'xy', 'a'.repeat(33)]) {
+    assert.equal((await post({ ...username, name })).statusCode, 400);
+  }
+  for (const name of ['PENDING-NAME', 'OPERATOR', 'BEFORE-NAME']) {
+    assert.equal((await post({ ...username, name })).statusCode, 409);
+  }
+  const changed = await post(username);
+  assert.equal(changed.statusCode, 200, changed.body);
+  assert.equal(changed.json().user.username, 'After-Name');
+  assert.equal(f.db.one('SELECT count(*) AS n FROM sessions WHERE user_id=?', id)?.n, 1);
+  const login = async (name: string) =>
+    f.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      headers: await browserBootstrap(f.app, f.config),
+      payload: { username: name, password },
+    });
+  assert.equal((await login('before-name')).statusCode, 401);
+  assert.equal((await login('AFTER-NAME')).json().user.id, id);
+  const audit = await f.inject({
+    url: '/api/admin/audit?action=account.username_changed&target=' + id,
+    headers: f.admin,
+  });
+  assert.equal(audit.json().total, 1);
+  assert.deepEqual(
+    { ...audit.json().events[0], created_at: 0, id: 0, address: null },
+    {
+      action: 'account.username_changed',
+      actor: id,
+      target: id,
+      outcome: 'success',
+      previous_username: 'before-name',
+      new_username: 'After-Name',
+      created_at: 0,
+      id: 0,
+      address: null,
+      intent_id: null,
+    },
+  );
+});
+
+test('administrator name edits recheck role, proof and the currently displayed name', async (t) => {
+  const f = await fixture(t, { MFA_REQUIRED_ROLES: 'none' });
+  const id = f.user('target-name'),
+    member = f.session(id),
+    stale = f.session(f.owner, 'full', true);
+  for (const action of ['change-display-name', 'change-username']) {
+    const body = { action, name: 'new-target', expected_name: 'target-name' };
+    for (const headers of [member, stale, f.session(f.owner, 'enroll')])
+      assert.equal((await f.action(id, body, headers)).statusCode, 403);
+    assert.equal((await f.action(id, { ...body, expected_name: 'obsolete' })).statusCode, 409);
+    assert.equal((await f.action(id, body)).statusCode, 200);
+    assert.equal(
+      f.db.one(
+        "SELECT count(*) AS n FROM audit WHERE actor=? AND target=? AND action=? AND outcome='success'",
+        f.owner,
+        id,
+        'admin.user.' + action,
+      )?.n,
+      1,
+    );
+  }
+  assert.equal(f.db.one('SELECT 1 FROM sessions WHERE user_id=?', id), undefined);
+  assert.equal(
+    (
+      await f.action(f.owner, {
+        action: 'change-display-name',
+        name: 'Operator name',
+        expected_name: 'operator',
+      })
+    ).statusCode,
+    200,
+  );
+});
 
 test('a bound administrative action signals loss of its original session', async (t) => {
   const f = await fixture(t, { MFA_REQUIRED_ROLES: 'none' });

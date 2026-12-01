@@ -193,6 +193,35 @@ test('map discovery overlaps replay loading and preparation waits for a readable
   await expect(loading.getByRole('heading')).toHaveText('Preparing map assets');
 });
 
+test('desktop timeline range accepts mouse selection while the map is preparing', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await install(page);
+  await page.route('**/api/demos/acquisition-a/map-assets', (route) =>
+    route.fulfill({ json: { ...eligible, canAcquire: false, acquisition: 'processing' } }),
+  );
+  const data = originalMapReplay();
+  data.rounds.push({ number: 2, tick: 400, liveTick: 450 });
+  await page.route('**/api/demos/acquisition-a/playback', (route) =>
+    fulfillReplayFixture(route, data),
+  );
+  await page.goto('/watch/acquisition-a');
+  await page.getByRole('button', { name: 'Open timeline' }).click();
+  const range = page.getByRole('combobox', { name: 'Timeline range' });
+  const slider = page.getByRole('slider', { name: 'Playback position' });
+  const matchEnd = await slider.getAttribute('max');
+  await range.click();
+  await page.getByRole('option', { name: 'Current round' }).click();
+  await expect(slider).toHaveAttribute('max', '399');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: 'Forward five seconds' }).click();
+  await page.getByRole('button', { name: 'Players', exact: true }).click();
+  await range.click();
+  await page.getByRole('option', { name: 'All match' }).click();
+  await expect(slider).toHaveAttribute('max', matchEnd!);
+});
+
 test('guest-owned demo acquires only its approved immutable pack once and observes queued processing ready status', async ({
   page,
 }) => {

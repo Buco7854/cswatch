@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   mkdtempSync,
+  readFileSync,
   mkdirSync,
   writeFileSync,
   rmSync,
@@ -88,21 +89,27 @@ test('preview PNG boundary validates width, height, CRC, animation and bounded r
     assert.equal(validMapPreview(bytes), false);
 });
 
-test('public discovery chooses the first valid fixed preview and preserves optional absence plus private/setup gating', async () => {
+test('public discovery chooses a random prepared preview and preserves optional absence plus private/setup gating', async (t) => {
   const f = await fixture();
   try {
     assert.deepEqual((await f.get()).json(), { image: null, map: null });
-    f.install('de_cache');
+    const draw = t.mock.method(Math, 'random', () => 0);
     f.install('de_dust2');
     assert.deepEqual((await f.get()).json(), {
       image: '/api/map-preview/de_dust2.png',
       map: 'de_dust2',
     });
     f.install('de_mirage');
-    assert.deepEqual((await f.get()).json(), {
-      image: '/api/map-preview/de_mirage.png',
-      map: 'de_mirage',
-    });
+    const registry = JSON.parse(
+      readFileSync(new URL('../../shared/map-previews.json', import.meta.url), 'utf8'),
+    ).maps as string[];
+    for (const expected of ['de_mirage', 'de_dust2']) {
+      draw.mock.mockImplementation(() => registry.indexOf(expected) / registry.length);
+      assert.deepEqual((await f.get()).json(), {
+        image: `/api/map-preview/${expected}.png`,
+        map: expected,
+      });
+    }
     f.db.run("INSERT INTO settings VALUES('public_access',0)");
     assert.equal((await f.get()).statusCode, 401);
     assert.equal((await f.get('/api/map-preview/de_mirage.png')).statusCode, 401);

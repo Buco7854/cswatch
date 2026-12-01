@@ -4,9 +4,10 @@ import { api, SessionChangedError } from '../api';
 import { useApp } from '../context';
 import { t } from '../i18n';
 import { useAction } from '../useAction';
+import { AccountNameEditor, nameActions, type NameAction } from './AccountNameEditor';
 import { AccountTime, ActionError, EmailField, roleLabel } from './AuthControls';
 import { useConfirm } from './Confirmation';
-import { ActionRow, SelectControl } from './Controls';
+import { ActionRow, MoreActions, SelectControl } from './Controls';
 import { SteamStepUpNotice, useStepUp } from './StepUp';
 import {
   useLinkReceipt,
@@ -19,6 +20,8 @@ import type { UserDetails } from './AdminUsers';
 const userActions = {
   'change-role': 'Change role',
   'change-email': 'Change email address',
+  'verify-email': 'Mark email verified',
+  'unverify-email': 'Mark email unverified',
   'sign-out': 'Sign out everywhere',
   'reset-password': 'Reset password',
   'reset-totp': 'Reset authenticator',
@@ -40,6 +43,10 @@ const isSetupAction = (action: UserAction): action is SetupAction =>
 function userActionDescription(action: UserAction, role: Role, email: string, pending: boolean) {
   let effect: string;
   switch (action) {
+    case 'verify-email':
+      return t('Reset links can be sent to {{email}}.', { email });
+    case 'unverify-email':
+      return t('Verification and recovery links sent to {{email}} will stop working.', { email });
     case 'change-email':
       return pending
         ? t(
@@ -244,6 +251,7 @@ export function UserActions({
   const [role, setRole] = useState(user.role);
   const [email, setEmail] = useState(user.email || '');
   useEffect(() => setEmail(user.email || ''), [user.email]);
+  const [editingName, setEditingName] = useState<NameAction | null>(null);
   const [chosen, setChosen] = useState<UserAction>();
   const [delivery, setDelivery] = useState<SetupDelivery>();
   useEffect(() => setRole(user.role), [user.role]);
@@ -300,6 +308,7 @@ export function UserActions({
       (action === 'change-role' && role === user.role)
     )
       return;
+    const verification = action === 'verify-email' || action === 'unverify-email';
     const label = t(userActions[action]);
     if (
       !(await confirm({
@@ -307,13 +316,14 @@ export function UserActions({
         description: userActionDescription(
           action,
           role,
-          action === 'email-setup-link' ? (user.email ?? '') : email.trim(),
+          verification || action === 'email-setup-link' ? (user.email ?? '') : email.trim(),
           pending,
         ),
         confirmLabel: label,
         tone:
           action === 'change-role' ||
           action === 'change-email' ||
+          action === 'verify-email' ||
           action === 'issue-setup-link' ||
           action === 'email-setup-link'
             ? 'normal'
@@ -336,10 +346,12 @@ export function UserActions({
             ? { action, role }
             : action === 'change-email'
               ? { action, email: email.trim(), expected_email: user.email }
-              : { action },
+              : verification
+                ? { action, expected_email: user.email }
+                : { action },
         ),
       };
-      if (actor?.id === user.id) {
+      if (actor?.id === user.id && !verification) {
         await signOut({
           sessionContext: csrf,
           request: { path, options },
@@ -360,7 +372,8 @@ export function UserActions({
         response = await api(path, options, csrf);
       } catch (error) {
         await refresh().catch(() => {});
-        if ((action === 'change-email' || isSetupAction(action)) && live()) reload();
+        if ((verification || action === 'change-email' || isSetupAction(action)) && live())
+          reload();
         throw error;
       }
       const code = response.recovery_code ?? response.setup_code;
@@ -384,6 +397,8 @@ export function UserActions({
       else notify(action === 'revoke-setup-link' ? 'Setup link revoked.' : 'Account updated.');
     });
   }
+  const menuId = 'account-actions-' + user.id;
+  const verificationAction = user.email_verified_at === null ? 'verify-email' : 'unverify-email';
   const busy = task.busy || Boolean(receipt);
   return (
     <>
@@ -403,7 +418,53 @@ export function UserActions({
         className="settings-panel security-panel stack user-actions"
         aria-labelledby="user-actions-title"
       >
-        <h3 id="user-actions-title">{t('Account actions')}</h3>
+        <div className="panel-header">
+          <h3 id="user-actions-title">{t('Account actions')}</h3>
+          {grantable.includes(user.role) && (
+            <MoreActions
+              id={menuId}
+              label={t('More actions for {{v0}}', { v0: user.username })}
+              items={[
+                ...(['change-display-name', 'change-username'] as const).map((action) => ({
+                  id: action,
+                  label: t(nameActions[action]),
+                  disabled: busy || refreshing || editingName !== null,
+                  onSelect: () => setEditingName(action),
+                })),
+                ...(user.email
+                  ? [
+                      {
+                        id: verificationAction,
+                        label: t(userActions[verificationAction]),
+                        disabled:
+                          busy ||
+                          refreshing ||
+                          editingName !== null ||
+                          email.trim().toLowerCase() !== user.email,
+                        onSelect: () => {
+                          document.getElementById(menuId)?.focus();
+                          void act(verificationAction);
+                        },
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          )}
+        </div>
+        {editingName && (
+          <AccountNameEditor
+            key={editingName}
+            action={editingName}
+            account={user}
+            admin
+            close={() => {
+              setEditingName(null);
+              document.getElementById(menuId)?.focus();
+            }}
+            reload={reload}
+          />
+        )}
         <SteamStepUpNotice action="user-action" />
         <form
           className="stack compact"
@@ -459,7 +520,13 @@ export function UserActions({
               {t(user.email_verified_at ? 'Verified email address' : 'Unverified email address')}
             </p>
           )}
-          <ActionError error={chosen === 'change-email' ? task.error : ''} />
+          <ActionError
+            error={
+              chosen === 'change-email' || chosen === 'verify-email' || chosen === 'unverify-email'
+                ? task.error
+                : ''
+            }
+          />
         </form>
         {access.length > 0 && (
           <section className="stack compact" aria-labelledby="user-access-title">

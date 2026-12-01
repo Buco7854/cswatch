@@ -326,6 +326,24 @@ test.describe('compact recap with captions', () => {
   });
 });
 
+test('viewer actions and portaled range options use interactive cursors', async ({ page }) => {
+  test.skip(Boolean(process.env.E2E_PRIVATE));
+  await fixture(page);
+  const range = page.getByRole('combobox', { name: 'Timeline range' });
+  for (const control of [
+    range,
+    page.locator('.timeline-round-segment').first(),
+    page.getByRole('slider', { name: 'Playback position' }),
+  ])
+    await expect(control).toHaveCSS('cursor', 'pointer');
+  await expect(page.getByRole('button', { name: 'Previous round' })).toHaveCSS(
+    'cursor',
+    'not-allowed',
+  );
+  await range.click();
+  await expect(page.getByRole('option', { name: 'Current round' })).toHaveCSS('cursor', 'pointer');
+});
+
 it('phone defaults ignore desktop HUD opt-ins and playback range stays directly available', async ({
   page,
 }) => {

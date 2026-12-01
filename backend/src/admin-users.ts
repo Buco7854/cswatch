@@ -9,6 +9,7 @@ import {
 } from './admin-access.js';
 import { emailDeliveryEnabled, type Config } from './config.js';
 import type { AccountMail, SetupDelivery } from './account-mail.js';
+import { changeName, nameChange, auditUsernameValues } from './account-names.js';
 import { accountEmail, accountName } from './credentials.js';
 import { auditOutcomes, now, type Store } from './db.js';
 import { enqueueUserDemoDeletion } from './demo-deletion.js';
@@ -39,6 +40,8 @@ const accountScope = 'NOT EXISTS (SELECT 1 FROM guest_sessions g WHERE g.owner_i
 const actions = [
   'change-role',
   'change-email',
+  'verify-email',
+  'unverify-email',
   'sign-out',
   'reset-password',
   'reset-totp',
@@ -61,6 +64,8 @@ const setupActions: readonly Action[] = [
 const pendingActions: readonly Action[] = [
   'change-role',
   'change-email',
+  'verify-email',
+  'unverify-email',
   'delete',
   ...setupActions,
 ];
@@ -82,7 +87,11 @@ const actionBody = z
   .strict()
   .refine((body) => (body.action === 'change-role') === (body.role !== undefined))
   .refine((body) => (body.action === 'change-email') === (body.email !== undefined))
-  .refine((body) => (body.action === 'change-email') === (body.expected_email !== undefined));
+  .refine(
+    (body) =>
+      ['change-email', 'verify-email', 'unverify-email'].includes(body.action) ===
+      (body.expected_email !== undefined),
+  );
 
 function account(db: Store, id: string) {
   const user = db.one(
@@ -179,7 +188,11 @@ function applyAccountAction(
     const code = issuePasswordReset(db, id, { purpose: 'setup', emailed });
     return { ok: true, setup: { code, emailed, expiresInMs: issuedResetLifetimeMs(db, id) } };
   }
-  if (body.action === 'change-email') {
+  if (
+    body.action === 'change-email' ||
+    body.action === 'verify-email' ||
+    body.action === 'unverify-email'
+  ) {
     if (prior.email !== body.expected_email)
       throw new HttpError(
         409,
@@ -187,6 +200,32 @@ function applyAccountAction(
         undefined,
         'email_changed',
       );
+    if (body.action !== 'change-email') {
+      requireGrant(actor, prior.role);
+      if (!prior.email)
+        throw new HttpError(409, 'This account has no email address.', undefined, 'email_missing');
+      const verified = body.action === 'verify-email';
+      if (verified === (prior.email_verified_at !== null)) return { ok: true };
+      db.run('DELETE FROM email_verifications WHERE user_id=?', id);
+      if (verified) {
+        // Limited signup sessions cannot inherit full access from an operator's proof.
+        if (db.one('SELECT 1 FROM users WHERE id=? AND email_verification_required=1', id))
+          revokeUserSessions(db, id);
+        db.run(
+          'UPDATE users SET email_verified_at=?,email_verification_required=0 WHERE id=?',
+          now(),
+          id,
+        );
+      } else {
+        db.run(
+          'UPDATE users SET email_verified_at=NULL,email_revision=email_revision+1 WHERE id=?',
+          id,
+        );
+        db.run('DELETE FROM email_recovery_codes WHERE user_id=?', id);
+        db.run('DELETE FROM password_resets WHERE user_id=? AND email_revision IS NOT NULL', id);
+      }
+      return { ok: true };
+    }
     const emailChanged = changeAccountEmail(db, id, body.email!);
     if (emailChanged) revokeUserSessions(db, id);
     return { ok: true, email_changed: emailChanged };
@@ -386,14 +425,28 @@ export function adminUserRoutes(app: FastifyInstance, db: Store, c: Config, mail
 
   app.post<{ Params: { id: string } }>('/api/admin/users/:id/actions', async (r, reply) => {
     const id = accountId.parse(r.params.id);
-    const body = actionBody.parse(r.body);
+    const body = z.union([actionBody, nameChange]).parse(r.body);
     setAdminAuditAction(r, 'admin.user.' + body.action);
     const actor = adminAccess(db, c, r, true);
     rateLimit(db, r, 'admin-user-action', 60, 60, actor.user_id);
     const { result, anonymous } = db.transaction(() => {
       const session = adminAccess(db, c, r, true);
-      const result = applyAccountAction(db, c, session.role, id, body);
-      auditAdmin(db, c, r, 'success');
+      let result: ReturnType<typeof applyAccountAction>;
+      if (body.action === 'change-username' || body.action === 'change-display-name') {
+        const target = account(db, id);
+        requireGrant(session.role, target.role);
+        if (changeName(db, id, body)) {
+          const event = auditAdmin(db, c, r, 'success');
+          if (body.action === 'change-username') {
+            auditUsernameValues(db, event, body);
+            if (!target.setup_pending) revokeUserSessions(db, id);
+          }
+        }
+        result = { ok: true };
+      } else {
+        result = applyAccountAction(db, c, session.role, id, body);
+        auditAdmin(db, c, r, 'success');
+      }
       const endedOwnSession =
         id === actor.user_id &&
         !db.one('SELECT 1 FROM sessions WHERE token_hash=?', actor.token_hash);
@@ -428,15 +481,18 @@ export function adminUserRoutes(app: FastifyInstance, db: Store, c: Config, mail
         })
         .strict()
         .parse(r.query);
-      const where = Object.entries(filters)
+      const clauses = Object.entries(filters)
         .filter(([, value]) => value !== undefined)
-        .map(([key]) => key + '=?')
-        .join(' AND ');
+        .map(([key]) => key + '=?');
+      clauses.push("action NOT IN ('username.previous','username.new')");
+      const scope = 'WHERE ' + clauses.join(' AND ');
       const args = Object.values(filters).filter((value) => value !== undefined);
-      const scope = where ? 'WHERE ' + where : '';
       return {
         events: db.all(
-          `SELECT id,actor,action,target,address,outcome,created_at,intent_id FROM audit ${scope}
+          `SELECT id,actor,action,target,address,outcome,created_at,intent_id,
+             (SELECT target FROM audit v WHERE v.intent_id=a.id AND v.action='username.previous') AS previous_username,
+             (SELECT target FROM audit v WHERE v.intent_id=a.id AND v.action='username.new') AS new_username
+             FROM audit a ${scope}
            ORDER BY id DESC LIMIT ? OFFSET ?`,
           ...args,
           pageSize,

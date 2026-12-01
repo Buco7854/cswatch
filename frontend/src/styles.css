@@ -36,11 +36,7 @@ button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
-button {
-  cursor: pointer;
-}
 button:disabled {
-  cursor: not-allowed;
   color: #a8a8a8;
 }
 a {
