@@ -1,0 +1,23 @@
+.git
+.github
+.env
+.venv
+**/node_modules
+**/dist
+tools/assets/bin
+tools/cs2export/.vrf
+tools/cs2export/bin
+tools/cs2export/obj
+var
+**/*.dem
+**/*.dem.zst
+**/*.dem.info
+**/*.db*
+**/__pycache__
+**/.pytest_cache
+**/test-results
+**/playwright-report
+
+# Native crash dumps may contain private replay data.
+**/core
+**/core.*

@@ -1,0 +1,518 @@
+.security-field {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.security-field :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 16px;
+}
+
+/* A dropdown in a form field takes the width and text size of the inputs beside it. */
+.security-field .select-control {
+  width: 100%;
+  font-size: 14px;
+}
+
+.security-field .auth-password input {
+  padding-inline-end: 48px;
+}
+
+.secret-value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.secret-value :is(input, textarea) {
+  color: var(--text);
+}
+
+.secret-value textarea {
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+  align-self: center;
+  line-height: 1.5;
+  border: 1px solid var(--auth-control);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.secret-value:has(textarea) > button {
+  align-self: center;
+}
+
+.security-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.security-inline-form {
+  max-width: 100%;
+}
+
+.security-section .panel-heading {
+  gap: 8px;
+}
+
+.security-section .panel-heading h3 {
+  margin-bottom: 0;
+}
+
+.security-section .panel-heading svg {
+  flex: none;
+}
+
+.account-identity,
+.audit-event-title {
+  display: flex;
+}
+
+.account-identity,
+.audit-event-title,
+.admin-user-heading {
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.security-list,
+.recovery-code-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.security-list-row,
+.audit-event {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+
+.security-list-row,
+.security-list-row > div:first-child {
+  display: grid;
+  gap: 6px 16px;
+  justify-items: start;
+}
+
+.security-list-row small,
+.admin-user-link small {
+  display: block;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.security-list-row:last-child {
+  margin-bottom: 12px;
+}
+
+.security-metadata {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.security-metadata > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 12px;
+}
+
+.security-metadata dt {
+  color: var(--muted);
+}
+
+.security-metadata dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.auth-page .button.auth-secondary {
+  margin-top: 16px;
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.auth-page .security-field label {
+  margin: 0;
+}
+
+.auth-credentials > .security-field:not(:first-child) {
+  margin-top: 18px;
+}
+
+.auth-sign-in-methods,
+.proof-methods {
+  display: grid;
+  gap: 12px;
+}
+
+.proof-methods form {
+  gap: 0;
+}
+
+.proof-methods form .button {
+  margin-top: 16px;
+}
+
+.security-dialog .proof-methods,
+.security-dialog .security-field {
+  margin-top: 18px;
+}
+
+.security-dialog .button {
+  min-height: 44px;
+  justify-self: start;
+}
+
+.security-dialog > .button {
+  margin-top: 18px;
+}
+
+.auth-enrollment .settings-section {
+  display: block;
+  padding: 15px 0;
+}
+
+.auth-enrollment .settings-panel,
+.security-codes {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.auth-enrollment .security-section h2 {
+  font-family: inherit;
+  font-size: 19px;
+}
+
+.auth-enrollment .settings-panel button.primary {
+  margin-top: 8px;
+}
+
+.auth-page .security-panel .security-inline-form {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-page .security-panel .security-inline-form > p {
+  margin-bottom: 0;
+}
+
+.security-qr {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.recovery-code-list {
+  display: grid;
+  /* A column fits one whole code, so a code wraps only on the narrowest screens. */
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  padding-block: 8px 20px;
+  gap: 6px 12px;
+  overflow-wrap: anywhere;
+}
+
+.security-codes .button.primary {
+  margin-top: 12px;
+}
+
+.admin-user-list {
+  border-top: 1px solid var(--border);
+}
+
+.admin-user-list > li {
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-user-link {
+  min-width: 0;
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.admin-user-link:hover {
+  background: var(--raised);
+}
+
+.admin-user-detail {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.app-shell .admin-back {
+  justify-self: start;
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+
+.admin-user-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+.admin-user-heading > div {
+  min-width: 0;
+}
+.admin-user-heading h2 {
+  font-family: inherit;
+}
+
+.admin-user-heading p {
+  margin-top: 4px;
+}
+
+/* Account overview: headed groups in one panel, so no card edges compete in height. */
+.admin-user-overview {
+  display: grid;
+  gap: var(--space-4);
+}
+.app-shell .admin-user-overview > h3 {
+  margin: 0;
+}
+.overview-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-6);
+}
+.overview-group {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.app-shell .overview-group h4 {
+  margin: 0;
+  font-size: var(--text-help);
+  font-weight: 500;
+  color: var(--muted);
+}
+.app-shell .overview-group :is(p, .security-metadata, .security-list) {
+  margin: 0;
+}
+.overview-group .security-list-row:first-child {
+  padding-top: 0;
+}
+.overview-group .security-list-row:last-child {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+/* Security events: one compact row per event, details on one wrapped line. */
+.audit-event {
+  display: grid;
+  gap: var(--space-2);
+}
+.audit-event-title strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.audit-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+/* An entry moves to the next line before an identifier breaks. */
+.audit-event-meta > div {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+.audit-event-meta dt {
+  flex: none;
+  color: var(--faint);
+}
+.audit-event-meta dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .audit-outcome[data-outcome='denied'] {
+  color: var(--danger);
+}
+.app-shell .audit-outcome[data-outcome='success'] {
+  color: var(--signal);
+}
+
+.security-panel > .pagination {
+  justify-content: flex-end;
+  padding-top: 12px;
+}
+
+@media (max-width: 700px) {
+  .overview-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-tabs {
+    gap: 8px 18px;
+    flex-wrap: wrap;
+  }
+}
+
+/* Input edges stay distinct from the input fill and the settings surface. */
+:root {
+  --auth-control: #73837c;
+}
+:root .auth-page input,
+:root .security-field :is(input, textarea) {
+  border-color: var(--auth-control);
+}
+
+.account-email {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+.account-email .security-inline-form {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.account-email .form-actions {
+  flex-wrap: wrap;
+}
+.account-email-value {
+  overflow-wrap: anywhere;
+}
+
+.admin-access-denied {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 65ch;
+}
+
+/* Administrator-created accounts */
+.admin-create-account {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--raised);
+}
+.admin-create-account h3 {
+  margin: 0;
+}
+.admin-create-account h3:focus {
+  outline: none;
+}
+.admin-create-form,
+.admin-create-outcome {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.admin-create-outcome:focus {
+  outline: none;
+}
+.app-shell :is(.admin-create-account, .admin-create-outcome) p {
+  margin: 0;
+}
+.admin-create-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.admin-create-fields small,
+.admin-create-delivery small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.admin-create-delivery {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.admin-create-delivery legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.app-shell .admin-create-delivery label {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-h);
+  cursor: pointer;
+}
+.app-shell .admin-create-delivery label:has(input:disabled) {
+  color: var(--faint);
+  cursor: default;
+}
+.app-shell .admin-create-delivery input[type='radio'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--signal);
+}
+.admin-user-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.app-shell .member-role.admin-pending {
+  color: var(--ground);
+  background: var(--signal);
+}
+@media (max-width: 900px) {
+  .admin-create-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Narrow lists keep the whole name on its line; badges move below it. */
+@media (max-width: 540px) {
+  .admin-user-link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-1);
+  }
+  .admin-user-badges {
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+  .admin-user-link > svg {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}

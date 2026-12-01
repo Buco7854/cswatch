@@ -1,0 +1,314 @@
+/* Recorded actions form one compact instrument. Physical shapes describe
+   conventional bindings, never evidence that a particular key was pressed. */
+.input-hud-empty h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.input-hud-empty p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.input-hud-empty p:last-child {
+  margin-bottom: 0;
+}
+.player-inputs {
+  container-type: inline-size;
+}
+/* Desktop: 120px keyboard + 16px gap + 64px mouse = 200px.
+   Narrow plate: 96 + 8 + 64 = 168px. The mouse never loses label space.
+   The movement block, 6px separation and modifier rows share its 104/94px height. */
+.player-inputs .input-device-stage {
+  --input-keyboard-width: 120px;
+  --input-movement-width: 84px;
+  --input-movement-row: 24px;
+  --input-modifier-row: 22px;
+  --input-device-gap: 16px;
+  --input-device-height: 104px;
+  --input-mouse-buttons-height: 50px;
+  --input-motion-size: 32px;
+  display: grid;
+  grid-template-columns: var(--input-keyboard-width);
+  align-items: center;
+  gap: var(--input-device-gap);
+  width: max-content;
+  margin-inline: auto;
+}
+.player-inputs.has-mouse-input .input-device-stage {
+  grid-template-columns: var(--input-keyboard-width) 64px;
+}
+.player-inputs .input-keyboard-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: var(--input-keyboard-width);
+  min-width: 0;
+  justify-self: center;
+}
+.player-inputs .input-keyboard {
+  display: grid;
+  gap: 3px;
+  align-items: stretch;
+  min-width: 0;
+}
+.player-inputs .input-movement-keys {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, var(--input-movement-row));
+  width: var(--input-movement-width);
+  margin-inline: auto;
+}
+.player-inputs .input-utility-keys {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, var(--input-modifier-row));
+}
+.player-inputs .input-action-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 1px 2px;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--muted);
+  line-height: 1;
+}
+.player-inputs .input-action-key kbd {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.player-inputs .input-movement-keys kbd {
+  font-size: 13px;
+}
+.player-inputs .input-action-key[data-state='pressed'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
+}
+.player-inputs .input-action-key[data-state='unknown'] {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--faint);
+}
+.player-inputs .input-forward {
+  grid-column: 2;
+  grid-row: 1;
+}
+.player-inputs .input-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.player-inputs .input-back {
+  grid-column: 2;
+  grid-row: 2;
+}
+.player-inputs .input-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+.player-inputs .input-walk {
+  grid-column: 1;
+  grid-row: 1;
+}
+.player-inputs .input-duck {
+  grid-column: 2;
+  grid-row: 1;
+}
+.player-inputs .input-use {
+  grid-column: 3;
+  grid-row: 1;
+}
+.player-inputs .input-jump {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+}
+.player-inputs .input-reload {
+  grid-column: 3;
+  grid-row: 2;
+}
+.player-inputs .input-mouse-device {
+  display: flex;
+  justify-content: center;
+  align-self: center;
+}
+.player-inputs .input-mouse-shell {
+  position: relative;
+  box-sizing: border-box;
+  width: 64px;
+  height: var(--input-device-height);
+  border: 1px solid var(--control);
+  border-radius: 28px 28px 24px 24px;
+  background: var(--raised);
+}
+.player-inputs .input-mouse-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: var(--input-mouse-buttons-height);
+  border-bottom: 1px solid var(--control);
+}
+.player-inputs .input-mouse-button {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 2px 8px;
+  color: var(--muted);
+  background: var(--raised);
+}
+.player-inputs .input-mouse-button-label {
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.player-inputs .input-mouse-primary {
+  border-right: 1px solid var(--control);
+  border-radius: 27px 0 0 0;
+}
+.player-inputs .input-mouse-secondary {
+  border-radius: 0 27px 0 0;
+}
+.player-inputs .input-mouse-button[data-state='pressed'] {
+  color: var(--surface);
+  background: var(--text);
+}
+.player-inputs .input-mouse-button[data-state='unknown'] {
+  color: var(--faint);
+  background: transparent;
+}
+.player-inputs .input-mouse-wheel {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 6px;
+  height: 15px;
+  border: 1px solid var(--raised);
+  border-radius: 3px;
+  background: var(--faint);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.player-inputs .input-mouse-motion {
+  display: block;
+  width: var(--input-motion-size);
+  height: var(--input-motion-size);
+  margin: 9px auto 0;
+  color: var(--signal);
+}
+@container (max-width: 190px) {
+  .player-inputs .input-device-stage {
+    --input-keyboard-width: 96px;
+    --input-movement-width: 78px;
+    --input-movement-row: 22px;
+    --input-modifier-row: 19px;
+    --input-device-gap: 8px;
+    --input-device-height: 94px;
+    --input-mouse-buttons-height: 46px;
+    --input-motion-size: 28px;
+  }
+  .player-inputs .input-movement-keys kbd {
+    font-size: 12px;
+  }
+}
+.input-mouse-motion-axes {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 1;
+}
+.input-mouse-motion-vector {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.input-mouse-motion-point {
+  fill: currentColor;
+}
+.player-inputs .input-visual-details {
+  border: 0;
+  border-radius: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  background: transparent;
+}
+.player-inputs .input-visual-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 12px;
+  color: var(--faint);
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.player-inputs .input-visual-details > summary::before,
+.player-inputs .input-visual-details > summary::marker {
+  display: none;
+}
+.player-inputs .input-visual-details > summary::-webkit-details-marker {
+  display: none;
+}
+.input-visual-layout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+.input-visual-details[open] .input-visual-layout svg {
+  transform: rotate(180deg);
+}
+.player-inputs .input-visual-source {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+.player-inputs .input-mouse-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border: 0;
+  padding: 0;
+  margin: 8px 0;
+}
+.player-inputs .input-mouse-values > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.player-inputs .input-mouse-values svg {
+  flex: none;
+}
+.player-inputs .input-mouse-values strong {
+  flex-basis: 100%;
+  padding-left: 19px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.player-inputs .input-recording-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.player-inputs .input-visual-metadata {
+  padding-top: 12px;
+}

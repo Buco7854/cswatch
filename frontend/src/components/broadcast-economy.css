@@ -1,0 +1,514 @@
+/* One edge stack, two recorded sides. The shared viewer presentation owns every
+   palette value so the picture, controls and lineup surfaces agree per theme. */
+.broadcast-economy {
+  position: relative;
+  container: lineup / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  color: var(--broadcast-text);
+  pointer-events: none;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+}
+.broadcast-lineup-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  max-height: min(100%, var(--lineup-viewport-height, 100%));
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--broadcast-faint) var(--broadcast-plane);
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+.broadcast-lineup-stack::-webkit-scrollbar {
+  width: 6px;
+}
+.broadcast-lineup-stack::-webkit-scrollbar-track {
+  background: var(--broadcast-plane);
+}
+.broadcast-lineup-stack::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border-radius: 3px;
+  background: var(--broadcast-faint);
+}
+.broadcast-economy[data-scroll-cue] .broadcast-lineup-stack {
+  padding-right: 8px;
+  scrollbar-width: none;
+}
+.broadcast-economy[data-scroll-cue] .broadcast-lineup-stack::-webkit-scrollbar {
+  display: none;
+}
+.broadcast-scroll-cue {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 3px;
+  height: var(--lineup-scroll-height);
+  border-radius: 3px;
+  background: var(--broadcast-raised);
+  pointer-events: none;
+}
+.broadcast-economy[data-scrollable='true'] .broadcast-scroll-cue {
+  display: block;
+}
+.broadcast-scroll-cue > span {
+  display: block;
+  width: 100%;
+  height: var(--lineup-scroll-thumb);
+  border-radius: inherit;
+  background: var(--broadcast-faint);
+  transform: translateY(var(--lineup-scroll-offset));
+}
+.broadcast-bank {
+  --lineup-weapon-width: 50px;
+  --team-ink: var(--team-ct);
+  --team-wash: var(--team-ct-wash);
+  flex-shrink: 0;
+  min-width: 0;
+  color: var(--broadcast-text);
+}
+.broadcast-bank[data-team='2'] {
+  --team-ink: var(--team-t);
+  --team-wash: var(--team-t-wash);
+}
+.broadcast-roster {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.broadcast-player {
+  min-width: 0;
+  min-height: 60px;
+}
+/* Each player is an independent plate: identity, equipment, then two status
+   tracks. Every part participates in normal flow, including dense inventories. */
+.broadcast-player-select {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) 43px;
+  grid-template-rows: 17px 17px 11px;
+  gap: 3px;
+  width: 100%;
+  height: 60px;
+  padding: 4px 7px;
+  border-inline-start: 2px solid var(--team-ink);
+  border-block: 0;
+  border-inline-end: 0;
+  border-radius: 5px;
+  background: var(--broadcast-plane);
+  color: var(--broadcast-text);
+  font: inherit;
+  text-align: left;
+  line-height: 1;
+  cursor: pointer;
+}
+.broadcast-player-select:hover {
+  background: var(--broadcast-raised);
+}
+.broadcast-player.is-selected .broadcast-player-select {
+  background: var(--team-wash);
+  box-shadow: inset 0 0 0 1px var(--team-ink);
+}
+.broadcast-player.is-selected .broadcast-player-name {
+  color: var(--team-ink);
+}
+.broadcast-player-select:focus-visible {
+  outline: 2px solid var(--team-ink);
+  outline-offset: -2px;
+}
+.broadcast-player-heading {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.broadcast-player-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--broadcast-text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+}
+.broadcast-player-name > svg {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-right: 4px;
+}
+.broadcast-cash {
+  flex: none;
+  color: var(--broadcast-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.broadcast-player-equipment {
+  display: flex;
+  align-items: center;
+  grid-area: 2 / 1 / 3 / -1;
+  gap: 3px;
+  min-width: 0;
+  color: var(--broadcast-muted);
+}
+.broadcast-active-weapon {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--broadcast-text);
+}
+.broadcast-weapon-identity {
+  display: flex;
+  align-items: center;
+  width: var(--lineup-weapon-width);
+  min-width: 0;
+  overflow: hidden;
+}
+.broadcast-weapon-identity .broadcast-unavailable {
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Shared safe game-icon primitives are also used in the objective/timeline. */
+.equipment-glyph {
+  width: 15px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+  color: currentColor;
+}
+.equipment-glyph.is-weapon {
+  width: 57px;
+  height: 19px;
+}
+.equipment-game-icon {
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+.broadcast-player-select .equipment-glyph.is-weapon {
+  width: var(--lineup-weapon-width);
+  height: 17px;
+}
+/* A recorded name stands in for missing artwork. Block layout lets a long
+ * name end in an ellipsis instead of being cut through a glyph. */
+.equipment-glyph.equipment-text-fallback {
+  display: block;
+  align-self: center;
+  height: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+.broadcast-player-select .equipment-glyph.equipment-text-fallback {
+  height: auto;
+}
+.broadcast-ammo {
+  flex-shrink: 0;
+  width: 3ch;
+  color: var(--broadcast-muted);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.broadcast-utility {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.broadcast-utility-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.broadcast-utility-item .equipment-glyph {
+  width: 11px;
+  height: 14px;
+}
+.broadcast-utility-item b {
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+}
+.broadcast-protection {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--broadcast-muted);
+  flex-shrink: 0;
+}
+.broadcast-protection > span {
+  display: flex;
+  align-items: center;
+}
+.broadcast-protection .equipment-glyph {
+  width: 11px;
+  height: 14px;
+}
+.broadcast-bomb {
+  color: var(--team-ink);
+}
+.broadcast-player-status {
+  grid-area: 3 / 1 / 4 / -1;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 40px;
+  grid-template-rows: 4px 4px;
+  align-content: center;
+  align-items: center;
+  gap: 3px 6px;
+  min-width: 0;
+}
+.broadcast-health-value {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  color: var(--broadcast-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.broadcast-health-track,
+.broadcast-armor-track {
+  grid-column: 2;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--broadcast-raised);
+  overflow: hidden;
+}
+.broadcast-health-track {
+  grid-row: 1;
+}
+.broadcast-armor-track {
+  grid-row: 2;
+}
+.broadcast-health-track > span,
+.broadcast-armor-track > span {
+  display: block;
+  height: 100%;
+}
+.broadcast-health-track > span {
+  background: var(--team-ink);
+}
+.broadcast-armor-track > span {
+  background: var(--broadcast-muted);
+}
+.broadcast-armor {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  color: var(--broadcast-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.broadcast-armor > .num {
+  flex: 0 0 3ch;
+  text-align: right;
+}
+.broadcast-armor .equipment-glyph {
+  width: 12px;
+  height: 13px;
+}
+.broadcast-player[data-health='unknown'] .broadcast-health-track,
+.broadcast-player[data-armor='unknown'] .broadcast-armor-track {
+  opacity: 0.5;
+}
+.broadcast-player.is-out .broadcast-player-name {
+  color: var(--broadcast-muted);
+}
+.broadcast-player-heading kbd {
+  flex: none;
+  min-width: 14px;
+  border-radius: 3px;
+  background: var(--broadcast-raised);
+  color: var(--broadcast-muted);
+  font: inherit;
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+}
+.broadcast-kd {
+  grid-area: 1 / 2;
+  justify-content: flex-end;
+  align-items: center;
+  display: flex;
+  gap: 5px;
+  color: var(--broadcast-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.broadcast-player.is-out .broadcast-player-select {
+  grid-template-rows: auto;
+  align-items: center;
+  border-inline-start-color: var(--broadcast-faint);
+}
+.broadcast-unavailable {
+  min-width: 0;
+  color: var(--broadcast-faint);
+  font-size: 12px;
+  line-height: 16px;
+}
+.broadcast-empty {
+  padding: 12px;
+  margin: 0;
+  border-radius: 6px;
+  background: var(--broadcast-plane);
+  color: var(--broadcast-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* Detailed inventory is composed into the Players drawer on explicit request. */
+.broadcast-loadout {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--broadcast-plane);
+  color: var(--broadcast-text);
+}
+.broadcast-loadout summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 12px;
+  color: var(--broadcast-muted);
+  list-style: none;
+}
+.broadcast-loadout summary::-webkit-details-marker {
+  display: none;
+}
+.broadcast-loadout summary > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.broadcast-loadout summary strong {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--broadcast-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 40%;
+}
+.broadcast-loadout[open] summary > svg {
+  transform: rotate(180deg);
+}
+.broadcast-loadout-body {
+  padding: 4px 12px 12px;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.broadcast-loadout-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px 14px;
+  margin: 0 0 15px;
+}
+.broadcast-loadout-values > div {
+  min-width: 0;
+}
+.broadcast-loadout-values dt {
+  font-size: 11px;
+  color: var(--broadcast-faint);
+  overflow-wrap: anywhere;
+}
+.broadcast-loadout-values dd {
+  font-size: 15px;
+  margin: 3px 0 0;
+  color: var(--broadcast-text);
+  font-variant-numeric: tabular-nums;
+}
+.broadcast-inventory {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+}
+.broadcast-inventory li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  color: var(--broadcast-muted);
+}
+.broadcast-inventory li > span {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+.broadcast-inventory .equipment-glyph.is-weapon {
+  width: 44px;
+  height: 16px;
+}
+.broadcast-inventory strong {
+  color: var(--broadcast-text);
+  font-size: 11px;
+  font-weight: 500;
+}
+.broadcast-loadout-body > p {
+  color: var(--broadcast-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@container lineup (max-width: 210px) {
+  .broadcast-player-select {
+    padding-inline: 5px;
+  }
+  .broadcast-bank {
+    --lineup-weapon-width: 35px;
+  }
+  .broadcast-player-equipment {
+    gap: 2px 3px;
+  }
+  .broadcast-player-status {
+    grid-template-columns: 23px minmax(0, 1fr) 34px;
+    column-gap: 4px;
+  }
+}

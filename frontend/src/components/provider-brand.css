@@ -1,0 +1,38 @@
+.provider-logo {
+  flex: none;
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.provider-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.button.provider-steam-link,
+.button.provider-faceit-link {
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 16px;
+}
+.provider-brand-notice {
+  display: block;
+  min-height: 44px;
+  padding-block: 10px;
+  width: fit-content;
+  margin-top: 24px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.provider-brand-notice:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-shell .settings-panel .button:is(.provider-steam-link, .provider-faceit-link) {
+  min-height: 46px;
+}

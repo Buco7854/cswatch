@@ -1,0 +1,971 @@
+/* The replay is the workspace. These are its only shell/density rules;
+   component styles own their instruments, viewer-presentation owns the palette. */
+.viewer-shell {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.viewer-page {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.viewer-frame {
+  --viewer-toolbar-height: 48px;
+  --viewer-edge: 16px;
+  --viewer-roster-width: clamp(208px, 16.2vw, 272px);
+  --viewer-radar-size: clamp(174px, min(15vw, 25vh), 240px);
+  --viewer-input-width-base: 160px;
+  --viewer-input-width-mouse: 224px;
+  --viewer-input-width: var(--viewer-input-width-base);
+  --viewer-input-lane: 0px;
+  --viewer-roster-lane: calc(var(--viewer-roster-width) + var(--viewer-edge) + 16px);
+  --viewer-score-bottom: var(--review-score-bottom, 0px);
+  --viewer-radar-top: calc(var(--viewer-toolbar-height) + 16px);
+  --viewer-feed-base-top: calc(var(--viewer-toolbar-height) + 16px);
+  --viewer-feed-top: var(--viewer-feed-base-top);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--viewer-ground);
+}
+.viewer-frame:has(.review-inputs-panel) {
+  --viewer-input-lane: calc(var(--viewer-input-width) + var(--viewer-edge) + 16px);
+}
+.viewer-frame:has(.review-inputs-panel .has-mouse-input) {
+  --viewer-input-width: var(--viewer-input-width-mouse);
+}
+.viewer-frame:fullscreen {
+  width: 100vw;
+  height: 100dvh;
+}
+.viewer-surface {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.viewer-shell .viewer-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.viewer-stage > .scene,
+.viewer-stage > .tactical-plot,
+.viewer-shell .scene-fallback {
+  width: 100%;
+  height: 100%;
+}
+.viewer-shell .scene-fallback {
+  background: var(--viewer-ground);
+  color: var(--muted);
+  font-size: 14px;
+}
+.viewer-titlebar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--viewer-toolbar-height);
+  min-height: var(--viewer-toolbar-height);
+  gap: 16px;
+  padding: 2px var(--viewer-edge);
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+/* Compact review drawers cover the tab. Inert navigation must also stop
+   painting over their title and close button. Desktop drawers keep their bar. */
+.viewer-frame:has(.viewer-drawer[aria-modal='true']) .viewer-titlebar,
+.viewer-frame:has(.viewer-drawer[aria-modal='true']) .viewer-dock {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.viewer-identity,
+.viewer-global-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  background: var(--viewer-plane);
+  border-radius: 8px;
+  pointer-events: auto;
+}
+.viewer-identity {
+  flex: 0 1 auto;
+  max-width: 54%;
+  padding-right: 12px;
+}
+.viewer-global-actions {
+  flex: none;
+}
+.viewer-frame .viewer-match-score {
+  position: absolute;
+  z-index: 6;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 300px;
+  min-height: 58px;
+}
+.viewer-frame[data-score-visible='true'] .viewer-identity {
+  max-width: calc(50% - 182px);
+}
+.viewer-frame .viewer-objective-layer .objective-hud {
+  top: max(14px, var(--viewer-score-bottom, 0px));
+}
+.viewer-match {
+  display: block;
+  min-width: 0;
+}
+.viewer-match h1 {
+  min-width: 0;
+  max-width: 520px;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-transform: capitalize;
+}
+.viewer-context {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.viewer-context > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.map-verification-short {
+  display: none;
+}
+@media (max-width: 600px) {
+  .map-verification-full {
+    display: none;
+  }
+  .map-verification-short {
+    display: inline;
+  }
+}
+.viewer-context > span + span::before {
+  content: '·';
+  margin-inline: 8px;
+  color: var(--faint);
+}
+.viewer-frame .icon-button,
+.viewer-frame .options-button {
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+.viewer-frame .icon-button,
+.viewer-frame .play-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+}
+.viewer-frame .icon-button:hover,
+.viewer-frame .options-button:hover,
+.viewer-frame .icon-button[aria-expanded='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+.viewer-titlebar .options-button,
+.viewer-titlebar .camera-select {
+  flex: none;
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 10px 12px;
+  gap: 10px;
+  white-space: nowrap;
+}
+.viewer-titlebar .account-button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 6px;
+}
+.viewer-titlebar .account-button > svg {
+  display: none;
+}
+.viewer-frame .viewer-dock {
+  position: absolute;
+  z-index: 4;
+  inset: auto var(--viewer-edge) var(--viewer-edge);
+  width: auto;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--viewer-plane);
+  color: var(--text);
+  box-shadow: none; /* Removes the inherited shadow. */
+}
+/* Transport stays below the round lane and 44px seek area. */
+.viewer-controlbar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0;
+  min-height: 44px;
+  margin-top: 0;
+}
+.viewer-transport,
+.viewer-panel-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.viewer-transport {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 8px;
+  width: 148px;
+  height: 44px;
+}
+.viewer-transport > .transport-back {
+  grid-area: 1 / 1;
+}
+.viewer-transport > .play-button {
+  grid-area: 1 / 2;
+}
+.viewer-transport > .transport-forward {
+  grid-area: 1 / 3;
+}
+.viewer-frame .viewer-transport > :is(.transport-long, .transport-round),
+.viewer-speed-row,
+.viewer-camera-row {
+  display: none;
+}
+.viewer-transport > :is(.transport-step, .transport-long) {
+  position: relative;
+}
+.viewer-transport small {
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-panel-controls {
+  grid-column: 3;
+  justify-content: flex-end;
+}
+.viewer-frame .play-button {
+  border: 0;
+  border-radius: 50%;
+  background: var(--viewer-ink);
+  color: var(--viewer-plane);
+  cursor: pointer;
+}
+.viewer-frame .play-button:hover {
+  filter: none;
+  background: var(--viewer-muted);
+}
+.viewer-frame .play-button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+.viewer-frame .speed-select {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 8px);
+  width: 72px;
+  min-height: 44px;
+  padding: 10px;
+}
+.viewer-frame .viewer-panel-controls .labeled-viewer-action {
+  gap: 8px;
+  width: 44px;
+  padding: 10px;
+}
+.viewer-panel-controls .viewer-action-label {
+  display: none;
+}
+.viewer-frame .position-radar {
+  top: var(--viewer-radar-top);
+  left: var(--viewer-edge);
+  width: var(--viewer-radar-size);
+  height: var(--viewer-radar-size);
+}
+.viewer-shell .viewer-frame svg.position-radar {
+  width: var(--viewer-radar-size);
+  height: var(--viewer-radar-size);
+}
+.viewer-frame .killfeed {
+  top: calc(var(--viewer-toolbar-height) + 16px);
+  right: var(--viewer-edge);
+  max-width: 40%;
+  gap: 4px;
+  pointer-events: none;
+}
+.viewer-frame:has(.viewer-review-hud[data-economy='true']) .killfeed {
+  right: calc(var(--viewer-roster-width) + 32px);
+}
+.viewer-frame .killfeed > div {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--viewer-plane);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 18px;
+}
+.viewer-frame:has(.viewer-review-hud[data-layout='split']) .killfeed {
+  right: var(--viewer-edge);
+  max-width: var(--viewer-roster-width);
+}
+.viewer-frame:has(.viewer-review-hud[data-layout='split']) .killfeed > div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viewer-frame .killfeed span {
+  color: var(--muted);
+}
+.replay-buffer,
+.smoke-unavailable {
+  position: absolute;
+  z-index: 2;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 48px);
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.smoke-unavailable {
+  pointer-events: none;
+}
+.replay-buffer .button {
+  margin: 12px auto 0;
+}
+@media (max-width: 1200px) {
+  .viewer-frame {
+    --viewer-roster-width: clamp(187px, 21vw, 220px);
+  }
+  .viewer-controlbar {
+    gap: 0;
+  }
+  .viewer-transport,
+  .viewer-panel-controls {
+    gap: 8px;
+  }
+  .viewer-transport {
+    grid-template-columns: repeat(3, 44px);
+    gap: 8px;
+  }
+  .viewer-frame .viewer-panel-controls .labeled-viewer-action {
+    width: 44px;
+    padding: 10px;
+  }
+}
+@media (min-width: 1101px) {
+  /* Symmetric side lanes keep Play on the viewport centre while the physical
+     instrument occupies the bottom-left lane at the same level as the deck. */
+  .viewer-frame .viewer-dock {
+    max-width: min(1160px, calc(100% - 2 * var(--viewer-input-lane)));
+  }
+}
+@media (max-width: 960px) {
+  .viewer-match {
+    display: block;
+  }
+  .viewer-match h1 {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .viewer-context {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .viewer-titlebar .options-button {
+    width: 44px;
+    padding: 10px;
+  }
+  .options-button > span {
+    display: none;
+  }
+  .viewer-controlbar .desktop-viewer-action {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .viewer-frame:has(.viewer-drawer) .viewer-match-score {
+    visibility: hidden;
+  }
+  .viewer-frame[data-score-visible='true'] {
+    --viewer-feed-base-top: var(--viewer-score-bottom);
+  }
+  .viewer-frame .viewer-match-score {
+    top: calc(var(--viewer-toolbar-height) + 12px);
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 248px;
+    min-height: 52px;
+  }
+  .viewer-frame[data-score-visible='true'] .viewer-identity {
+    max-width: 54%;
+  }
+  .viewer-frame .killfeed {
+    top: max(
+      calc(var(--viewer-toolbar-height) + 16px),
+      var(--viewer-score-bottom),
+      var(--review-objective-bottom, 0px)
+    );
+  }
+  .viewer-frame {
+    --viewer-feed-top: max(
+      var(--viewer-feed-base-top),
+      var(--review-objective-bottom, 0px),
+      var(--viewer-score-bottom)
+    );
+  }
+  .viewer-frame .viewer-objective-layer .objective-hud {
+    top: max(calc(var(--viewer-toolbar-height) + 12px), var(--viewer-score-bottom, 0px));
+  }
+}
+@media (max-width: 760px) {
+  .viewer-frame {
+    --viewer-edge: 8px;
+    --viewer-roster-width: 180px;
+    --viewer-radar-size: 80px;
+    --viewer-radar-top: max(calc(var(--viewer-toolbar-height) + 12px), var(--viewer-score-bottom));
+    --viewer-input-width-base: 144px;
+    --viewer-input-width-mouse: 184px;
+    --viewer-feed-base-top: calc(var(--viewer-toolbar-height) + 12px);
+  }
+  .viewer-titlebar {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .viewer-identity,
+  .viewer-global-actions {
+    gap: 8px;
+  }
+
+  .viewer-context .viewer-map-status[data-status='ready']:not([data-fallback]) {
+    display: none;
+  }
+  .viewer-context:has(> .viewer-map-status[data-fallback])
+    > :not(.viewer-map-status, .viewer-map-verification) {
+    display: none;
+  }
+  .viewer-context > .viewer-map-status[data-fallback] {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+  .viewer-context > .viewer-map-status[data-fallback]::before {
+    content: none;
+    margin: 0;
+  }
+  .viewer-frame[data-score-visible='true']
+    .viewer-context:has(.viewer-map-status[data-status='ready']:not([data-fallback]))
+    > .viewer-map-verification::before {
+    content: none;
+    margin: 0;
+  }
+  .viewer-frame .viewer-dock {
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .viewer-controlbar .transport-step,
+  .viewer-panel-controls .labeled-viewer-action:nth-child(2) {
+    display: none;
+  }
+  .viewer-transport {
+    grid-template-columns: 44px;
+    width: 44px;
+  }
+  .viewer-transport > .play-button {
+    grid-column: 1;
+  }
+  .viewer-frame .speed-select {
+    width: 64px;
+  }
+  .viewer-frame .position-radar {
+    top: var(--viewer-radar-top);
+  }
+  .viewer-frame .viewer-objective-layer .objective-hud {
+    left: var(--viewer-edge);
+    right: var(--viewer-edge);
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .viewer-frame:has(.position-radar) .viewer-objective-layer .objective-hud {
+    left: calc(var(--viewer-edge) + var(--viewer-radar-size) + 12px);
+  }
+  .viewer-frame:has(.position-radar),
+  .viewer-frame[data-score-visible='true']:has(.position-radar) {
+    --viewer-feed-base-top: calc(var(--viewer-radar-top) + var(--viewer-radar-size) + 12px);
+  }
+  .viewer-frame[data-score-visible='true']:not(:has(.position-radar)) {
+    --viewer-feed-base-top: var(--viewer-score-bottom);
+  }
+  .viewer-frame .killfeed {
+    top: max(
+      calc(var(--viewer-radar-top) + var(--viewer-radar-size) + 12px),
+      var(--review-objective-bottom, 0px),
+      var(--viewer-score-bottom, 0px)
+    );
+    left: 8px;
+    right: 8px;
+    max-width: none;
+  }
+  .viewer-frame:has(.viewer-review-hud[data-economy='true']) .killfeed {
+    right: calc(var(--viewer-roster-width) + 16px);
+  }
+  .viewer-frame .killfeed > div {
+    padding: 4px 6px;
+    font-size: 11px;
+    line-height: 15px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 360px) {
+  .viewer-frame .viewer-match-score {
+    width: 208px;
+  }
+}
+@media (max-height: 560px) {
+  .viewer-frame:has(.viewer-drawer) .viewer-match-score {
+    visibility: hidden;
+  }
+  .viewer-frame {
+    --viewer-roster-width: 180px;
+    --viewer-edge: 8px;
+    --viewer-radar-size: 80px;
+    --viewer-radar-top: calc(var(--viewer-toolbar-height) + 16px);
+    --viewer-input-width-base: 144px;
+    --viewer-input-width-mouse: 184px;
+  }
+  .viewer-frame .viewer-dock {
+    padding-block: 4px;
+  }
+  .viewer-controlbar .desktop-viewer-action {
+    display: none;
+  }
+  .viewer-frame.has-review-hud:has(.review-inputs-panel) .position-radar {
+    left: var(--viewer-edge);
+  }
+  .viewer-frame:has(.review-inputs-panel) .communication-overlay {
+    left: 208px;
+    width: calc(100% - 224px);
+    transform: none;
+  }
+}
+@media (max-height: 560px) and (min-width: 600px) {
+  .viewer-frame[data-score-visible='true'] {
+    --viewer-feed-base-top: 64px;
+  }
+  .viewer-frame .viewer-match-score {
+    top: 0;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .viewer-frame[data-score-visible='true'] .viewer-identity {
+    max-width: calc(50% - 148px);
+  }
+  .viewer-frame .viewer-objective-layer .objective-hud,
+  .viewer-frame:has(.position-radar) .viewer-objective-layer .objective-hud {
+    left: 50%;
+    right: auto;
+    width: 240px;
+    max-width: calc(100% - 24px);
+    transform: translateX(-50%);
+  }
+  .viewer-frame:has(.objective-hud) .killfeed {
+    top: calc(var(--viewer-toolbar-height) + 16px);
+    left: calc(var(--viewer-edge) + var(--viewer-radar-size) + 12px);
+    right: auto;
+    max-width: max(44px, calc(50% - var(--viewer-edge) - var(--viewer-radar-size) - 144px));
+  }
+  .viewer-frame:has(.objective-hud) .killfeed > div {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Progressive review drawers share this frame in every viewport. */
+.viewer-drawer {
+  position: absolute;
+  top: calc(var(--viewer-toolbar-height) + 16px);
+  right: var(--viewer-edge);
+  bottom: calc(var(--viewer-dock-height, 180px) + 16px);
+  width: 360px;
+  max-width: calc(100% - 32px);
+  background: var(--surface);
+  border: 0;
+  border-radius: 8px;
+  z-index: 5;
+  box-shadow: 0 8px 30px #0004; /* A floating review panel. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.viewer-drawer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 10px 13px 10px 18px;
+  border: 0;
+  flex-shrink: 0;
+}
+.viewer-drawer-heading h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.viewer-drawer-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+}
+.viewer-drawer .health {
+  font-size: 12px;
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--text);
+}
+.viewer-drawer .health small {
+  font-size: 11px;
+}
+.viewer-drawer .note-form {
+  display: flex;
+  padding: 0 0 19px;
+  margin: 0 0 14px;
+  border-top: 0;
+  border-bottom: 0;
+  gap: 12px;
+  align-items: stretch;
+}
+.viewer-drawer .note-form label {
+  flex-basis: 100%;
+  font-size: 13px;
+  gap: 8px;
+}
+.viewer-drawer .note-form .button {
+  font-size: 12px;
+  align-self: flex-start;
+}
+.viewer-drawer .button,
+.viewer-drawer .text-button {
+  min-height: 44px;
+}
+.viewer-drawer .note-form input {
+  min-height: 42px;
+  font-size: 13px;
+}
+.viewer-drawer .event-panel {
+  margin: 0;
+}
+.viewer-drawer .tabs {
+  display: flex;
+  gap: 20px;
+  overflow: auto;
+  border-bottom: 0;
+}
+.viewer-drawer .tabs button {
+  padding: 10px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.viewer-drawer .tabs button.active {
+  color: var(--text);
+}
+.viewer-drawer .tabs button.active:after {
+  background: var(--text);
+}
+.viewer-drawer .tabs button > span {
+  font-size: 11px;
+  color: var(--faint);
+}
+.viewer-drawer .event-list {
+  display: block;
+}
+.viewer-drawer .event-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-color: var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 14px 0;
+  min-height: 44px;
+  text-align: left;
+  width: 100%;
+  background: none;
+  color: var(--text);
+}
+.viewer-drawer .event-row > span:nth-child(2) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1;
+}
+.viewer-drawer .event-time {
+  width: 34px;
+  font-size: 11px;
+  flex-shrink: 0;
+  color: var(--faint);
+}
+.viewer-drawer .event-row svg {
+  margin: 3px 0 0;
+  flex-shrink: 0;
+}
+.viewer-drawer .event-row strong {
+  font-weight: 500;
+}
+.viewer-drawer .event-row:hover {
+  background: var(--raised);
+}
+.viewer-drawer .note-row {
+  min-width: 0;
+  gap: 6px;
+}
+.viewer-drawer .note-row .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  padding: 6px;
+}
+.viewer-drawer .panel-empty {
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 20px 0;
+}
+.viewer-drawer .event-list > p {
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 15px;
+}
+@media (max-width: 540px), (max-height: 560px) {
+  .viewer-drawer {
+    inset: 8px;
+    z-index: 8;
+    width: auto;
+    max-width: none;
+    border-radius: 8px;
+  }
+  .viewer-drawer-heading {
+    padding: 10px 12px 10px 20px;
+  }
+  .viewer-drawer-content {
+    padding: 16px 20px;
+  }
+}
+@media (max-width: 599px) and (max-height: 560px) {
+  .viewer-frame .viewer-dock {
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+  }
+}
+/* Timeline scope is playback navigation, available directly at every size. */
+.viewer-timeline-navigation {
+  grid-column: 1;
+  justify-self: start;
+  min-width: 0;
+}
+.viewer-frame .timeline-scope-control {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+@media (max-width: 1100px), (max-height: 560px) {
+  .viewer-titlebar .camera-select {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .camera-select :is(.select-leading-icon, .select-value-long) {
+    display: none;
+  }
+  .camera-select .select-value-short {
+    display: inline;
+  }
+}
+/* The range control uses its short label (Match, Round) at every size, so it keeps
+   8 px from the panel controls that share its column. Its accessible name and title
+   keep the full label. */
+.viewer-frame .timeline-scope-control {
+  gap: 4px;
+  padding-inline: 7px;
+}
+.timeline-scope-control :is(.select-leading-icon, .select-value-long) {
+  display: none;
+}
+.timeline-scope-control .select-value-short {
+  display: inline;
+}
+@media (max-width: 380px) {
+  .viewer-frame .timeline-scope-control {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .timeline-scope-control .select-chevron {
+    width: 10px;
+  }
+  .viewer-frame .speed-select {
+    right: calc(100% + 2px);
+    width: 54px;
+    padding-inline: 5px;
+    gap: 2px;
+  }
+  .speed-select .select-chevron {
+    width: 12px;
+  }
+}
+.viewer-frame[data-killfeed-placed='true'] .viewer-stage .killfeed {
+  top: var(--review-killfeed-top);
+  left: var(--review-killfeed-left);
+  right: auto;
+  width: var(--review-killfeed-width);
+  max-width: none;
+}
+.viewer-frame[data-killfeed-crowded='true'] .viewer-stage .killfeed {
+  visibility: hidden;
+}
+
+@media (min-width: 1101px) {
+  .viewer-frame .viewer-speed-row {
+    display: flex;
+    position: absolute;
+    left: 0;
+    align-items: center;
+    gap: 8px;
+  }
+  /* The seven transport buttons and their 8 px gaps, with 8 px to either side. */
+  .viewer-controlbar {
+    grid-template-columns: minmax(0, 1fr) 356px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .viewer-timeline-navigation {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: start;
+  }
+  .viewer-frame .viewer-transport {
+    grid-template-columns: repeat(7, 44px);
+    width: max-content;
+    gap: 8px;
+  }
+  .viewer-frame .viewer-transport > :is(.transport-step, .play-button) {
+    grid-area: auto;
+  }
+  .viewer-frame .viewer-transport > :is(.transport-long, .transport-round) {
+    display: inline-flex;
+  }
+  .viewer-frame .viewer-transport .speed-select {
+    display: none;
+  }
+  .viewer-frame .viewer-panel-controls {
+    grid-row: 1;
+  }
+}
+@media (min-width: 1200px) and (min-height: 561px) {
+  .viewer-camera-row {
+    display: flex;
+    gap: 8px;
+  }
+  .viewer-titlebar .camera-select {
+    display: none;
+  }
+}
+.viewer-speed-row button,
+.viewer-camera-row button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--viewer-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.viewer-speed-row button:hover,
+.viewer-camera-row button:hover {
+  background: var(--viewer-raised);
+  color: var(--viewer-ink);
+}
+.viewer-speed-row button[aria-pressed='true'],
+.viewer-camera-row button[aria-pressed='true'] {
+  background: var(--viewer-raised);
+  color: var(--signal);
+}
+.viewer-camera-row button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.viewer-camera-tools[data-camera-changed='true'] .viewer-camera-row button[aria-pressed='true'] {
+  outline: 1px solid var(--signal);
+  outline-offset: -2px;
+}
+
+@media (min-width: 1101px) and (max-width: 1240px) {
+  .viewer-panel-controls > .desktop-viewer-action {
+    display: none;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .viewer-frame:has(.review-inputs-panel) .viewer-dock {
+    max-width: 1160px;
+  }
+}

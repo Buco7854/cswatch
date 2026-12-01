@@ -1,0 +1,284 @@
+.replay-timeline {
+  min-width: 0;
+}
+.timeline-context {
+  display: contents;
+}
+.timeline-time,
+.timeline-duration {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  width: 46px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.timeline-time {
+  left: 12px;
+}
+.timeline-duration {
+  right: 12px;
+  justify-content: flex-end;
+  text-align: right;
+}
+.replay-timeline-plot {
+  /* One 44px seek row. Named 24px event targets sit above its axis and take
+     precedence only at their own tick; the full lower band remains scrubbable. */
+  --timeline-axis: 30px;
+  --timeline-slider-top: 0px;
+  position: relative;
+  height: 44px;
+  margin: 0 64px;
+}
+.timeline-track-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--timeline-axis) - 1.5px);
+  height: 3px;
+  background: var(--control);
+  border-radius: 2px;
+}
+.timeline-track-line i {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  border-radius: inherit;
+}
+.timeline-event-stems {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.timeline-event-stems path {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+}
+.timeline-event-stems .timeline-stem-kill {
+  stroke: var(--faint);
+}
+.timeline-event-stems .timeline-stem-death {
+  stroke: var(--negative, #d76a74);
+}
+.timeline-event-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.viewer-shell .timeline-event-marker {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 24px;
+  min-width: 32px;
+  min-height: 24px;
+  padding: 0;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: var(--control-radius, 6px);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.viewer-shell .timeline-event-marker:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.viewer-shell .timeline-event-marker:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--signal));
+  outline-offset: 0;
+  background: var(--raised);
+}
+.timeline-event-marker.event-kill {
+  color: var(--text);
+}
+.timeline-event-marker.event-death {
+  color: var(--negative, #d76a74);
+}
+.timeline-event-marker.event-plant,
+.timeline-event-marker.event-defuse {
+  color: var(--text);
+}
+.timeline-cluster-count {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  padding-inline: 1px;
+  background: var(--surface);
+  font-size: 11px;
+  line-height: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-shell input.timeline-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  top: var(--timeline-slider-top);
+  left: -8px;
+  width: calc(100% + 16px);
+  height: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px 0 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--signal);
+  z-index: 1;
+}
+.timeline-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  background: transparent;
+}
+.timeline-slider::-moz-range-track {
+  height: 3px;
+  background: transparent;
+}
+.timeline-slider::-moz-range-progress {
+  background: transparent;
+}
+.timeline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--signal);
+}
+.timeline-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--signal);
+}
+.viewer-frame input.timeline-slider:focus-visible {
+  outline: 0;
+}
+.viewer-frame input.timeline-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.viewer-frame input.timeline-slider:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.timeline-no-events {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  right: 0;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .replay-timeline-plot {
+    margin-inline: 52px;
+  }
+  .timeline-time {
+    left: 8px;
+  }
+  .timeline-duration {
+    right: 8px;
+  }
+}
+.member-dialog.timeline-options-dialog {
+  width: 440px;
+}
+.timeline-options-fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.timeline-options-dialog .timeline-options-field {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.timeline-options-field .select-control {
+  width: 100%;
+  min-height: 44px;
+}
+.timeline-options-dialog .toggle-row {
+  min-height: 44px;
+  padding: 0;
+}
+.timeline-options-dialog .timeline-options-review {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+}
+
+.timeline-round-lane {
+  position: relative;
+  height: 16px;
+  margin-inline: 64px;
+}
+/* Each round is a button that seeks to its live start. */
+.viewer-shell .timeline-round-segment {
+  --round-ink: var(--viewer-muted);
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  border-inline-end: 2px solid var(--viewer-plane);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--round-ink) 17%, var(--viewer-plane));
+  color: var(--round-ink);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+.timeline-round-segment[data-winner='3'] {
+  --round-ink: var(--team-ct);
+}
+.timeline-round-segment[data-winner='2'] {
+  --round-ink: var(--team-t);
+}
+.viewer-shell .timeline-round-segment:hover {
+  background: color-mix(in srgb, var(--round-ink) 38%, var(--viewer-plane));
+  color: var(--text);
+}
+.viewer-shell .timeline-round-segment:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--signal));
+  outline-offset: 1px;
+  z-index: 1;
+}
+.viewer-shell .timeline-round-segment[aria-current='step'] {
+  background: var(--round-ink);
+  color: var(--viewer-plane);
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .timeline-round-lane {
+    margin-inline: 52px;
+  }
+}

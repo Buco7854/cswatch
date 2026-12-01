@@ -1,0 +1,148 @@
+/* A single broadcast instrument inside the score band. Its standalone version
+   is used only when scores are disabled. Both retain recorded timing semantics. */
+.objective-hud {
+  --objective-color: var(--team-t);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--broadcast-text);
+  text-align: center;
+  pointer-events: none;
+}
+.objective-hud[data-phase='defusing'],
+.objective-hud[data-phase='defused'] {
+  --objective-color: var(--team-ct);
+}
+.objective-hud[data-phase='plant-aborted'],
+.objective-hud[data-phase='defuse-aborted'] {
+  --objective-color: var(--broadcast-muted);
+}
+.objective-hud-floating {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--broadcast-plane);
+  z-index: 4;
+}
+.viewer-frame .objective-hud-score {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  background: none;
+  transform: none;
+}
+.objective-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--objective-color);
+}
+.objective-emblem > .equipment-glyph {
+  width: 16px;
+  height: 18px;
+}
+.objective-progress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 2.5px;
+}
+.objective-progress-track {
+  stroke: var(--broadcast-muted);
+  opacity: 0.25;
+}
+.objective-progress-value {
+  stroke: var(--objective-color);
+  stroke-linecap: round;
+}
+.objective-clock {
+  display: block;
+  min-width: 0;
+  line-height: 1;
+}
+.objective-seconds {
+  color: var(--broadcast-text);
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.objective-seconds.is-elapsed,
+.objective-seconds.is-unrecorded {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 13px;
+  white-space: normal;
+}
+.objective-fuse-clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--team-t);
+}
+.objective-fuse-clock .equipment-glyph {
+  width: 10px;
+  height: 12px;
+}
+.objective-fuse-clock .objective-seconds {
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
+.objective-context {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--broadcast-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+}
+.objective-context > span {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.objective-context .objective-phase,
+.objective-context .objective-player {
+  color: var(--broadcast-text);
+}
+.objective-context .objective-player {
+  font-weight: 500;
+}
+@media (max-height: 560px) {
+  .objective-emblem {
+    width: 26px;
+    height: 26px;
+  }
+  .objective-seconds {
+    font-size: 17px;
+    line-height: 20px;
+  }
+  .objective-context {
+    font-size: 10px;
+    line-height: 12px;
+  }
+}

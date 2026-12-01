@@ -1,0 +1,30 @@
+{
+  "name": "cswatch-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-equipment": "node prepare-equipment.mjs",
+    "prepare-overview": "node prepare-overview.mjs",
+    "install-steam": "node install-steam-assets.mjs",
+    "prepare-toolchain": "node prepare-toolchain.mjs",
+    "build:boundary": "node build-network-deny.mjs --output bin/asset-network-deny",
+    "worker": "node map-worker.mjs",
+    "update-catalog": "node update-map-catalog.mjs",
+    "test:catalog": "node --test update-map-catalog.test.mjs",
+    "test:worker": "node --test map-worker.test.mjs",
+    "test:equipment": "node --test prepare-equipment.test.mjs",
+    "test:overview": "node --test prepare-overview.test.mjs",
+    "test:installer": "node --test *.test.mjs",
+    "test:toolchain": "node --test prepare-toolchain.test.mjs",
+    "install-equipment-models": "node install-equipment-models.mjs",
+    "test:models": "node --test equipment-source-model.test.mjs prepare-equipment-model.test.mjs pose-agent-idle.test.mjs retarget-agent-animations.test.mjs prepare-agent-model.test.mjs install-equipment-models.test.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.3.0",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.3.0",
+    "meshoptimizer": "^1.0.1",
+    "mpg123-decoder": "1.0.3",
+    "sharp": "^0.35.5"
+  }
+}

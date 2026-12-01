@@ -1,0 +1,173 @@
+.actor-overlays {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.actor-label,
+.overhead-player-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  --actor-color: #83c3e5;
+}
+/* A light in-game marker: outlined name, thin health bar and a team chevron
+ * on the head. The game view stays visible around and behind it. */
+.actor-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  max-width: 120px;
+  color: #fff;
+  font: 600 12px / 1.15 var(--font-body, Inter, sans-serif);
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 0 1px #000,
+    0 0 2px #000,
+    0 1px 3px rgb(0 0 0 / 70%);
+  transform-origin: 50% 100%;
+  user-select: none;
+  pointer-events: none;
+}
+.actor-label[data-team='2'],
+.overhead-player-marker[data-team='2'] {
+  --actor-color: #f0ad71;
+}
+.overhead-player-marker {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  filter: drop-shadow(0 1px 2px #101515);
+}
+.overhead-player-marker[data-selected='true'] {
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+  background: #111516;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.overhead-player-marker > span {
+  width: 13px;
+  height: 13px;
+  background: var(--actor-color);
+  clip-path: polygon(95% 50%, 8% 4%, 25% 50%, 8% 96%);
+  rotate: var(--actor-heading, 0deg);
+}
+.actor-label-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.actor-label-track {
+  width: 36px;
+  height: 2px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 55%);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 30%);
+}
+.actor-label-track > span {
+  display: block;
+  height: 100%;
+  background: var(--actor-color);
+}
+/* Size matches actorMarkerSize in actor-overlay.ts. */
+.actor-label-marker {
+  display: block;
+  width: 10px;
+  height: 6px;
+  overflow: visible;
+  fill: var(--actor-color);
+  stroke: rgb(0 0 0 / 70%);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+/* A label that would collide keeps only its chevron. */
+.actor-label[data-compact='true'] > :not(.actor-label-marker) {
+  visibility: hidden;
+}
+.spectator-damage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  --hurt-rim: #ff473e;
+  opacity: var(--hurt-opacity);
+}
+.spectator-damage-frame {
+  position: absolute;
+  inset: 0;
+  border: clamp(2px, 0.4vmin, 4px) solid var(--hurt-rim);
+  --hurt-edge: rgb(238 19 27 / 52%);
+  --hurt-mid: rgb(227 21 30 / 21%);
+  background:
+    linear-gradient(to bottom, var(--hurt-edge), var(--hurt-mid) 7vmin, transparent 17vmin),
+    linear-gradient(to top, var(--hurt-edge), var(--hurt-mid) 7vmin, transparent 17vmin),
+    linear-gradient(to right, var(--hurt-edge), var(--hurt-mid) 7vmin, transparent 17vmin),
+    linear-gradient(to left, var(--hurt-edge), var(--hurt-mid) 7vmin, transparent 17vmin);
+  box-shadow: inset 0 0 0 1px #9c201d;
+}
+.spectator-damage-direction {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(110px, 17vmin, 180px);
+  height: clamp(110px, 17vmin, 180px);
+  transform: translate(-50%, -50%);
+  fill: var(--hurt-rim);
+  stroke: #591c1a;
+  stroke-width: 0.8;
+}
+.spectator-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.spectator-flash-tint {
+  position: absolute;
+  inset: 0;
+  background: #fffcf5;
+}
+.spectator-flash-label {
+  position: absolute;
+  top: calc(50% + 40px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: rgb(17 21 22 / 92%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spectator-damage {
+    opacity: 0.72;
+  }
+  .spectator-damage-direction {
+    display: none;
+  }
+  .spectator-flash-tint[data-strength] {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .actor-label {
+    max-width: 96px;
+    font-size: 11px;
+  }
+  .actor-label-name {
+    max-width: 96px;
+  }
+  .actor-label-track {
+    width: 30px;
+  }
+}

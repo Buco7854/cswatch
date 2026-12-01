@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 2,
+  "source": {
+    "depot": 2347770,
+    "manifest": "5924479096069937098",
+    "files": ["scripts/weapons.vdata_c", "particles/weapons/cs_weapon_fx/*.vpcf_c"]
+  },
+  "weapons": {
+    "ak47": {
+      "system": "weapon_tracers_assrifle",
+      "frequency": [3, 3]
+    },
+    "aug": {
+      "system": "weapon_tracers_assrifle_aug",
+      "frequency": [3, 3]
+    },
+    "awp": {
+      "system": "weapon_tracers_rifle",
+      "frequency": [1, 1]
+    },
+    "bizon": {
+      "system": "weapon_tracers_smg",
+      "frequency": [3, 3]
+    },
+    "cz75a": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "deagle": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "elite": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "famas": {
+      "system": "weapon_tracers_assrifle",
+      "frequency": [3, 3]
+    },
+    "fiveseven": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "g3sg1": {
+      "system": "weapon_tracers_rifle_ssg",
+      "frequency": [1, 1]
+    },
+    "galilar": {
+      "system": "weapon_tracers_assrifle",
+      "frequency": [3, 3]
+    },
+    "glock": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "hkp2000": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "m249": {
+      "system": "weapon_tracers_mach",
+      "frequency": [1, 1]
+    },
+    "m4a1": {
+      "system": "weapon_tracers_assrifle",
+      "frequency": [3, 3]
+    },
+    "m4a1_silencer": {
+      "system": "weapon_tracers_assrifle",
+      "frequency": [3, 0]
+    },
+    "mac10": {
+      "system": "weapon_tracers_smg",
+      "frequency": [3, 3]
+    },
+    "mag7": {
+      "system": "weapon_tracers_shot",
+      "frequency": [1, 1]
+    },
+    "mp5sd": {
+      "system": "weapon_tracers_smg",
+      "frequency": [0, 0]
+    },
+    "mp7": {
+      "system": "weapon_tracers_smg",
+      "frequency": [3, 3]
+    },
+    "mp9": {
+      "system": "weapon_tracers_smg",
+      "frequency": [3, 3]
+    },
+    "negev": {
+      "system": "weapon_tracers_mach",
+      "frequency": [1, 1]
+    },
+    "nova": {
+      "system": "weapon_tracers_shot",
+      "frequency": [1, 1]
+    },
+    "p250": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "p90": {
+      "system": "weapon_tracers_smg",
+      "frequency": [3, 3]
+    },
+    "revolver": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "sawedoff": {
+      "system": "weapon_tracers_shot",
+      "frequency": [1, 1]
+    },
+    "scar20": {
+      "system": "weapon_tracers_rifle_scar",
+      "frequency": [1, 1]
+    },
+    "sg556": {
+      "system": "weapon_tracers_assrifle_aug",
+      "frequency": [3, 3]
+    },
+    "ssg08": {
+      "system": "weapon_tracers_rifle_ssg",
+      "frequency": [1, 1]
+    },
+    "taser": {
+      "system": "weapon_tracers_taser",
+      "frequency": [1, 1]
+    },
+    "tec9": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 1]
+    },
+    "ump45": {
+      "system": "weapon_tracers_smg",
+      "frequency": [3, 3]
+    },
+    "usp_silencer": {
+      "system": "weapon_tracers_pistol",
+      "frequency": [1, 0]
+    },
+    "xm1014": {
+      "system": "weapon_tracers_shot",
+      "frequency": [1, 1]
+    }
+  },
+  "systems": {
+    "weapon_tracers_assrifle": {
+      "renderer": "trails",
+      "speed": 20500,
+      "colorMin": [255, 255, 255],
+      "colorMax": [255, 255, 255],
+      "radius": 1,
+      "alpha": [0.627451, 0.686275],
+      "trailTime": [0.085, 0.1],
+      "fade": {
+        "startFadeIn": 0.2,
+        "endFadeIn": 0.3,
+        "startFadeOut": 0.95,
+        "endFadeOut": 1,
+        "startAlpha": 0,
+        "endAlpha": 0
+      },
+      "lifetimeDistance": 180,
+      "layers": [
+        {
+          "radiusScale": 0.5,
+          "minLength": 0,
+          "maxLength": 1200,
+          "lengthFadeIn": 0.08,
+          "minSize": 0.00075,
+          "maxSize": 0.002,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 0.75,
+          "minLength": 0,
+          "maxLength": 1200,
+          "lengthFadeIn": 0.095,
+          "minSize": 0.00075,
+          "maxSize": 0.002,
+          "blend": "blend-add"
+        }
+      ]
+    },
+    "weapon_tracers_assrifle_aug": {
+      "renderer": "ropes",
+      "speed": 20500,
+      "segment": 100,
+      "colorFade": [229, 172, 112],
+      "radius": 2.5,
+      "layers": [
+        {
+          "radiusScale": 1,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 1,
+          "blend": "add"
+        }
+      ]
+    },
+    "weapon_tracers_mach": {
+      "renderer": "ropes",
+      "speed": 15500,
+      "segment": 100,
+      "colorFade": [229, 172, 112],
+      "radius": 2,
+      "layers": [
+        {
+          "radiusScale": 1.25,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 1.25,
+          "blend": "add"
+        }
+      ]
+    },
+    "weapon_tracers_pistol": {
+      "renderer": "trails",
+      "speed": 18000,
+      "colorMin": [247, 213, 94],
+      "colorMax": [255, 245, 219],
+      "radius": 1,
+      "alpha": [0.54902, 0.803922],
+      "trailTime": [0.05, 0.05],
+      "fade": {
+        "startFadeIn": 0.2,
+        "endFadeIn": 0.35,
+        "startFadeOut": 0.95,
+        "endFadeOut": 1,
+        "startAlpha": 0,
+        "endAlpha": 0
+      },
+      "layers": [
+        {
+          "radiusScale": 0.5,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.05,
+          "minSize": 0.0005,
+          "maxSize": 0.005,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 0.65,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.05,
+          "minSize": 0.0005,
+          "maxSize": 0.005,
+          "blend": "blend-add"
+        }
+      ]
+    },
+    "weapon_tracers_rifle": {
+      "renderer": "trails",
+      "speed": 30000,
+      "colorMin": [247, 188, 94],
+      "colorMax": [255, 245, 219],
+      "radius": 2,
+      "alpha": [0.54902, 0.705882],
+      "trailTime": [0.1, 0.1],
+      "fade": {
+        "startFadeIn": 0.2,
+        "endFadeIn": 0.3,
+        "startFadeOut": 0.95,
+        "endFadeOut": 1,
+        "startAlpha": 0,
+        "endAlpha": 0
+      },
+      "lifetimeDistance": 180,
+      "layers": [
+        {
+          "radiusScale": 0.5,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.1,
+          "minSize": 0.001,
+          "maxSize": 0.01,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 0.65,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.1,
+          "minSize": 0.001,
+          "maxSize": 0.01,
+          "blend": "blend-add"
+        }
+      ]
+    },
+    "weapon_tracers_rifle_scar": {
+      "renderer": "trails",
+      "speed": 30000,
+      "colorMin": [247, 188, 94],
+      "colorMax": [255, 245, 219],
+      "radius": 2,
+      "alpha": [0.54902, 0.705882],
+      "trailTime": [0.1, 0.1],
+      "fade": {
+        "startFadeIn": 0.2,
+        "endFadeIn": 0.3,
+        "startFadeOut": 0.95,
+        "endFadeOut": 1,
+        "startAlpha": 0,
+        "endAlpha": 0
+      },
+      "layers": [
+        {
+          "radiusScale": 0.5,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.1,
+          "minSize": 0.001,
+          "maxSize": 0.01,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 0.65,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.1,
+          "minSize": 0.001,
+          "maxSize": 0.01,
+          "blend": "blend-add"
+        }
+      ]
+    },
+    "weapon_tracers_rifle_ssg": {
+      "renderer": "trails",
+      "speed": 30000,
+      "colorMin": [247, 188, 94],
+      "colorMax": [255, 245, 219],
+      "radius": 2,
+      "alpha": [0.54902, 0.705882],
+      "trailTime": [0.1, 0.1],
+      "fade": {
+        "startFadeIn": 0.2,
+        "endFadeIn": 0.3,
+        "startFadeOut": 0.95,
+        "endFadeOut": 1,
+        "startAlpha": 0,
+        "endAlpha": 0
+      },
+      "lifetimeDistance": 180,
+      "layers": [
+        {
+          "radiusScale": 0.5,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.1,
+          "minSize": 0.001,
+          "maxSize": 0.01,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 0.65,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.1,
+          "minSize": 0.001,
+          "maxSize": 0.01,
+          "blend": "blend-add"
+        }
+      ]
+    },
+    "weapon_tracers_shot": {
+      "renderer": "trails",
+      "speed": 24500,
+      "colorMin": [247, 134, 93],
+      "colorMax": [255, 236, 219],
+      "radius": 1,
+      "alpha": [0.627451, 0.803922],
+      "trailTime": [0.03, 0.05],
+      "fade": {
+        "startFadeIn": 0.15,
+        "endFadeIn": 0.25,
+        "startFadeOut": 0.95,
+        "endFadeOut": 1,
+        "startAlpha": 0,
+        "endAlpha": 0
+      },
+      "lifetimeDistance": 180,
+      "layers": [
+        {
+          "radiusScale": 0.5,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.05,
+          "minSize": 0.0005,
+          "maxSize": 0.005,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 0.65,
+          "minLength": 0,
+          "maxLength": 900,
+          "lengthFadeIn": 0.05,
+          "minSize": 0.0005,
+          "maxSize": 0.005,
+          "blend": "blend-add"
+        }
+      ]
+    },
+    "weapon_tracers_smg": {
+      "renderer": "ropes",
+      "speed": 18000,
+      "segment": 100,
+      "colorFade": [229, 172, 112],
+      "radius": 2.5,
+      "layers": [
+        {
+          "radiusScale": 0.75,
+          "blend": "add"
+        },
+        {
+          "radiusScale": 0.75,
+          "blend": "add"
+        }
+      ]
+    },
+    "weapon_tracers_taser": {
+      "renderer": "other"
+    }
+  }
+}

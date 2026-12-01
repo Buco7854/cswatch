@@ -1,0 +1,507 @@
+/* Shared app primitives: one spacing scale, control sizes, button variants, action groups,
+   fields, toolbars, action rows and the danger zone. Imported last so these rules settle
+   the member surfaces; the viewer keeps its own controls. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  /* Compact but clickable with a mouse; every target reaches 44 px on touch. */
+  --control-h: 40px;
+  --control-h-sm: 32px;
+  --text-body: 14px;
+  --text-help: 13px;
+  --text-small: 12px;
+  --danger: #f0a3a9;
+  --danger-surface: color-mix(in srgb, #f0a3a9 10%, transparent);
+  /* Keyboard focus: a light teal ring (at least 3:1 against every surface) with a
+     soft halo on fields. */
+  --focus-ring: #9eddd0;
+  --focus-halo: rgb(158 221 208 / 0.2);
+}
+[data-theme='light'] {
+  --danger: #a2293b;
+  --danger-surface: color-mix(in srgb, #a2293b 7%, transparent);
+  --focus-ring: #3d9480;
+  --focus-halo: rgb(61 148 128 / 0.16);
+}
+@media (pointer: coarse) {
+  :root {
+    --control-h: 44px;
+    --control-h-sm: 44px;
+  }
+}
+
+/* Buttons. `.button` is the neutral secondary action; `.primary` the one main action of a
+   view or section; `.ghost` a quiet action; `.danger` a destructive one. */
+.app-shell .button,
+.app-shell .icon-button,
+.app-shell .select-control,
+.app-shell .account-button,
+.app-shell .settings-panel .button,
+.app-shell .page-heading > .button {
+  min-height: var(--control-h);
+}
+.app-shell .button {
+  padding: var(--space-2) var(--space-4);
+  gap: var(--space-2);
+}
+.app-shell .button.primary {
+  padding: var(--space-2) var(--space-4);
+}
+.app-shell .icon-button {
+  min-width: var(--control-h);
+}
+.app-shell .button.small {
+  min-height: var(--control-h-sm);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-help);
+}
+.app-shell .icon-button.small {
+  min-height: var(--control-h-sm);
+  min-width: var(--control-h-sm);
+}
+:is(.app-shell, .member-dialog) .button.ghost {
+  background: transparent;
+  color: var(--muted);
+}
+:is(.app-shell, .member-dialog) .button.ghost:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--text);
+}
+:is(.app-shell, .member-dialog) .button.danger {
+  background: transparent;
+  color: var(--danger);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+}
+:is(.app-shell, .member-dialog) .button.danger:hover:not(:disabled) {
+  background: var(--danger-surface);
+}
+:is(.app-shell, .member-dialog) .button.danger.ghost {
+  box-shadow: none;
+}
+:is(.app-shell, .member-dialog) .button:is(.ghost, .danger):disabled {
+  background: transparent;
+  color: var(--faint);
+  box-shadow: none;
+}
+
+/* Groups. Buttons in a group never touch: 8 px between them in both directions. */
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.action-group.end {
+  justify-content: flex-end;
+}
+.stack {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.stack > *,
+.app-shell .settings-panel .stack > *,
+.app-shell .settings-panel.stack > * {
+  margin: 0;
+}
+
+/* Fields: label above control, 8 px apart, rows aligned on the control baseline. */
+.app-shell .security-field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-body);
+}
+.app-shell .security-field > small {
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.app-shell .security-field :is(input, textarea),
+.app-shell .security-field .select-control {
+  min-height: var(--control-h);
+  font-size: var(--text-body);
+}
+.app-shell .security-field.narrow {
+  max-width: 320px;
+}
+/* One line of fields with its submit button aligned to the controls. */
+.app-shell .field-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.app-shell .field-row > .security-field {
+  flex: 1 1 180px;
+}
+.app-shell .field-row > .security-field.narrow {
+  flex: 0 1 260px;
+}
+.app-shell .field-row > .button,
+.app-shell .settings-panel .field-row > .button {
+  flex: none;
+  align-self: flex-end;
+  width: auto;
+}
+.app-shell .security-field :is(input:not([type='radio'], [type='checkbox']), .select-control) {
+  height: var(--control-h);
+}
+.app-shell .field-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+/* A toolbar above a list: filters at the start, page controls at the end. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.toolbar > .action-group:last-child {
+  margin-inline-start: auto;
+}
+
+/* Panel heading: title with at most one action at the end. */
+.app-shell .panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.app-shell .panel-header :is(h2, h3) {
+  margin: 0;
+}
+.app-shell .panel-header > p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Action rows: what the action does on the left, one small button on the right. */
+.action-rows {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.action-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.action-row > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.action-row strong {
+  font-weight: 500;
+  font-size: var(--text-body);
+  color: var(--text);
+}
+.app-shell .action-row p,
+.app-shell .action-row small {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-help);
+  line-height: 1.5;
+}
+.action-row > .button {
+  justify-self: end;
+}
+.action-row > .error,
+.action-row > [role='alert'] {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* Destructive actions live apart, after everything else in the panel. */
+.app-shell .danger-zone {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  border-radius: 6px;
+  background: transparent;
+}
+.app-shell .settings-panel .danger-zone :is(h3, h4),
+.app-shell .danger-zone :is(h3, h4) {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--danger);
+}
+.app-shell .danger-zone .action-row {
+  border-color: color-mix(in srgb, var(--danger) 18%, var(--border));
+}
+
+/* Row overflow menu trigger. */
+.app-shell .more-actions {
+  color: var(--muted);
+}
+.app-shell .more-actions[data-state='open'] {
+  background: var(--raised);
+  color: var(--text);
+}
+.action-menu-item > svg:last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+.action-menu-item.action-menu-danger {
+  color: var(--danger);
+}
+
+/* Status label beside a row action. */
+.app-shell .status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 22px;
+  padding: 2px var(--space-2);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+.app-shell .status-label.status-ready {
+  color: var(--signal);
+}
+.app-shell .status-label.status-failed {
+  color: var(--danger);
+}
+/* Workspace menus follow the pointer's control size; viewer menus keep their own. */
+.member-floating:not([data-viewer-ui]) .action-menu-item {
+  min-height: var(--control-h);
+}
+
+/* Setup link for administrators, after the sentence saying what the instance lacks. */
+.setup-help {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-help);
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.setup-help:hover {
+  color: var(--signal);
+}
+.stack.compact {
+  gap: var(--space-2);
+}
+.app-shell .stack :is(h3, h4) {
+  margin: 0;
+}
+.app-shell .settings-panel h4 {
+  font-size: var(--text-help);
+  font-weight: 500;
+  color: var(--muted);
+}
+.app-shell .panel-footer {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.app-shell .panel-footer > .action-row:first-child {
+  padding-top: 0;
+}
+/* Sections inside a panel are separated by space, then a rule, then space. */
+.app-shell .settings-panel.stack {
+  gap: var(--space-5);
+}
+.app-shell .user-actions .field-row > .security-field {
+  flex: 0 1 26rem;
+}
+@media (max-width: 540px) {
+  .app-shell .field-row > .security-field.narrow {
+    flex: 1 1 140px;
+    max-width: none;
+  }
+  .action-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .action-row > .button {
+    justify-self: start;
+  }
+}
+.app-shell .settings-panel > p:only-child {
+  margin: 0;
+}
+
+/* Signed-in devices: identity and details on the left, the row's one action on the right. */
+.session-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.session-row:first-child {
+  padding-top: 0;
+}
+.session-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.session-identity strong {
+  font-weight: 500;
+}
+.session-row > .audit-event-meta {
+  grid-column: 1;
+}
+.session-row > .button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.session-row > .error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.session-list + .panel-footer {
+  margin-top: var(--space-4);
+  border-top: 0;
+  padding-top: 0;
+}
+@media (max-width: 540px) {
+  .session-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .session-row > .button {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
+.app-shell .settings-panel > .panel-footer {
+  margin-top: var(--space-4);
+}
+.app-shell .settings-panel > .action-group {
+  margin-top: var(--space-4);
+}
+
+/* Focus and field shape, shared by the workspace, public pages, dialogs and the viewer.
+   Every focusable control shows the same ring just outside its edge; fields add a soft
+   halo and share the buttons' corner radius. */
+:is(
+    .app-shell,
+    .viewer-shell,
+    .member-dialog,
+    .public-site,
+    .auth-page,
+    .confirmation-dialog,
+    .member-floating
+  )
+  :focus-visible,
+:is(.app-shell, .viewer-shell, .member-dialog, .public-site, .auth-page)
+  .button.primary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+:is(.app-shell, .viewer-shell, .member-dialog, .public-site, .auth-page, .confirmation-dialog)
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+    textarea,
+    .select-control
+  ) {
+  border-radius: var(--control-radius);
+}
+:is(.app-shell, .viewer-shell, .member-dialog, .public-site, .auth-page, .confirmation-dialog)
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+    textarea,
+    .select-control
+  ):focus-visible,
+.app-shell .search:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--focus-halo);
+}
+.app-shell .search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+/* Menu rows show focus with their highlight, as before. */
+.member-floating :is(.action-menu-item, .select-item):focus-visible {
+  outline: none;
+}
+
+/* Show/hide password: centred in its field, a full 40 px (44 px on touch) target.
+   It changes colour rather than background so it never paints over the field edge. */
+.auth-password > button,
+.security-field .auth-password > button {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 2px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.auth-password > button:hover,
+.security-field .auth-password > button:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+/* Account email on the sign-in style pages: its actions stack at full width. */
+.auth-page .account-email .action-group {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+.auth-page .account-email .action-group .button {
+  width: 100%;
+  margin-top: 0;
+}
+.auth-page .button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.auth-page .button.ghost:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+/* With email recovery on, the code form follows the email form as the alternative. */
+.auth-page .recover-code-alternative {
+  margin-top: var(--space-5);
+}
+.auth-page .email-reset-request .button.primary {
+  width: 100%;
+}

@@ -1,0 +1,29 @@
+PROVIDER ICONS
+Reviewed 2026-11-19
+
+The Steam and FACEIT glyph paths in components/ProviderBrand.tsx come from
+Simple Icons under CC0-1.0. Only two fixed paths are bundled inline with the app.
+No third-party image, icon script or provider banner is loaded at runtime.
+
+Source and license:
+https://github.com/simple-icons/simple-icons
+https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Steam glyph:
+https://github.com/simple-icons/simple-icons/blob/develop/icons/steam.svg
+Git blob: affefa51848857876d55161e998ec1dc4cc79501
+
+FACEIT glyph:
+https://github.com/simple-icons/simple-icons/blob/develop/icons/faceit.svg
+Git blob: cd64e0b3d655972720a0abe9a6f2898cdf6ebc03
+
+CC0 covers the contributed icon paths, not the providers' trademark rights.
+Provider names and marks identify the corresponding authentication/data service.
+They are not offered under the repository's AGPL-3.0 software license, and no
+endorsement or partnership is represented. FACEIT is a data connection, not a
+sign-in provider. The surrounding application code retains its software license.
+
+©2026 Valve Corporation. Steam and the Steam logo are trademarks and/or registered
+trademarks of Valve Corporation in the U.S. and/or other countries.
+FACEIT and its logo remain the property of their respective rights holders.

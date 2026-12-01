@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules
+frontend/dist/
+backend/dist/
+tools/assets/bin/
+tools/cs2export/.vrf
+tools/cs2export/bin
+tools/cs2export/obj
+*.tsbuildinfo
+
+# Local data, secrets and recordings stay on the host.
+.env
+var/
+*.dem
+*.dem.zst
+*.dem.info
+*.db*
+
+# Native crash dumps may contain private replay data.
+core
+core.*
+
+# Test and tool caches
+test-results/
+playwright-report/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
