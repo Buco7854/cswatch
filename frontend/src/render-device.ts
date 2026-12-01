@@ -21,3 +21,10 @@ export function renderDevice(gl: WebGLRenderingContext | WebGL2RenderingContext)
   if (/nvidia|geforce|radeon|intel.*arc|apple m\d/i.test(renderer)) return 'hardware';
   return 'unknown';
 }
+
+export const MOBILE_VIEWER_QUERY =
+  '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))';
+
+export function autoLowDetail(gpu: RenderDevice | undefined, mobile: boolean) {
+  return mobile || gpu === 'software' || gpu === 'limited';
+}

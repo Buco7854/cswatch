@@ -164,6 +164,8 @@ test('a GPU with 16 fragment texture units keeps the desktop tier and draws the 
   test.skip(Boolean(process.env.E2E_PRIVATE));
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await setRendererEvidence(page, 'ANGLE (Intel, Intel UHD Graphics)');
   // ANGLE on D3D11 and Metal report 16.
   await page.addInitScript(() => {
     const gl = WebGL2RenderingContext.prototype;
@@ -172,8 +174,10 @@ test('a GPU with 16 fragment texture units keeps the desktop tier and draws the 
       return name === this.MAX_TEXTURE_IMAGE_UNITS ? 16 : getParameter.call(this, name);
     } as typeof getParameter;
   });
-  await install(page, { model: 'native', overview: qaOverview });
+  await install(page, { model: 'native', overview: qaOverview }, { quality: 'auto' });
   await open(page);
+  await expect(page.locator('.scene')).toHaveAttribute('data-quality', 'high');
+  await expect(page.locator('.scene')).toHaveAttribute('data-render-device', 'integrated');
   await expect(page.locator('.scene')).toHaveAttribute('data-map-tier', 'desktop');
   await expect(page.locator('.scene')).toHaveAttribute('data-map-model-state', 'ready');
   await expect(page.locator('.map-failure, [data-map-failure]')).toHaveCount(0);
@@ -181,7 +185,7 @@ test('a GPU with 16 fragment texture units keeps the desktop tier and draws the 
 });
 
 test.describe('dense displays', () => {
-  test.use({ deviceScaleFactor: 3 });
+  test.use({ deviceScaleFactor: 3, hasTouch: true });
   test('a phone keeps detailed textures and renders above CSS resolution within its pixel budget on rotation', async ({
     page,
   }) => {
@@ -224,11 +228,12 @@ test.describe('dense displays', () => {
     await expect(page.locator('.scene')).toHaveAttribute('data-map-tier', 'phone');
     await expect.poll(buffer).toEqual([1170, 1200]);
     await page.setViewportSize({ width: 1280, height: 720 });
-    // Wide and narrow layouts have independent saved quality preferences.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Large displays and phones have independent saved quality preferences.
     await expect(page.getByRole('combobox', { name: 'Rendering quality' })).toContainText('Auto');
     await chooseSelectOption(page, 'Rendering quality', 'High · shadows, higher resolution');
-    const highDpr = Math.sqrt((4 * 1024 ** 2) / (1280 * 720));
-    await expect.poll(buffer).toEqual([Math.floor(1280 * highDpr), Math.floor(720 * highDpr)]);
+    const highDpr = Math.sqrt((4 * 1024 ** 2) / (1440 * 900));
+    await expect.poll(buffer).toEqual([Math.floor(1440 * highDpr), Math.floor(900 * highDpr)]);
   });
   test('the explicit 50% ceiling preserves the same pixel dimensions when playback starts', async ({
     page,

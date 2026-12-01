@@ -1493,5 +1493,11 @@
   "Prepared maps had reached their 32 GiB limit.": "Les cartes préparées avaient atteint leur limite de 32 Gio.",
   "The map preparation list was full.": "La liste de préparation des cartes était pleine.",
   "Space last freed {{time}}: {{count}} older map snapshots removed ({{size}}).": "Espace libéré pour la dernière fois le {{time}} : {{count}} anciennes versions de cartes supprimées ({{size}}).",
-  "Space last freed {{time}}: {{count}} failed map preparations cleared.": "Espace libéré pour la dernière fois le {{time}} : {{count}} préparations de cartes échouées effacées."
+  "Space last freed {{time}}: {{count}} failed map preparations cleared.": "Espace libéré pour la dernière fois le {{time}} : {{count}} préparations de cartes échouées effacées.",
+  "Device": "Appareil",
+  "Integrated GPU": "GPU intégré",
+  "Hardware GPU": "GPU matériel",
+  "Software renderer": "Rendu logiciel",
+  "Limited GPU": "GPU limité",
+  "Unknown GPU": "GPU inconnu"
 }

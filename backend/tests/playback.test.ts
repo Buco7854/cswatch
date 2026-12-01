@@ -1,3 +1,4 @@
+import { autoLowDetail } from '../../frontend/src/render-device.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -77,4 +78,12 @@ test('saved display settings validate current fields and default invalid prefere
     if (original) Object.defineProperty(globalThis, 'localStorage', original);
     else Reflect.deleteProperty(globalThis, 'localStorage');
   }
+});
+
+test('auto quality keeps hardware detail on laptops and protects constrained renderers', () => {
+  for (const gpu of ['hardware', 'integrated', 'unknown'] as const) {
+    assert.equal(autoLowDetail(gpu, false), false);
+    assert.equal(autoLowDetail(gpu, true), true);
+  }
+  for (const gpu of ['limited', 'software'] as const) assert.equal(autoLowDetail(gpu, false), true);
 });

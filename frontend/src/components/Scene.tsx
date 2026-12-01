@@ -31,7 +31,12 @@ import { mapSurface, type MapUnavailableReason } from '../map-availability';
 import { defaultSettings, frameAt, shotTracersEnabled, type ViewerSettings } from '../playback';
 import { projectileEquipment } from '../projectile-equipment';
 import { useReducedMotion } from '../reduced-motion';
-import { renderDevice, type RenderDevice } from '../render-device';
+import {
+  MOBILE_VIEWER_QUERY,
+  autoLowDetail,
+  renderDevice,
+  type RenderDevice,
+} from '../render-device';
 import type { WallTrace } from '../shot-wall-audio';
 import type { Playback } from '../types';
 import { useModelInstanceStatuses } from '../useModelInstanceStatuses';
@@ -130,6 +135,13 @@ function MeasureRenderCadence({
     if (next !== current) onChange(next);
   });
   return null;
+}
+
+const mobileProfile = () => window.matchMedia(MOBILE_VIEWER_QUERY).matches;
+function subscribeMobile(update: () => void) {
+  const media = window.matchMedia(MOBILE_VIEWER_QUERY);
+  media.addEventListener('change', update);
+  return () => media.removeEventListener('change', update);
 }
 
 export default function Scene({
@@ -240,26 +252,12 @@ export default function Scene({
       }
     return { ...counts, readyInstances: readyInstances.sort().join(',') };
   }, [equipmentStatuses, equipmentIdentity]);
-  const [fallbackLow, setFallbackLow] = useState(
-    () =>
-      window.matchMedia('(max-width:780px),(pointer:coarse)').matches ||
-      navigator.hardwareConcurrency <= 4,
-  );
-  useEffect(() => {
-    const media = window.matchMedia('(max-width:780px),(pointer:coarse)');
-    const update = () => setFallbackLow(media.matches || navigator.hardwareConcurrency <= 4);
-    media.addEventListener('change', update);
-    update();
-    return () => media.removeEventListener('change', update);
-  }, []);
+  const mobile = useSyncExternalStore(subscribeMobile, mobileProfile);
   const [gpu, setGpu] = useState<RenderDevice>();
   const auto = settings.quality === 'auto';
   const probingGpu = auto && gpu === undefined;
-  const autoMobile = auto && (gpu === 'integrated' || (gpu === 'unknown' && fallbackLow));
-  const prefersCompact = (auto && (gpu === 'software' || gpu === 'limited')) || autoMobile;
-  const wantsLow = settings.quality === 'low' || prefersCompact || autoMobile;
+  const low = settings.quality === 'low' || (auto && autoLowDetail(gpu, mobile));
   const model = mapAssets.assets.model;
-  const low = wantsLow;
   const [adaptiveQuality, setAdaptiveQuality] = useState({
     resolution: settings.renderResolution,
     shadows: true,
@@ -647,6 +645,8 @@ export default function Scene({
             </Canvas>
             {settings.performanceOverlay && !preview && (
               <PerformanceOverlay
+                mobile={mobile}
+                gpu={gpu}
                 resolution={resolution}
                 pixelRatio={renderDpr}
                 tier={probingGpu || !model ? undefined : (textureTier ?? undefined)}

@@ -111,7 +111,7 @@ async function fixture(
       if (
         !localStorage.getItem(
           window.matchMedia(
-            '(max-width:760px),(max-width:960px) and (max-height:560px),(pointer:coarse) and (max-height:560px)',
+            '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
           ).matches
             ? 'viewer-settings-v2-mobile'
             : 'viewer-settings-v2',
@@ -172,7 +172,7 @@ const settings = (page: Page) =>
     JSON.parse(
       localStorage.getItem(
         window.matchMedia(
-          '(max-width:760px),(max-width:960px) and (max-height:560px),(pointer:coarse) and (max-height:560px)',
+          '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
         ).matches
           ? 'viewer-settings-v2-mobile'
           : 'viewer-settings-v2',

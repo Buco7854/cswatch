@@ -335,10 +335,10 @@ export default function Viewer({ theme, toggleTheme }: { theme: string; toggleTh
   }, [communicationsOpen]);
   const [panel, setPanel] = useState<'players' | 'review' | null>(null);
   const [compactPanels, setCompactPanels] = useState(
-    () => window.matchMedia('(max-width:540px),(max-height:560px)').matches,
+    () => window.matchMedia('(max-width:540px),(pointer:coarse) and (max-height:560px)').matches,
   );
   useEffect(() => {
-    const media = window.matchMedia('(max-width:540px),(max-height:560px)');
+    const media = window.matchMedia('(max-width:540px),(pointer:coarse) and (max-height:560px)');
     const update = () => setCompactPanels(media.matches);
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);

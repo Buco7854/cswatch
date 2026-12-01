@@ -1,3 +1,4 @@
+import { MOBILE_VIEWER_QUERY } from './render-device';
 import { reusePackedSceneSamples } from './packed-material';
 import { useLayoutEffect, useMemo } from 'react';
 import { useLoader } from '@react-three/fiber';
@@ -13,7 +14,7 @@ type EquipmentGLTF = ReturnType<typeof retainEquipmentModel>;
 
 const MiB = 1024 * 1024;
 const mobile = () =>
-  typeof window !== 'undefined' && window.matchMedia('(max-width:780px),(pointer:coarse)').matches;
+  typeof window !== 'undefined' && window.matchMedia(MOBILE_VIEWER_QUERY).matches;
 
 function equipmentLoader(
   transferMiB: number,

@@ -24,7 +24,7 @@ async function openFixture(page: Page, current: () => Playback, language: 'en' |
     if (
       !localStorage.getItem(
         window.matchMedia(
-          '(max-width:760px),(max-width:960px) and (max-height:560px),(pointer:coarse) and (max-height:560px)',
+          '(pointer: coarse) and (not (any-pointer: fine)) and (max-width: 1366px) and ((max-width: 1024px) or (max-height: 1024px))',
         ).matches
           ? 'viewer-settings-v2-mobile'
           : 'viewer-settings-v2',
@@ -194,8 +194,8 @@ test('automatic quality uses viewport and pointer fallback when the GPU identity
   expect(await page.evaluate(() => navigator.hardwareConcurrency)).toBe(8);
   expect(await page.evaluate(() => matchMedia('(pointer:coarse)').matches)).toBe(false);
   await expect(page.locator('.scene')).toHaveAttribute('data-quality', 'high');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.scene')).toHaveAttribute('data-quality', 'low');
+  await page.setViewportSize({ width: 853, height: 400 });
+  await expect(page.locator('.scene')).toHaveAttribute('data-quality', 'high');
   const origin = new URL(page.url()).origin;
   await page.close();
   const coarse = await browser.newContext({

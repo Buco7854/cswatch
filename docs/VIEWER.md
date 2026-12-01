@@ -39,7 +39,7 @@ Maps are native packs from [tools/cs2export](../tools/cs2export/README.md), draw
 - `model-cache.ts` and `scoped-gltf-loader.ts` own bounded leases for players, equipment and rigs. Cancel transfers promptly, let in-flight decoding settle before releasing, and dispose instance clones without touching shared cache entries.
 - Native x-ray shares the posed skeleton and draws only an outline using stencil bits; it never disposes cached geometry, textures or the skeleton.
 - Late equipment and artwork discovery keeps valid partial catalogs and stops on completion, 401/403 or identity change. Missing artwork falls back to the recorded equipment name.
-- Auto quality classifies the WebGL context before loading geometry. Adaptive resolution holds each level at least 8 seconds and 15 seconds before raising, because each canvas resize stalls the GPU. Options › Performance shows frame rate, frame times, draw calls, triangles, estimated GPU memory, render scale and tier.
+- Auto quality uses the desktop profile on fine-pointer laptops, including integrated GPUs. Touch-only phones and tablets, software rendering and limited GPU capabilities use lower detail. The Performance overlay identifies the profile and GPU class. Auto quality classifies the WebGL context before loading geometry. Adaptive resolution holds each level at least 8 seconds and 15 seconds before raising, because each canvas resize stalls the GPU. Options › Performance shows frame rate, frame times, draw calls, triangles, estimated GPU memory, render scale and tier.
 
 ## Interface
 

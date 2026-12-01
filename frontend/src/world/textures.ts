@@ -21,7 +21,9 @@ const tierExtensions: Record<TextureTier, string[]> = {
 function supports(gl: WebGL2RenderingContext, tier: TextureTier) {
   return (
     (gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) as number) >= tierUnits[tier] &&
-    Boolean(gl.getExtension('EXT_color_buffer_half_float')) &&
+    Boolean(
+      gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'),
+    ) &&
     tierExtensions[tier].every((name) => gl.getExtension(name))
   );
 }
