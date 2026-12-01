@@ -502,6 +502,15 @@ async function withInstalledMaps(page) {
           inventory: { status: 'fresh', mapCount: 22, updatedAt: now - 3600 },
           catalog: { status: 'empty', entries: 0 },
         },
+        assetReadiness: {
+          agents: 'ready',
+          equipment: 'ready',
+          'equipment-models': 'ready',
+          viewmodels: 'waiting',
+          'agent-models': 'waiting',
+          sound: 'waiting',
+          effects: 'waiting',
+        },
         presentationAssets: {
           schemaVersion: 1,
           categories: { agents: ready(), equipment: ready(67), 'equipment-models': ready(67) },
@@ -565,14 +574,18 @@ const scenes = {
         await camera(page, '2D tactical · low power');
         await page.waitForTimeout(2500);
         await save(page, 'viewer-2d');
-        await camera(page, 'Player perspective');
-        await ready(page);
-        await page.getByRole('button', { name: 'Options', exact: true }).click();
-        await page.getByRole('tab', { name: 'Visuals', exact: true }).waitFor();
-        await save(page, 'viewer-options');
       }
       await page.context().close();
     }
+  },
+
+  async 'viewer-options'(browser, origin) {
+    const page = await signedIn(browser, origin, { theme: 'dark' });
+    await openDemo(page, moments.shot);
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await page.getByRole('tab', { name: 'Visuals', exact: true }).waitFor();
+    await save(page, 'viewer-options');
+    await page.context().close();
   },
 
   async library(browser, origin) {
@@ -682,7 +695,15 @@ const browser = await chromium.launch({
 try {
   converter = await (await browser.newContext()).newPage();
   await uploadFixture(browser, origin);
+  const sceneFor = (image) =>
+    image === 'viewer-options'
+      ? image
+      : image.startsWith('admin-')
+        ? 'administration'
+        : image.split('-')[0];
+  const selected = only && new Set([...only].map(sceneFor));
   for (const [name, scene] of Object.entries(scenes)) {
+    if (selected && !selected.has(name)) continue;
     console.log(`# ${name}`);
     await scene(browser, origin);
   }
