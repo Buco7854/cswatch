@@ -16,8 +16,10 @@ export function reserve(
   sourceRef: string | null = null,
   authorize?: (writeExpiresAt: number) => string | void,
 ) {
-  const id = token().slice(0, 32),
-    size = c.maxUploadMb * 1024 ** 2;
+  const id = token().slice(0, 32);
+  // The row reserves the most this upload may write: the upload limit, or less when the
+  // owner's or the instance's remaining storage is smaller. Callers stop at `maxBytes`.
+  let size = c.maxUploadMb * 1024 ** 2;
   const folder = join(db.root, 'demos', id);
   const writeExpiresAt = Date.now() + demoWriteTimeoutMs;
   let created = false;
@@ -47,15 +49,18 @@ export function reserve(
         'SELECT count(*) AS n,coalesce(sum(size),0) AS size FROM demos WHERE owner_id=?',
         owner,
       )!;
-      if (u.n >= c.userDemoLimit || u.size + size > c.userStorageMb * 1024 ** 2)
+      const ownerRoom = c.userStorageMb * 1024 ** 2 - u.size;
+      if (u.n >= c.userDemoLimit || ownerRoom <= 0)
         throw new HttpError(
           413,
           'Your storage limit has been reached. Delete a demo before uploading.',
           undefined,
           sourceRef?.startsWith('steam:') ? 'steam_storage_limit' : undefined,
         );
-      if (globalDemoStorage(db) + size > c.globalStorageMb * 1024 ** 2)
+      const instanceRoom = c.globalStorageMb * 1024 ** 2 - globalDemoStorage(db);
+      if (instanceRoom <= 0)
         throw new HttpError(503, 'Demo storage is full. Delete an older demo or try again later.');
+      size = Math.min(size, ownerRoom, instanceRoom);
       db.run(
         'INSERT INTO demos(id,owner_id,name,source,status,size,created_at,faceit_match_id,source_ref) VALUES(?,?,?,?,?,?,?,?,?)',
         id,
@@ -87,7 +92,7 @@ export function reserve(
     if (created) rmSync(folder, { recursive: true, force: true });
     throw error;
   }
-  return { id, folder, writeExpiresAt };
+  return { id, folder, writeExpiresAt, maxBytes: size };
 }
 /** Upload and provider pipelines call this only after their file descriptor
  * closes, or when no file was opened. Keep the reservation on storage failure. */

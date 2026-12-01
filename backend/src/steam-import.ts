@@ -103,7 +103,7 @@ export function steamImportRoutes(
         throw changed();
     }
     const ref = 'steam:' + matchId;
-    const { id, folder, writeExpiresAt } = reserve(
+    const { id, folder, writeExpiresAt, maxBytes } = reserve(
       db,
       c,
       owner,
@@ -154,7 +154,7 @@ export function steamImportRoutes(
         checkReservation();
         return download(source.url, path, {
           expected: decoded,
-          maxBytes: c.maxUploadMb * 1024 ** 2,
+          maxBytes,
           signal,
           onNetworkFailure: () => report(503),
           onResponse(status, retryAfter) {

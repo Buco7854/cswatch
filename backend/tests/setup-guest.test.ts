@@ -1091,6 +1091,63 @@ test('guest upload reserves and streams against the smaller visitor storage limi
   }
 });
 
+test('guest uploads reserve only the remaining storage, so the demo limit stays reachable', async () => {
+  // As with the defaults (512 MB uploads, 512 MB per guest), the upload limit equals the
+  // visitor storage: reserving the full upload limit would allow only one demo at a time.
+  const f = await fixture({ MAX_UPLOAD_MB: '2', GUEST_STORAGE_MB: '2', GUEST_DEMO_LIMIT: '4' });
+  try {
+    const created = await f.app.inject({
+      method: 'POST',
+      url: '/api/guest/session',
+      headers: await browserBootstrap(f.app, f.config),
+      payload: {},
+    });
+    const cookie = created.cookies.map((cookie) => `${cookie.name}=${cookie.value}`).join('; ');
+    const upload = (bytes: number) =>
+      f.app.inject({
+        method: 'POST',
+        url: '/api/demos',
+        headers: {
+          host,
+          origin,
+          cookie,
+          'x-csrf-token': created.json().csrf,
+          'content-type': 'multipart/form-data; boundary=demo-boundary',
+        },
+        payload: Buffer.concat([
+          Buffer.from(
+            '--demo-boundary\r\nContent-Disposition: form-data; name="file"; filename="match.dem"\r\nContent-Type: application/octet-stream\r\n\r\nPBDEMS2\0',
+          ),
+          Buffer.alloc(bytes - 8),
+          Buffer.from('\r\n--demo-boundary--\r\n'),
+        ]),
+      });
+    const part = Math.floor(0.6 * 1024 ** 2);
+    for (let n = 1; n <= 3; n++) {
+      const accepted = await upload(part);
+      assert.equal(accepted.statusCode, 202, `upload ${n}: ${accepted.body}`);
+    }
+    // 0.2 MB remain: a larger file stops at the reservation and leaves nothing behind.
+    const refused = await upload(part);
+    assert.equal(refused.statusCode, 413, refused.body);
+    assert.equal(
+      refused.json().detail,
+      'Your storage limit has been reached. Delete a demo before uploading.',
+    );
+    assert.deepEqual(
+      f.db.all('SELECT size FROM demos ORDER BY created_at').map((row) => row.size),
+      [part, part, part],
+    );
+    assert.equal(
+      f.db.one('SELECT count(*) AS n FROM pending_demo_deletions')!.n +
+        f.db.one("SELECT count(*) AS n FROM demos WHERE status='uploading'")!.n,
+      0,
+    );
+  } finally {
+    await f.close();
+  }
+});
+
 test('anonymous session capacity is bounded atomically before another temporary owner is created', async () => {
   const f = await fixture();
   try {

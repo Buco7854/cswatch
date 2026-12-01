@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { createWriteStream } from 'node:fs';
 import { join, basename } from 'node:path';
+import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { z } from 'zod';
 import type { Config } from './config.js';
@@ -103,7 +104,7 @@ export function demoUploadRoute(
             userStorageMb: c.guestStorageMb,
           };
       checkUploadOwner();
-      const { id, folder, writeExpiresAt } = reserve(
+      const { id, folder, writeExpiresAt, maxBytes } = reserve(
         db,
         quota,
         u.id,
@@ -126,13 +127,28 @@ export function demoUploadRoute(
       );
       const signal = operation ? AbortSignal.any([operation.signal, deadline]) : deadline;
       let size = 0;
-      file.file.on('data', (chunk) => {
-        size += chunk.length;
+      // The reservation may be smaller than the upload limit when little storage remains.
+      const withinReservation = new Transform({
+        transform(chunk: Buffer, _encoding, done) {
+          size += chunk.length;
+          done(
+            size > maxBytes
+              ? new HttpError(
+                  413,
+                  'Your storage limit has been reached. Delete a demo before uploading.',
+                )
+              : null,
+            chunk,
+          );
+        },
       });
       try {
-        await pipeline(file.file, createWriteStream(join(folder, 'input' + ext), { mode: 0o600 }), {
-          signal,
-        });
+        await pipeline(
+          file.file,
+          withinReservation,
+          createWriteStream(join(folder, 'input' + ext), { mode: 0o600 }),
+          { signal },
+        );
         if (file.file.truncated) throw new HttpError(413, 'Demo exceeds the upload limit.');
         validateMagic(join(folder, 'input' + ext), ext);
         db.transaction(() => {

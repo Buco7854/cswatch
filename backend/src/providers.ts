@@ -699,7 +699,7 @@ export async function providerRoutes(
         : undefined;
     if (!selected) throw new HttpError(409, 'Select a demo file from the current FACEIT match.');
     const { resource, suffix } = selected;
-    const { id, folder, writeExpiresAt } = reserve(
+    const { id, folder, writeExpiresAt, maxBytes } = reserve(
       db,
       c,
       u.id,
@@ -748,7 +748,7 @@ export async function providerRoutes(
           onResponse: report,
           onNetworkFailure: () => report(503),
           allowedHosts: downloadHosts,
-          maxBytes: c.maxUploadMb * 1024 ** 2,
+          maxBytes,
           signal,
         }),
       );
