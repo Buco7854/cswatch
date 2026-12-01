@@ -24,13 +24,15 @@ Choose a camera with the buttons at the top right, or with the **Camera mode** m
 
 The 3D cameras are unavailable until the map's 3D files are ready. If your device can't draw the 3D map, the viewer switches to **2D map fallback**.
 
+![The follow camera behind a player walking into a smoke](images/viewer-follow.webp)
+
 ![The overhead camera, with players drawn through roofs](images/viewer-overhead.webp)
 
 ### Free camera
 
 Drag on the scene to look around. Drag with the middle mouse button to pan, and use the wheel to move forward or back. On a touch screen, drag with one finger to look, and drag or pinch with two fingers to pan and move. To move with the keyboard, see [keyboard shortcuts](#keyboard-shortcuts). Look sensitivity, inverted vertical look and movement speed (8 m/s by default) are under **Options → Camera**.
 
-![The free camera looking across the practice courtyard](images/viewer-free.webp)
+![The free camera looking across Mirage at a smoke](images/viewer-free.webp)
 
 ## Choosing a player
 

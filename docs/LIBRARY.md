@@ -80,6 +80,8 @@ When you open a demo someone else has shared with you while you're signed in, it
 - A demo leaves every list as soon as its owner stops sharing it or deletes it. If it's shared again later, it comes back only when you open its link again.
 - The list keeps the 500 demos you opened most recently. Visitors without an account keep no list.
 
+![The Shared with me tab listing demos other members shared](images/library-shared.webp)
+
 ### Managing a demo
 
 In the viewer, open the **Viewer menu** and choose **Manage demo**. There you can rename the demo (up to 120 characters) with **Save name**, or remove it with **Delete permanently**. Deleting removes the original file, the playback data and everyone's notes, and it can't be undone.
