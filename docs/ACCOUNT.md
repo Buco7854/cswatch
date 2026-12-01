@@ -35,7 +35,7 @@ Some changes ask you to **Confirm your identity** first, with your password, a p
 
 ### Your account and email address
 
-**Your account** shows your display name, your role and **Your sign-in username**, which you can copy. You can't change your display name here.
+**Your account** shows your display name, your role and **Your sign-in username**, which you can copy. Choose **Change display name** or **Change username**, edit the field and select **Save name**. A username uses 3 to 32 letters, numbers, underscores or hyphens and must be unique regardless of case. Changing it requires recent proof, signs out your other sessions and makes the new name effective at your next sign-in. Changing your display name keeps your sessions.
 
 Use **Change email address**, then **Save email address**, to replace your address. If the instance sends email, a new or unverified address needs confirming: choose **Send verification email**, open the link while signed in, then choose **Confirm email**. An administrator can also mark your saved address verified or unverified. Email recovery only works with a verified address.
 

@@ -30,7 +30,7 @@ import { abandonUpload, reserve } from '../src/ingestion.js';
 import { mapPackId } from '../src/map-catalog.js';
 import { prepareMapJobs, readMapRequest, writeMapWorkerStatus } from '../src/map-jobs.js';
 import { issuePasswordReset } from '../src/recovery.js';
-import { COOKIE, digest, token } from '../src/security.js';
+import { COOKIE, digest, hashPassword, token } from '../src/security.js';
 import { browserBootstrap } from './fixtures/browser-bootstrap.js';
 import { withRouteInventory } from './fixtures/route-inventory.js';
 import { createApp } from '../src/server.js';
@@ -195,6 +195,103 @@ test('changing email verification requires a fresh authorized administrator and 
       f.db.one('SELECT 1 FROM password_resets WHERE user_id=? AND email_revision IS NULL', id),
     );
   }
+});
+
+test('a member can change display name with a session and username with fresh proof', async (t) => {
+  const f = await fixture(t, { MFA_REQUIRED_ROLES: 'none' });
+  const id = f.user('before-name');
+  const pending = f.user('pending-name', 'member', false);
+  f.db.run('UPDATE users SET setup_pending=1 WHERE id=?', pending);
+  const password = 'Synthetic-password-for-name-fixture';
+  f.db.run('UPDATE users SET password_hash=? WHERE id=?', await hashPassword(password), id);
+  const stale = f.session(id, 'full', true),
+    active = f.session(id);
+  const post = (payload: Record<string, string>, headers = active) =>
+    f.inject({ method: 'POST', url: '/api/auth/name', payload, headers });
+  const display = {
+    action: 'change-display-name',
+    name: '  Cafe\u0301  ',
+    expected_name: 'before-name',
+  };
+  const username = { action: 'change-username', name: 'After-Name', expected_name: 'before-name' };
+  assert.equal((await post(display, { ...stale, 'x-csrf-token': 'invalid' })).statusCode, 403);
+  assert.equal((await post({ ...display, name: '\u200b' }, stale)).statusCode, 400);
+  assert.equal((await post(display, stale)).statusCode, 200);
+  assert.equal(f.db.one('SELECT display_name FROM users WHERE id=?', id)?.display_name, 'Café');
+  assert.equal((await post(username, stale)).statusCode, 403);
+  for (const name of ['$guest_reserved', 'xy', 'a'.repeat(33)]) {
+    assert.equal((await post({ ...username, name })).statusCode, 400);
+  }
+  for (const name of ['PENDING-NAME', 'OPERATOR', 'BEFORE-NAME']) {
+    assert.equal((await post({ ...username, name })).statusCode, 409);
+  }
+  const changed = await post(username);
+  assert.equal(changed.statusCode, 200, changed.body);
+  assert.equal(changed.json().user.username, 'After-Name');
+  assert.equal(f.db.one('SELECT count(*) AS n FROM sessions WHERE user_id=?', id)?.n, 1);
+  const login = async (name: string) =>
+    f.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      headers: await browserBootstrap(f.app, f.config),
+      payload: { username: name, password },
+    });
+  assert.equal((await login('before-name')).statusCode, 401);
+  assert.equal((await login('AFTER-NAME')).json().user.id, id);
+  const audit = await f.inject({
+    url: '/api/admin/audit?action=account.username_changed&target=' + id,
+    headers: f.admin,
+  });
+  assert.equal(audit.json().total, 1);
+  assert.deepEqual(
+    { ...audit.json().events[0], created_at: 0, id: 0, address: null },
+    {
+      action: 'account.username_changed',
+      actor: id,
+      target: id,
+      outcome: 'success',
+      previous_username: 'before-name',
+      new_username: 'After-Name',
+      created_at: 0,
+      id: 0,
+      address: null,
+      intent_id: null,
+    },
+  );
+});
+
+test('administrator name edits recheck role, proof and the currently displayed name', async (t) => {
+  const f = await fixture(t, { MFA_REQUIRED_ROLES: 'none' });
+  const id = f.user('target-name'),
+    member = f.session(id),
+    stale = f.session(f.owner, 'full', true);
+  for (const action of ['change-display-name', 'change-username']) {
+    const body = { action, name: 'new-target', expected_name: 'target-name' };
+    for (const headers of [member, stale, f.session(f.owner, 'enroll')])
+      assert.equal((await f.action(id, body, headers)).statusCode, 403);
+    assert.equal((await f.action(id, { ...body, expected_name: 'obsolete' })).statusCode, 409);
+    assert.equal((await f.action(id, body)).statusCode, 200);
+    assert.equal(
+      f.db.one(
+        "SELECT count(*) AS n FROM audit WHERE actor=? AND target=? AND action=? AND outcome='success'",
+        f.owner,
+        id,
+        'admin.user.' + action,
+      )?.n,
+      1,
+    );
+  }
+  assert.equal(f.db.one('SELECT 1 FROM sessions WHERE user_id=?', id), undefined);
+  assert.equal(
+    (
+      await f.action(f.owner, {
+        action: 'change-display-name',
+        name: 'Operator name',
+        expected_name: 'operator',
+      })
+    ).statusCode,
+    200,
+  );
 });
 
 test('a bound administrative action signals loss of its original session', async (t) => {

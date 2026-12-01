@@ -76,9 +76,11 @@ Open an account to see its **Overview**: activity, stored demos and storage used
 | Sign-in and recovery | **Sign out everywhere**, **Reset password** (gives a one-time recovery link for the owner), **Reset authenticator**, **Reset passkeys**, **Reset recovery codes**, **Unlink Steam**, **Unlink FACEIT** |
 | Danger zone          | **Delete account** removes the account and its demos permanently                                                                                                                                       |
 
-Beside the saved address, open **More actions** and choose **Mark email verified** or **Mark email unverified**. A verified address can receive password-reset links when email delivery is enabled. Marking it unverified cancels outstanding verification and recovery links sent to that address. Both changes appear in **Security events** and neither sends an email.
+Under **Account actions**, open **More actions** and choose **Mark email verified** or **Mark email unverified**. A verified address can receive password-reset links when email delivery is enabled. Marking it unverified cancels outstanding verification and recovery links sent to that address. Both changes appear in **Security events** and neither sends an email.
 
-Each action asks for confirmation. Only the actions that apply to that account are shown. Accounts can't be disabled or suspended, only deleted. Administrators can't open other members' private demos. More detail: [accounts created by an administrator](ACCESS-SETUP.md#accounts-created-by-an-administrator).
+The same menu offers **Change display name** and **Change username**. Enter the new name and choose **Save name**. A username change ends the account’s active sessions. Security events show the previous and new usernames.
+
+Sensitive actions ask for confirmation. Only the actions that apply to that account are shown. Accounts can't be disabled or suspended, only deleted. Administrators can't open other members' private demos. More detail: [accounts created by an administrator](ACCESS-SETUP.md#accounts-created-by-an-administrator).
 
 ## Security events
 

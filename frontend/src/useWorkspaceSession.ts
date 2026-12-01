@@ -374,6 +374,7 @@ export function useWorkspaceSession() {
               (previous
                 ? previous.session.csrf !== status.session.csrf ||
                   previous.user?.role !== status.user?.role ||
+                  previous.user?.display_name !== status.user?.display_name ||
                   guestChanged
                 : status.session.stage !== 'anonymous' || guestChanged)
             )

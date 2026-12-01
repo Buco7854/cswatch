@@ -14,7 +14,7 @@ What works today, and where cswatch stops short of the game. For setup see the [
 
 ## Accounts and sources
 
-- Local accounts, Steam sign-in, passkeys, authenticator apps and recovery codes. Second factors are required for administrators by default.
+- Editable display names and sign-in usernames, local accounts, Steam sign-in, passkeys, authenticator apps and recovery codes. Second factors are required for administrators by default.
 - Administrator-created accounts with one-time setup links, administrator-managed email verification and optional verification and password-reset links over SMTP.
 - Public instances with private temporary guest uploads and a random prepared map image on entry, or closed private instances.
 - Private-by-default demos shared by link; members find shared demos they opened under **Shared with me**.

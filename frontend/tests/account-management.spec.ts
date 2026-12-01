@@ -114,7 +114,7 @@ test('account email and sessions, administrative reset audit, and browser-bound 
     await member.getByLabel('Password', { exact: true }).fill(oldPassword);
     await member.getByRole('button', { name: 'Create account', exact: true }).click();
     await expect(member.getByRole('heading', { name: 'Save your sign-in name' })).toBeVisible();
-    const username = await member.getByLabel('Username', { exact: true }).inputValue();
+    let username = await member.getByLabel('Username', { exact: true }).inputValue();
     await member.getByRole('button', { name: 'Continue', exact: true }).click();
 
     const adminReads: string[] = [];
@@ -210,7 +210,7 @@ test('account email and sessions, administrative reset audit, and browser-bound 
     ]) {
       await more.click();
       const menu = admin.getByRole('menu');
-      await expect(menu.getByRole('menuitem')).toHaveCount(1);
+      await expect(menu.getByRole('menuitem', { name: /^Mark email / })).toHaveCount(1);
       await menu.getByRole('menuitem', { name: label }).click();
       const confirm = admin.getByRole('dialog', { name: label + ' for ' + username + '?' });
       await expect(confirm).toContainText(adminEmail);
@@ -223,6 +223,19 @@ test('account email and sessions, administrative reset audit, and browser-bound 
     await expect(other.getByRole('alert')).toHaveText('Username or password is incorrect.');
     await login(other, adminEmail, oldPassword);
     await expect(other.getByRole('heading', { name: 'Demo library', exact: true })).toBeVisible();
+
+    await more.click();
+    await admin.getByRole('menuitem', { name: 'Change display name' }).click();
+    await admin.getByLabel('Display name', { exact: true }).fill('Updated display name');
+    await admin.getByRole('button', { name: 'Save name', exact: true }).click();
+    await expect(admin.getByText('Updated display name', { exact: true })).toBeVisible();
+    await more.click();
+    await admin.getByRole('menuitem', { name: 'Change username' }).click();
+    const previousUsername = username;
+    username = 'renamed_' + randomUUID().slice(0, 8);
+    await admin.getByLabel('Username', { exact: true }).fill(username);
+    await admin.getByRole('button', { name: 'Save name', exact: true }).click();
+    await expect(admin.getByRole('heading', { name: username, exact: true })).toBeVisible();
 
     await admin.getByRole('button', { name: 'Reset password', exact: true }).click();
     await admin
@@ -250,6 +263,10 @@ test('account email and sessions, administrative reset audit, and browser-bound 
     await expect(event).toHaveCount(1);
     await expect(event.getByText('admin.user.reset-password', { exact: true })).toBeVisible();
     await expect(event.getByText(target, { exact: true })).toBeVisible();
+
+    await admin.getByLabel('Action', { exact: true }).fill('admin.user.change-username');
+    await admin.getByRole('button', { name: 'Apply filters', exact: true }).click();
+    await expect(event).toContainText(previousUsername + ' → ' + username);
 
     // Use the link in a browser currently signed in to a different account.
     await admin.goto(recovery.href);
@@ -475,4 +492,47 @@ test('an administrator creates accounts that their owners activate with a one-ti
     await ownerContext.close();
     await strangerContext.close();
   }
+});
+
+test('a member edits names inline and sees them in account settings after reopening', async ({
+  page,
+}) => {
+  test.skip(
+    Boolean(process.env.E2E_SETUP || process.env.E2E_EXISTING_SERVER) ||
+      process.env.E2E_REGISTRATIONS === 'false',
+  );
+  await page.setExtraHTTPHeaders({ 'x-forwarded-for': '192.0.2.87' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/register');
+  await page.getByLabel('Display name', { exact: true }).fill('Name fixture');
+  await page.getByLabel('Email address', { exact: true }).fill(syntheticEmail());
+  await page.getByLabel('Password', { exact: true }).fill(oldPassword);
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.goto('/account');
+  const account = page.getByRole('region', { name: 'Your account', exact: true });
+  await account.getByRole('button', { name: 'Change display name' }).click();
+  await account.getByLabel('Display name', { exact: true }).fill('Renamed member');
+  await account.getByRole('button', { name: 'Save name' }).click();
+  await expect(account.getByRole('heading', { name: 'Renamed member' })).toBeVisible();
+  await account.getByRole('button', { name: 'Change username' }).click();
+  const field = account.getByLabel('Username', { exact: true });
+  await field.fill('E2E_INSTANCE_ADMIN');
+  await account.getByRole('button', { name: 'Save name' }).click();
+  await expect(account.getByRole('alert')).toHaveText('That username is taken.');
+  const username = 'member_' + randomUUID().slice(0, 8);
+  await field.fill(username);
+  await account.getByRole('button', { name: 'Save name' }).click();
+  await expect(account.getByLabel('Your sign-in username', { exact: true })).toHaveValue(username);
+  await page.evaluate(() => {
+    localStorage.setItem('cswatch.language', 'fr');
+    localStorage.setItem('theme', 'light');
+  });
+  await page.reload();
+  const french = page.getByRole('region', { name: 'Votre compte', exact: true });
+  await expect(french.getByRole('heading', { name: 'Renamed member' })).toBeVisible();
+  await expect(french.getByLabel('Votre nom d’utilisateur de connexion')).toHaveValue(username);
+  await french.getByRole('button', { name: 'Modifier le nom d’utilisateur' }).click();
+  await expect(french.getByRole('button', { name: 'Enregistrer le nom' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

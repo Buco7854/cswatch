@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -40,6 +41,45 @@ test('empty data directories get a complete versioned schema once', () => {
       reopened.close();
     }
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('opens populated version 11 data with the exact v0.1.0 schema', () => {
+  const template = mkdtempSync(join(tmpdir(), 'cswatch-schema-template-'));
+  const root = mkdtempSync(join(tmpdir(), 'cswatch-schema-v11-'));
+  try {
+    const db = new Store(template);
+    const ddl = db
+      .all(
+        "SELECT sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid",
+      )
+      .map((row) => row.sql)
+      .join(';\n');
+    db.close();
+    // Fingerprinted on main at 3c2cc24. Build the fixture directly with SQLite.
+    assert.equal(
+      createHash('sha256').update(ddl).digest('hex'),
+      '9776b44455485c3541fce9d332f86d87f7c96c1cc1d093d5ed566e48503dd354',
+    );
+    const original = new DatabaseSync(join(root, 'replay.db'));
+    original.exec(
+      ddl +
+        "; PRAGMA user_version=11; INSERT INTO users(id,username,created_at) VALUES('fixture','existing-owner',1)",
+    );
+    original.close();
+    const opened = new Store(root);
+    try {
+      assert.equal(opened.one('PRAGMA user_version')?.user_version, 11);
+      assert.equal(
+        opened.one("SELECT username FROM users WHERE id='fixture'")?.username,
+        'existing-owner',
+      );
+    } finally {
+      opened.close();
+    }
+  } finally {
+    rmSync(template, { recursive: true, force: true });
     rmSync(root, { recursive: true, force: true });
   }
 });

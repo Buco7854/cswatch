@@ -19,6 +19,7 @@ type StepUpAction =
   | 'passkeys'
   | 'authenticator'
   | 'password'
+  | 'username'
   | 'email'
   | 'recovery-codes'
   | 'sessions'

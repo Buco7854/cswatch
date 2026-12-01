@@ -9,6 +9,7 @@ import {
 } from './admin-access.js';
 import { emailDeliveryEnabled, type Config } from './config.js';
 import type { AccountMail, SetupDelivery } from './account-mail.js';
+import { changeName, nameChange, auditUsernameValues } from './account-names.js';
 import { accountEmail, accountName } from './credentials.js';
 import { auditOutcomes, now, type Store } from './db.js';
 import { enqueueUserDemoDeletion } from './demo-deletion.js';
@@ -424,14 +425,28 @@ export function adminUserRoutes(app: FastifyInstance, db: Store, c: Config, mail
 
   app.post<{ Params: { id: string } }>('/api/admin/users/:id/actions', async (r, reply) => {
     const id = accountId.parse(r.params.id);
-    const body = actionBody.parse(r.body);
+    const body = z.union([actionBody, nameChange]).parse(r.body);
     setAdminAuditAction(r, 'admin.user.' + body.action);
     const actor = adminAccess(db, c, r, true);
     rateLimit(db, r, 'admin-user-action', 60, 60, actor.user_id);
     const { result, anonymous } = db.transaction(() => {
       const session = adminAccess(db, c, r, true);
-      const result = applyAccountAction(db, c, session.role, id, body);
-      auditAdmin(db, c, r, 'success');
+      let result: ReturnType<typeof applyAccountAction>;
+      if (body.action === 'change-username' || body.action === 'change-display-name') {
+        const target = account(db, id);
+        requireGrant(session.role, target.role);
+        if (changeName(db, id, body)) {
+          const event = auditAdmin(db, c, r, 'success');
+          if (body.action === 'change-username') {
+            auditUsernameValues(db, event, body);
+            if (!target.setup_pending) revokeUserSessions(db, id);
+          }
+        }
+        result = { ok: true };
+      } else {
+        result = applyAccountAction(db, c, session.role, id, body);
+        auditAdmin(db, c, r, 'success');
+      }
       const endedOwnSession =
         id === actor.user_id &&
         !db.one('SELECT 1 FROM sessions WHERE token_hash=?', actor.token_hash);
@@ -466,15 +481,18 @@ export function adminUserRoutes(app: FastifyInstance, db: Store, c: Config, mail
         })
         .strict()
         .parse(r.query);
-      const where = Object.entries(filters)
+      const clauses = Object.entries(filters)
         .filter(([, value]) => value !== undefined)
-        .map(([key]) => key + '=?')
-        .join(' AND ');
+        .map(([key]) => key + '=?');
+      clauses.push("action NOT IN ('username.previous','username.new')");
+      const scope = 'WHERE ' + clauses.join(' AND ');
       const args = Object.values(filters).filter((value) => value !== undefined);
-      const scope = where ? 'WHERE ' + where : '';
       return {
         events: db.all(
-          `SELECT id,actor,action,target,address,outcome,created_at,intent_id FROM audit ${scope}
+          `SELECT id,actor,action,target,address,outcome,created_at,intent_id,
+             (SELECT target FROM audit v WHERE v.intent_id=a.id AND v.action='username.previous') AS previous_username,
+             (SELECT target FROM audit v WHERE v.intent_id=a.id AND v.action='username.new') AS new_username
+             FROM audit a ${scope}
            ORDER BY id DESC LIMIT ? OFFSET ?`,
           ...args,
           pageSize,
