@@ -262,7 +262,19 @@ test(
       for (const axis of [0, 1, 2])
         for (const edge of ['min', 'max'])
           assert.ok(Math.abs(bounds[edge][axis] - manifest.bounds[edge][axis]) < 1e-5, id);
-      if (id === 'defuser') continue;
+      if (id === 'defuser' || equipmentModelRegistry[id].kind === 'casing') {
+        // Rigid props have an authored origin with a quarter-turn about Y.
+        for (const scene of document.getRoot().listScenes()) {
+          const frames = scene.listChildren();
+          assert.equal(frames.length, 1, id);
+          const [frame] = frames;
+          assert.equal(frame.getName(), 'cswatch_equipment_weapon_frame', id);
+          assert.deepEqual(frame.getWorldTranslation(), [0, 0, 0], id);
+          const axes = frame.getWorldMatrix();
+          assert.ok(Math.abs(axes[2] + 1) < 1e-6 && Math.abs(axes[8] - 1) < 1e-6, id);
+        }
+        continue;
+      }
       const joint = document
         .getRoot()
         .listNodes()

@@ -163,7 +163,7 @@ node tools/assets/prepare-map-preview.mjs \
 
 The local helper fully decodes a bounded single PNG and refuses an existing preview. Runtime delivery binds the image hash and fixed map name under normal setup/private policy. The public entry checks for newly available local artwork with bounded polling and retains a usable no-image fallback. This decorative image is not replay calibration or proof that a matching 3D pack is installed. Keep all native source/output artwork outside Git and application images.
 
-The November 19 native proof converted the retained exact VTEX from manifest `807392217824910805` through confined S2V and Sharp, fully decoded the resulting 1280×720 PNG and matched its existing output digest. The installed preview remained unchanged. No new current-source Steam acquisition was run below the host's storage reserve; do not relabel this cached-source proof as a current download.
+On manifest `1194238290806285559`, a three-CPU host with empty caches verified the official inventory and published the 23 supported screenshots in 48 seconds from worker start. The Ancient and Vertigo emblem paths still exist in that manifest. Ancient uses an unsupported SVG style and Vertigo contains elements outside the permitted drawing primitives. Their local screenshots are available as fallbacks.
 
 ## Acquisition service and catalog maintenance
 

@@ -18,9 +18,13 @@ const maps = inventory.maps
   .sort();
 if (!maps.includes('de_mirage') || maps.length > 32 || new Set(maps).size !== maps.length)
   throw Error('Unexpected official preview set.');
-maps.splice(maps.indexOf('de_mirage'), 1);
-maps.unshift('de_mirage');
+// Preserve discovery order for installations with the original four previews.
+const first = ['de_mirage', 'de_dust2', 'de_ancient', 'de_cache'];
+const ordered = [
+  ...first.filter((map) => maps.includes(map)),
+  ...maps.filter((map) => !first.includes(map)),
+];
 await writeFile(
   new URL('../../shared/map-previews.json', import.meta.url),
-  JSON.stringify({ schemaVersion: 1, maps }, null, 2) + '\n',
+  JSON.stringify({ schemaVersion: 1, maps: ordered }, null, 2) + '\n',
 );

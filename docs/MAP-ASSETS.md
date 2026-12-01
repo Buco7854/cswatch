@@ -87,7 +87,7 @@ The official listing refreshes at startup and about hourly. A new selection need
 
 ### Preparation order
 
-After refreshing the official inventory, the worker prepares landing screenshots for every listed map with a native 720p preview. It publishes Mirage first and keeps existing operator previews. A cold source cache took 30 seconds to download, verify and publish all 23 previews on a three-CPU host with the tools installed.
+After refreshing the official inventory, the worker prepares landing screenshots for every listed map with a native 720p preview. It publishes Mirage first and keeps existing operator previews. On a three-CPU host with empty tool and source caches, the inventory was ready in 26 seconds and all 23 screenshots were published in 48 seconds from worker startup.
 
 Next comes the viewer’s requested map. Between map requests the worker prepares these shared banks in order:
 
@@ -105,7 +105,7 @@ The official map pool comes last. Each shared bank yields to a newly requested m
 
 **Administration → Installed maps** lists worker-prepared snapshots, operator-installed maps (read-only there) and the status of the shared banks, with a bounded retry for a failed bank.
 
-A shared category marked **Waiting** has no published bank or recorded preparation step while the assets service is online. Sound and effect textures publish as complete banks. Their individual conversion stages are visible in the worker logs.
+A shared category marked **Waiting** has no published bank or recorded preparation step while the depot worker is online. An offline worker, or a worker using only a local game root, reports absent banks as **Not prepared**. The automatic map switch controls map requests and the official pool. Sound and effect textures publish as complete banks. Their individual conversion stages are visible in the worker logs.
 
 **Removing a map** deletes that snapshot for every demo using it. Recordings, accounts, shared banks and source caches stay. A removed snapshot is not downloaded again automatically; a demo owner can request it again after the five-minute cooldown. The worker retires the pack with an atomic rename before deleting only its known files, so an interrupted removal recovers on restart. Unrecognised and operator files are never deleted.
 
