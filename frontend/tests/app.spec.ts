@@ -588,7 +588,7 @@ test('two tabs share a guest capability when one has no Web Locks', async ({ con
       return { status: response.status, metadata: await response.json() };
     }, id);
     expect(demo.status).toBe(200);
-    expect(demo.metadata).toMatchObject({ id, guest_owned: true, public: 0 });
+    expect(demo.metadata).toMatchObject({ id, guest_owned: true, public: false });
   } finally {
     release.resolve();
   }
