@@ -2,7 +2,7 @@
 import type { Config } from './config.js';
 import type { MapPreparationDiagnostics } from '../../shared/map-acquisition.js';
 import { officialMapInventoryLimits, readMapCatalog } from './map-catalog.js';
-import { readMapWorkerStatus, readOfficialMapInventory } from './map-jobs.js';
+import { workerAvailable, readMapWorkerStatus, readOfficialMapInventory } from './map-jobs.js';
 export async function readMapPreparationState(c: Config, at = Math.floor(Date.now() / 1000)) {
   const [catalog, inventory, worker] = await Promise.all([
     readMapCatalog(c.mapCatalogFile),
@@ -14,7 +14,7 @@ export async function readMapPreparationState(c: Config, at = Math.floor(Date.no
   );
   const diagnostics: Omit<MapPreparationDiagnostics, 'enabled'> = {
     worker: {
-      available: Boolean(worker && worker.updatedAt <= at + 5 && worker.updatedAt >= at - 90),
+      available: workerAvailable(worker, at),
       ...(worker?.inventoryFailure ? { inventoryFailure: worker.inventoryFailure } : {}),
     },
     inventory: {
@@ -27,5 +27,5 @@ export async function readMapPreparationState(c: Config, at = Math.floor(Date.no
       entries: catalog?.entries.length ?? 0,
     },
   };
-  return { catalog, inventory, inventoryFresh, diagnostics };
+  return { catalog, inventory, inventoryFresh, diagnostics, worker };
 }

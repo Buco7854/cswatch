@@ -563,7 +563,11 @@ test('gameplay sound discovery and bytes obey first-setup and private-instance a
       prepared(join(directory, 'maps'));
       const app = await createApp(config, db);
       try {
-        for (const url of ['/api/sound-assets', '/api/sound-assets/ak47-fire.wav'])
+        for (const url of [
+          '/api/assets/readiness',
+          '/api/sound-assets',
+          '/api/sound-assets/ak47-fire.wav',
+        ])
           assert.equal(
             (await app.inject({ url, headers: { host: 'localhost:8000' } })).statusCode,
             initialized ? 401 : 503,

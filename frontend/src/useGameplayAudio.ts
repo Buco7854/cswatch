@@ -139,9 +139,11 @@ export function useGameplayAudio({
         controller.abort();
       };
     const schedule = () => {
-      if (!active || Date.now() - discoveryScope.started >= 180000) return;
-      const delay = [2000, 5000, 15000][Math.min(attempt++, 2)];
-      if (Date.now() + delay - discoveryScope.started <= 180000)
+      // A fresh instance can publish its first sound bank long after the map is ready.
+      const duration = Object.keys(catalog.items).length ? 180000 : 45 * 60 * 1000;
+      if (!active || Date.now() - discoveryScope.started >= duration) return;
+      const delay = [2000, 5000, 15000, 30000][Math.min(attempt++, 3)];
+      if (Date.now() + delay - discoveryScope.started <= duration)
         timer = setTimeout(() => void load(), delay);
     };
     async function load() {

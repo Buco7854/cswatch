@@ -57,6 +57,15 @@ export async function installMapManagement(page: Page, maps: ManagedMap[] = [man
           inventory: { status: 'fresh', mapCount: 42, updatedAt: 1795090000 },
           catalog: { status: 'empty', entries: 0 },
         },
+        assetReadiness: {
+          agents: state.retried ? 'preparing' : 'failed',
+          equipment: 'ready',
+          'equipment-models': 'ready',
+          viewmodels: 'waiting',
+          'agent-models': 'waiting',
+          sound: 'waiting',
+          effects: 'waiting',
+        },
         presentationAssets: {
           schemaVersion: 1,
           categories: {

@@ -1,3 +1,4 @@
+import { observeAssets, readAssetJSON } from './asset-discovery';
 import { useEffect, useState } from 'react';
 import { LinearMipmapLinearFilter, SRGBColorSpace, Texture } from 'three';
 import type { EffectTextureCatalog, EffectTextureSheet } from '../../shared/effect-textures';
@@ -18,14 +19,7 @@ export function useEffectTextures(enabled: boolean, wanted: readonly string[]) {
     const controller = new AbortController();
     const loaded: Texture[] = [];
     let active = true;
-    (async () => {
-      const response = await fetch('/api/effect-assets', {
-        credentials: 'same-origin',
-        signal: controller.signal,
-      });
-      if (!response.ok) return;
-      const catalog = (await response.json()) as EffectTextureCatalog;
-      if (catalog?.schemaVersion !== 1 || typeof catalog.items !== 'object') return;
+    async function load(catalog: EffectTextureCatalog) {
       const result: Record<string, EffectTexture> = {};
       for (const id of key.split(',')) {
         const item = catalog.items[id];
@@ -52,7 +46,7 @@ export function useEffectTextures(enabled: boolean, wanted: readonly string[]) {
           premultiplyAlpha: 'none',
           colorSpaceConversion: 'none',
         });
-        if (image.width !== item.width || image.height !== item.height) {
+        if (!active || image.width !== item.width || image.height !== item.height) {
           image.close();
           continue;
         }
@@ -65,9 +59,26 @@ export function useEffectTextures(enabled: boolean, wanted: readonly string[]) {
         result[id] = { texture, sheet: item };
       }
       if (active) setTextures(result);
-    })().catch(() => {});
+    }
+    const stop = observeAssets({
+      read: async (signal) => {
+        const catalog = (await readAssetJSON(
+          '/api/effect-assets',
+          65536,
+          signal,
+        )) as EffectTextureCatalog;
+        if (catalog?.schemaVersion !== 1 || !catalog.items || typeof catalog.items !== 'object')
+          throw Error('Invalid effect catalog');
+        return catalog;
+      },
+      complete: (catalog) => Object.keys(catalog.items).length > 0,
+      changed: (catalog) => {
+        if (Object.keys(catalog.items).length) void load(catalog).catch(() => {});
+      },
+    });
     return () => {
       active = false;
+      stop();
       controller.abort();
       for (const texture of loaded) {
         (texture.image as ImageBitmap | undefined)?.close?.();

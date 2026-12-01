@@ -179,6 +179,7 @@ export async function runMapWorker(options, adapters = {}) {
       schemaVersion: 1,
       status: busy ? 'processing' : 'idle',
       updatedAt: clock(),
+      ...(options.gameRoot ? { sharedPreparation: false } : {}),
       ...(Object.keys(banks).length ? { banks: { ...banks } } : {}),
       ...(inventoryFailure ? { inventoryFailure } : {}),
     }).finally(() => {

@@ -105,6 +105,8 @@ When you open your own demo and its map hasn't been prepared yet, cswatch asks t
 
 Choose **Open timeline** to start reviewing before the map is ready. Until then, the scene uses the 2D overview if one is installed. If preparation fails, the owner can choose **Retry map preparation**. Custom and Workshop maps aren't prepared. See [maps and game assets](MAP-ASSETS.md) and [known limitations](STATUS.md#known-limitations).
 
+The line below the map name shows when shared sounds, weapon models or artwork are waiting or unavailable. The viewer checks for new assets for up to 45 minutes. Sound and weapon models become available during review as their banks arrive. Administrators can follow the **Administration** link for details.
+
 ## Keyboard shortcuts
 
 Shortcuts with Ctrl, Alt or Cmd held are ignored, and shortcuts don't work while the map is loading. Space, the arrow keys and F do nothing while a button, link or text field has focus. Number keys do nothing while you're typing or a menu or dialog is open.

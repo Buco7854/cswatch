@@ -1,3 +1,4 @@
+import { ViewerAssetNotice } from './ViewerAssetNotice';
 import { useReviewFeedRows } from './useReviewFeedRows';
 import { reviewTime } from '../review-time';
 import { ReplayFrames, ReplayFrameContext } from '../replay-frames';
@@ -1331,6 +1332,15 @@ export default function Viewer({ theme, toggleTheme }: { theme: string; toggleTh
             />
           )}
         </div>
+        {!data.sample && (
+          <ViewerAssetNotice
+            key={audioIdentity}
+            sound={settings.gameSounds && gameAudio.status !== 'unavailable'}
+            models={mode !== '2d'}
+            effects={mode !== '2d' && settings.utilities}
+            agents={Boolean(data.agentModels?.length)}
+          />
+        )}
       </header>
       <div className="viewer-surface" inert={mapLoading}>
         {settings.matchScore && !buffering && (

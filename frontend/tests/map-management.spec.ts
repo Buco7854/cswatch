@@ -41,6 +41,11 @@ test('shared asset retry preserves unsaved policy edits and displays the authori
 }) => {
   const state = await install(page);
   await page.goto('/admin');
+  for (const label of ['Game sounds', 'Effect textures', 'First-person rigs']) {
+    await expect(
+      page.locator('.shared-artwork-status dt').filter({ hasText: label }).locator('+ dd'),
+    ).toHaveText('Waiting');
+  }
   const registrations = page.getByRole('switch', { name: 'New registrations' });
   await registrations.check();
   await page.getByRole('button', { name: 'Retry Player models', exact: true }).click();

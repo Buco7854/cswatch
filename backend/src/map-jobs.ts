@@ -157,6 +157,7 @@ const mapWorkerStatusSchema = z
     schemaVersion: z.literal(1),
     updatedAt: z.number().int().min(0),
     status: z.enum(['idle', 'processing']),
+    sharedPreparation: z.literal(false).optional(),
     inventoryFailure: mapInventoryFailureSchema.optional(),
     banks: z
       .partialRecord(z.enum(['sound', 'effects']), z.enum(['preparing', 'failed']))

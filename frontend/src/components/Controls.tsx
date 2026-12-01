@@ -329,12 +329,18 @@ const setupGuide =
 
 /** A small link for administrators after a sentence saying what the instance lacks: to
     Administration when a switch there fixes it, otherwise to the setup instructions. */
-export function SetupHelp({ administration = false }: { administration?: boolean }) {
+export function SetupHelp({
+  administration = false,
+  compact = false,
+}: {
+  administration?: boolean;
+  compact?: boolean;
+}) {
   const { config } = useApp();
   if (!config.admin_access) return null;
   return administration ? (
-    <Link className="setup-help" to="/admin">
-      {t('Open Administration')}
+    <Link className="setup-help" to="/admin" aria-label={t('Open Administration')}>
+      {t(compact ? 'Administration' : 'Open Administration')}
     </Link>
   ) : (
     <a className="setup-help" href={setupGuide} target="_blank" rel="noreferrer">

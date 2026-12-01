@@ -30,6 +30,24 @@ async function fixture(t) {
   await prepareMapJobs(options.jobs);
   return options;
 }
+test('a local game-root worker reports that it cannot prepare missing shared banks', async (t) => {
+  const options = await fixture(t);
+  const controller = new AbortController();
+  await runMapWorker(
+    { ...options, gameRoot: options.cache, signal: controller.signal },
+    {
+      refreshInventory: async () => assert.fail('Local sources do not discover depot banks.'),
+      processRequest: async () => {
+        const heartbeat = JSON.parse(
+          await readFile(join(options.jobs, 'worker-status.json'), 'utf8'),
+        );
+        assert.equal(heartbeat.sharedPreparation, false);
+        controller.abort();
+        return false;
+      },
+    },
+  );
+});
 test('shared banks follow review priority and check for a viewer map between every publication', async (t) => {
   const options = await fixture(t),
     controller = new AbortController(),

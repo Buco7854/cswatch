@@ -1,3 +1,4 @@
+import { viewerAssetReadiness } from './viewer-asset-readiness.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { retireAccountMail, type AccountMail } from './account-mail.js';
@@ -22,6 +23,10 @@ export function adminRoutes(app: FastifyInstance, db: Store, c: Config, mail?: A
       readMapPreparationState(c),
       readPresentationStatus(c.mapJobsDir),
     ]).catch(recheckAdminAccessOnFailure(db, c, r, false));
+    const assetReadiness = await viewerAssetReadiness(c, {
+      detail: presentationAssets,
+      worker: mapState.worker,
+    }).catch(recheckAdminAccessOnFailure(db, c, r, false));
     return db.transaction(() => {
       adminAccess(db, c, r, false);
       const flags = Object.fromEntries(
@@ -37,6 +42,7 @@ export function adminRoutes(app: FastifyInstance, db: Store, c: Config, mail?: A
       return {
         mapReadiness: { ...mapState.diagnostics, enabled: flags.auto_official_maps_enabled.value },
         presentationAssets,
+        assetReadiness,
         flags,
         email_delivery_configured: Boolean(c.smtp),
         mfa_required_roles: {

@@ -1499,5 +1499,15 @@
   "Hardware GPU": "GPU matériel",
   "Software renderer": "Rendu logiciel",
   "Limited GPU": "GPU limité",
-  "Unknown GPU": "GPU inconnu"
+  "Unknown GPU": "GPU inconnu",
+  "Effect textures": "Textures des effets",
+  "Waiting": "En attente",
+  "Sound and weapon models are unavailable.": "Sons et modèles d’armes indisponibles.",
+  "Waiting for sound and weapon models.": "En attente des sons et des modèles d’armes.",
+  "Game sounds are unavailable.": "Les sons du jeu sont indisponibles.",
+  "Waiting for game sounds.": "En attente des sons du jeu.",
+  "Weapon models are unavailable.": "Les modèles d’armes sont indisponibles.",
+  "Waiting for weapon models.": "En attente des modèles d’armes.",
+  "Some shared artwork is unavailable.": "Certains éléments visuels sont indisponibles.",
+  "Waiting for shared artwork.": "En attente des éléments visuels partagés."
 }

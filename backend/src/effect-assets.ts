@@ -18,6 +18,8 @@ const {
   ).href
 );
 
+export { managedEffectDirectory };
+
 const manifestSchema = z
   .object({
     schemaVersion: z.literal(1),

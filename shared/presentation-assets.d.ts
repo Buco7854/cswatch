@@ -41,3 +41,7 @@ export type PresentationStatus = {
     >
   >;
 };
+
+export type ViewerAssetKind = PresentationKind | 'sound' | 'effects';
+export type ViewerAssetState = 'ready' | 'preparing' | 'waiting' | 'failed' | 'missing';
+export type ViewerAssetReadiness = Record<ViewerAssetKind, ViewerAssetState>;

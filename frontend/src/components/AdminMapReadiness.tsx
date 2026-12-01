@@ -5,7 +5,14 @@ import type {
   MapInventoryFailure,
 } from '../../../shared/map-acquisition';
 import { t, locale } from '../i18n';
-import type { PresentationKind, PresentationStatus } from '../../../shared/presentation-assets';
+import type {
+  ViewerAssetKind,
+  ViewerAssetReadiness,
+  PresentationKind,
+  PresentationStatus,
+} from '../../../shared/presentation-assets';
+
+import { assetLabels } from '../viewer-assets';
 
 const inventoryHelp: Record<MapInventoryFailure['code'], string> = {
   storage_limit: 'Free space or increase the asset storage quota.',
@@ -23,6 +30,7 @@ const inventoryHelp: Record<MapInventoryFailure['code'], string> = {
 
 export default function AdminMapReadiness({
   data,
+  readiness,
   presentation,
   retryingAsset,
   retryAsset,
@@ -30,6 +38,7 @@ export default function AdminMapReadiness({
   refresh,
 }: {
   data?: MapPreparationDiagnostics;
+  readiness?: ViewerAssetReadiness;
   presentation?: PresentationStatus;
   retryingAsset?: PresentationKind;
   retryAsset?: (kind: PresentationKind) => void;
@@ -163,17 +172,11 @@ export default function AdminMapReadiness({
         <div className="shared-artwork-status">
           <h3>{t('Shared viewer assets')}</h3>
           <dl className="readiness-details">
-            {(
-              [
-                ['agents', 'Player models'],
-                ['equipment', 'Weapon icons'],
-                ['equipment-models', 'Weapon models'],
-                ['viewmodels', 'First-person rigs'],
-                ['agent-models', 'Recorded agent models'],
-              ] as [PresentationKind, string][]
-            ).map(([kind, label]) => {
-              const category = presentation?.categories[kind];
-              const state = category?.status;
+            {(Object.keys(readiness || {}) as ViewerAssetKind[]).map((kind) => {
+              const label = assetLabels[kind];
+              const category =
+                kind === 'sound' || kind === 'effects' ? undefined : presentation?.categories[kind];
+              const state = category?.status === 'preserved' ? 'preserved' : readiness?.[kind];
               return (
                 <div key={kind}>
                   <dt>{t(label)}</dt>
@@ -193,7 +196,9 @@ export default function AdminMapReadiness({
                                   : category?.stage === 'publishing'
                                     ? 'Publishing'
                                     : 'Preparing'
-                              : 'Not prepared',
+                              : state === 'waiting'
+                                ? 'Waiting'
+                                : 'Not prepared',
                     )}
                     {state === 'failed' && category?.code && (
                       <small>{t('Diagnostic code: {{code}}', { code: category.code })}</small>
@@ -233,21 +238,25 @@ export default function AdminMapReadiness({
                         )}
                       </details>
                     )}
-                    {state === 'failed' && category?.code !== 'source_mismatch' && retryAsset && (
-                      <button
-                        type="button"
-                        className="button shared-artwork-retry"
-                        disabled={
-                          refreshing ||
-                          !data?.worker.available ||
-                          Boolean(category?.retryAt && category.retryAt > currentTime)
-                        }
-                        aria-label={t('Retry {{asset}}', { asset: t(label) })}
-                        onClick={() => retryAsset(kind)}
-                      >
-                        {t(retryingAsset === kind ? 'Queuing…' : 'Try again')}
-                      </button>
-                    )}
+                    {state === 'failed' &&
+                      kind !== 'sound' &&
+                      kind !== 'effects' &&
+                      category?.code !== 'source_mismatch' &&
+                      retryAsset && (
+                        <button
+                          type="button"
+                          className="button shared-artwork-retry"
+                          disabled={
+                            refreshing ||
+                            !data?.worker.available ||
+                            Boolean(category?.retryAt && category.retryAt > currentTime)
+                          }
+                          aria-label={t('Retry {{asset}}', { asset: t(label) })}
+                          onClick={() => retryAsset(kind)}
+                        >
+                          {t(retryingAsset === kind ? 'Queuing…' : 'Try again')}
+                        </button>
+                      )}
                   </dd>
                 </div>
               );

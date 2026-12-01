@@ -88,6 +88,7 @@ import { mapPreviewRoutes } from './map-preview.js';
 import { mapManagementRoutes, startMapEvictionAudit } from './map-management.js';
 import { demoMapAssetRoutes } from './demo-map-assets.js';
 import { cleanupMapRequestTemps } from './map-jobs.js';
+import { viewerAssetReadiness } from './viewer-asset-readiness.js';
 import { cleanupPresentationRetryTemps } from './presentation-assets.js';
 import { cleanupAgentModelRequestTemps, syncAgentModelRequests } from './agent-model-requests.js';
 import { startMapAutoPreparation } from './map-auto-preparation.js';
@@ -494,6 +495,10 @@ export async function createApp(
       stopMaps();
       stopEvictionAudit();
     };
+  });
+  app.get('/api/assets/readiness', async (_request, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    return viewerAssetReadiness(c);
   });
   await equipmentAssetRoutes(app, db.root, c.mapAssetsDir, c.mapJobsDir);
   await gameplaySoundAssetRoutes(app, db.root, c.mapAssetsDir);
