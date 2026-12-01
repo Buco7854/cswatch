@@ -194,3 +194,20 @@
     bottom: calc(var(--review-input-height, 126px) + 16px);
   }
 }
+
+/* A short desktop has room beside the roster for round review, even when
+   captions leave too little height to stack both on the same edge. */
+@media (min-width: 760px) and (max-height: 560px) {
+  .viewer-frame:has(.review-feed) .viewer-review-hud[data-layout='right'] {
+    --review-hud-top: max(
+      calc(var(--viewer-toolbar-height, 48px) + 16px),
+      var(--review-objective-bottom, 0px),
+      var(--review-score-bottom, 0px)
+    );
+  }
+  .viewer-frame:has(.viewer-review-hud[data-economy='true']) .review-feed:not(dialog *) {
+    left: max(var(--viewer-input-lane), calc(var(--viewer-edge) + var(--viewer-radar-size) + 8px));
+    right: auto;
+    width: min(360px, calc(50% - max(var(--viewer-input-lane), 96px)));
+  }
+}
