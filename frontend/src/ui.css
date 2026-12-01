@@ -34,6 +34,43 @@
   }
 }
 
+/* Pointer affordances also apply to controls rendered through a portal. */
+:is(
+  button,
+  a[href],
+  select,
+  option,
+  summary,
+  label[for],
+  input:is([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+  label:has(input:is([type='checkbox'], [type='radio'])),
+  [role='button'],
+  [role='combobox'],
+  [role='option'],
+  [role='menuitem'],
+  [role='menuitemradio'],
+  [role='menuitemcheckbox'],
+  [role='switch'],
+  [role='tab']
+) {
+  cursor: pointer;
+}
+textarea,
+input:not([type]),
+input:is(
+  [type='text'],
+  [type='email'],
+  [type='search'],
+  [type='url'],
+  [type='password'],
+  [type='number']
+) {
+  cursor: text;
+}
+:is(:disabled, [aria-disabled='true'], [data-disabled], label:has(input:disabled)) {
+  cursor: not-allowed;
+}
+
 /* Buttons. `.button` is the neutral secondary action; `.primary` the one main action of a
    view or section; `.ghost` a quiet action; `.danger` a destructive one. */
 .app-shell .button,
