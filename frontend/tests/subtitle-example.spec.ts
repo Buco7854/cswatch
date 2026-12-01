@@ -2,6 +2,8 @@ import { capturePath } from './fixtures/capture-path';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+test.use({ hasTouch: true });
+
 const catalogs = {
   en: JSON.parse(readFileSync(new URL('../src/locales/en.json', import.meta.url), 'utf8')),
   fr: JSON.parse(readFileSync(new URL('../src/locales/fr.json', import.meta.url), 'utf8')),

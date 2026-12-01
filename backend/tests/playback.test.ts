@@ -1,3 +1,4 @@
+import { defaultCrosshairStyle } from '../../frontend/src/crosshair.js';
 import { autoLowDetail } from '../../frontend/src/render-device.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,6 +96,17 @@ test('preferences store only overrides of the active profile', () => {
     [defaultSettings, false],
     [mobile, true],
   ] as const) {
+    assert.deepEqual(
+      preferenceOverrides({ ...settings, crosshairStyle: defaultCrosshairStyle }, phone),
+      {},
+    );
+    assert.deepEqual(
+      preferenceOverrides(
+        { ...settings, crosshairStyle: { ...defaultCrosshairStyle, color: '#abcdef' } },
+        phone,
+      ),
+      { crosshairStyle: { color: '#abcdef' } },
+    );
     assert.equal(settings.flashFeedback, 'reduced');
     assert.deepEqual(
       preferenceOverrides({ ...settings, povCrosshair: 'player', shotTracers: true }, phone),

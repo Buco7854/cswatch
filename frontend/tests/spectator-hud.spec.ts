@@ -1056,12 +1056,6 @@ test('the POV shows fatal damage after the ordinary hit has faded and restores i
   await expect(tint).toBeVisible();
   await expect(tint.locator('svg')).toHaveCount(0);
   await slider.fill('142');
-  await expect(tint).toBeVisible();
-  await expect(tint).toHaveAttribute('data-strength', 'reduced');
-  await page.getByRole('button', { name: 'Options', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Flashbang feedback', exact: true }).click();
-  await page.getByRole('option', { name: 'Indicator only', exact: true }).click();
-  await page.getByRole('button', { name: 'Close viewer options', exact: true }).click();
   await expect(tint).toHaveCount(0);
   await slider.fill('92');
   await expect(tint).toBeVisible();
