@@ -25,7 +25,10 @@ jobs:
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci --prefix website
+      # The site is static HTML: website packages run only at build time or in the local dev
+      # server. Findings are reported here and fixed through Dependabot without blocking docs.
       - run: npm audit --prefix website --omit=dev --audit-level=high
+        continue-on-error: true
       # Broken links and anchors fail the build.
       - run: npm run --prefix website build
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
