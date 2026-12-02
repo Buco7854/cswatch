@@ -1,7 +1,7 @@
 import type { GrenadePathsMode } from './grenade-paths';
 import type { Playback, Frame } from './types';
 import type { PoseTiming } from './player-pose';
-import { customCrosshairStyle, defaultCrosshairStyle, type CrosshairStyle } from './crosshair';
+import { customCrosshairStyle, type CrosshairStyle } from './crosshair';
 export function playbackBounds(data: Playback) {
   if (data.worldBounds) return data.worldBounds;
   const bounds = {
@@ -238,15 +238,8 @@ export function preferenceOverrides(settings: ViewerSettings, mobile: boolean) {
     ),
   );
   const custom = customCrosshairStyle(crosshairStyle);
-  if (!custom) return overrides;
-  return {
-    ...overrides,
-    crosshairStyle: Object.fromEntries(
-      Object.entries(custom).filter(
-        ([key, value]) => value !== defaultCrosshairStyle[key as keyof CrosshairStyle],
-      ),
-    ),
-  };
+  // A custom crosshair is one value: store it whole so a new default never changes it.
+  return custom ? { ...overrides, crosshairStyle: custom } : overrides;
 }
 
 export function readSettings(mobile = false): ViewerSettings {

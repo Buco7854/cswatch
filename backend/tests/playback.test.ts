@@ -105,7 +105,8 @@ test('preferences store only overrides of the active profile', () => {
         { ...settings, crosshairStyle: { ...defaultCrosshairStyle, color: '#abcdef' } },
         phone,
       ),
-      { crosshairStyle: { color: '#abcdef' } },
+      // A custom crosshair is saved whole, so a new default never alters it.
+      { crosshairStyle: { ...defaultCrosshairStyle, color: '#abcdef' } },
     );
     assert.equal(settings.flashFeedback, 'reduced');
     assert.deepEqual(
