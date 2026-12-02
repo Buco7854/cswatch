@@ -83,6 +83,7 @@ test('the authored model grip stays between the moving thumb and middle knuckle'
     const forward = new Vector3(1, 0, 0).transformDirection(mount);
     fitWeaponGrip(mount, grip, model, actor, [thumb, middle], [...scratch]);
     model.matrix.copy(mount);
+    model.matrixWorldNeedsUpdate = true;
     assert.ok(new Vector3(1, 0, 0).transformDirection(mount).distanceTo(forward) < 1e-10);
     const left = thumb
       .getWorldPosition(new Vector3())
