@@ -113,7 +113,7 @@ export function actorLighting(renderer: WebGLRenderer, native: NativeRenderer) {
         .replace('#include <common>', '#include <common>\n' + probeShader + sunShader)
         .replace(
           '#include <lights_fragment_begin>',
-          `vec3 actorNormal = inverseTransformDirection(normal,viewMatrix);
+          `vec3 actorNormal = transformNormalByInverseViewMatrix(normal,viewMatrix);
           vec4 bakedActorLight=actorLightingAt(vec3(actorNormal.x,-actorNormal.z,actorNormal.y));
           ` +
             ShaderChunk.lights_fragment_begin.replace(
