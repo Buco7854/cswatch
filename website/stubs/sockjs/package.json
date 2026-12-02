@@ -1,0 +1,8 @@
+{
+  "name": "sockjs",
+  "version": "0.3.24-cswatch.0",
+  "description": "Placeholder: the docs dev server uses the WebSocket transport, never SockJS.",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "main": "index.js"
+}
