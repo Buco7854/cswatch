@@ -25,7 +25,6 @@ jobs:
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci --prefix website
-      # SockJS (unused dev-server transport) is replaced by a local stub: see website/stubs.
       - run: npm audit --prefix website --audit-level=moderate
       # Broken links and anchors fail the build.
       - run: npm run --prefix website build
