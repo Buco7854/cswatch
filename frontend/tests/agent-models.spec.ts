@@ -14,7 +14,7 @@ async function camera(page: Page, name: string) {
 async function install(
   page: Page,
   badT = false,
-  variant?: { handle: string; body: Buffer; prepared: boolean },
+  variant?: { handle: string; body: Buffer; prepared: boolean; recordedDeath?: boolean },
 ) {
   const replay = originalMapReplay('de_agent_qa'),
     requests = { ct: 0, t: 0, variant: 0 };
@@ -30,6 +30,14 @@ async function install(
   // Ground-level free view begins at the reviewer. Face the other recorded
   // actor toward that camera so the asymmetric authored front remains visible.
   for (const frame of replay.frames) frame.players[1].yaw = 180;
+  if (variant?.recordedDeath) {
+    const last = replay.frames[1];
+    replay.frames.splice(1, 0, { tick: 636, players: structuredClone(last.players) });
+    const opponent = last.players[1];
+    replay.events.push({ type: 'player_death', tick: 638, user_steamid: opponent.id });
+    // The final pawn sample looks back at its last living position, where the corpse rests.
+    Object.assign(opponent, { alive: false, health: 0, x: opponent.x + 160 });
+  }
   // This QA uses the actual authored courtyard extents, unlike the deliberately
   // oversized coordinate fixture used to test overview calibration.
   replay.worldBounds = { minX: -768, maxX: 768, minY: -512, maxY: 512, minZ: 0, maxZ: 128 };
@@ -130,7 +138,11 @@ function recoloured(glb: Buffer, color: [number, number, number]) {
 }
 /** Pixels whose `channel` (0 red, 2 blue) dominates: a recoloured skin or the team model. */
 async function countDominant(page: Page, channel: 0 | 2) {
-  const shot = await page.locator('.scene canvas').screenshot();
+  const shot = await page.locator('.scene canvas').screenshot({
+    // Player visibility is measured in the world pass, behind the damage feedback and HUD.
+    style:
+      'body * { visibility: hidden !important } .scene canvas { visibility: visible !important }',
+  });
   return page.evaluate(
     async ({ bytes, channel }) => {
       const bitmap = await createImageBitmap(
@@ -357,4 +369,27 @@ test('an unusable recorded agent keeps the team model', async ({ page }) => {
   await camera(page, 'Free camera');
   await expect.poll(() => countDominant(page, 2)).toBeGreaterThan(10);
   expect(await countDominant(page, 0)).toBe(0);
+});
+
+test('a late recorded skin stays hidden in its own death POV and visible to another player', async ({
+  page,
+}) => {
+  test.skip(Boolean(process.env.E2E_PRIVATE));
+  const fixture = await install(page, false, {
+    handle: modelResourceId('characters/models/tm_leet/tm_leet_varianta.vmdl'),
+    body: recoloured(originalAgentGLB(), [0.9, 0.04, 0.02]),
+    prepared: false,
+    recordedDeath: true,
+  });
+  await open(page);
+  await page.keyboard.press('Digit2');
+  await page.locator('.timeline-slider').fill('640');
+  fixture.prepare();
+  await expect.poll(() => fixture.requests.variant, { timeout: 60000 }).toBe(1);
+  await expect.poll(() => countDominant(page, 0)).toBe(0);
+  await page.locator('.timeline-slider').blur();
+  await page.keyboard.press('Digit1');
+  await expect.poll(() => countDominant(page, 0)).toBeGreaterThan(10);
+  await page.keyboard.press('Digit2');
+  await expect.poll(() => countDominant(page, 0)).toBe(0);
 });

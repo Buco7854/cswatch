@@ -18,6 +18,7 @@ import {
   indexAgentDraws,
   indexAgentEvents,
   povActionAt,
+  worldBodyVisible,
 } from '../agent-replay';
 import { useLoadedAgentModels } from '../agent-variants';
 import { recordedAirWeight } from '../agent-vertical';
@@ -725,7 +726,7 @@ export default function ReplayWorld({
                 .filter(
                   (p) =>
                     p.alive &&
-                    !(mode === 'pov' && p.id === viewedPlayer?.id) &&
+                    worldBodyVisible(mode, selected, p.id) &&
                     !bodies.some((body) => body.position.id === p.id),
                 )
                 .map((p) => (
@@ -773,6 +774,7 @@ export default function ReplayWorld({
               {bodies.map((body) => (
                 <RecordedAgentBody
                   key={body.position.id + ':' + body.variant}
+                  visible={worldBodyVisible(mode, selected, body.position.id)}
                   body={body}
                   death={recordedDeath(data, body.position.id, tick, body.position.yaw)}
                   ragdoll={ragdollFor(body.position.id)}

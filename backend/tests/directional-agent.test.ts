@@ -25,6 +25,7 @@ import { agentCenteredMotionAt, agentPhaseAt } from '../../frontend/src/agent-ph
 import {
   agentActionAt,
   deadAgentsAt,
+  worldBodyVisible,
   indexAgentDraws,
   indexAgentEvents,
 } from '../../frontend/src/agent-replay.js';
@@ -41,6 +42,13 @@ import {
 import type { Playback, Position } from '../../shared/playback.js';
 import { replayAgentDeaths, validAgentDeaths } from '../src/replay-agent-deaths.js';
 import { validateReplayArtifacts, writeReplay } from '../src/replay.js';
+
+test('the selected identity owns POV body visibility across death and camera changes', () => {
+  for (const mode of ['pov', 'follow', 'orbit', 'tactical']) {
+    assert.equal(worldBodyVisible(mode, 'victim', 'victim'), mode !== 'pov');
+    assert.equal(worldBodyVisible(mode, 'teammate', 'victim'), true);
+  }
+});
 
 const idle = { yaw: 0, pitch: 0, velocityX: 0, velocityY: 0, weapon: 'ak47' };
 type Authored = (role: DirectionalAgentRole) => { strideMeters: number; duration: number };

@@ -42,7 +42,7 @@ Drag on the scene to look around. Drag with the middle mouse button to pan, and 
 - Select a player in the team rosters at the screen edges or in the scoreboard.
 - Press 1 to 9, then 0, for the first ten players. The team rosters show each player's number.
 
-Selecting a player switches to POV, unless you're in 2D. When the watched player dies, the viewer moves to another player after three seconds, preferring a living teammate. You can turn this off with **Follow another player after death** under **Options → Playback**.
+Selecting a player switches to POV, unless you're in 2D. Their body stays hidden in POV, including after death. When the watched player dies, the viewer moves to another player after three seconds, preferring a living teammate. You can turn this off with **Follow another player after death** under **Options → Playback**.
 
 ## Timeline and rounds
 

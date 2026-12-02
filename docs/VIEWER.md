@@ -29,6 +29,7 @@ Maps are native packs from [tools/cs2export](../tools/cs2export/README.md), draw
 
 ## Players, weapons and effects
 
+- **POV visibility.** The selected player ID excludes the live world rig and hides the entire corpse group during the death camera. Living POV actors cast no world shadow. A corpse still contributes to the native sun-shadow pass while shadows are enabled.
 - **Third person.** The shared action bank (`agents/actions.glb`) gives each firearm its carry pose, fire, reload and draw; two-bone IK returns both hands to the weapon's grip. Locomotion blends Valve's walk, run, idle and crouch clips with the game's own blend space (`shared/agent-locomotion-blend.json`). Airborne, ladder, flinch and death clips follow the recorded pawn state, and deaths use the agent's ragdoll. Missing rigs fall back to class poses, then capsules.
 - **First person.** Prepared hands and weapon rigs use their own depth pass and projection inside the graded frame. Draw, fire, reload, inspect, pin pull and plant clips play only from recorded evidence (`pov-actions.ts`).
 - **Shots.** Every shot presentation shares one recorded ray (`recorded-shot.ts`): tracer, impact, decal, sound, smoke tunnel and blood. Tracers use each weapon's official tracer particle and frequency (`shared/weapon-tracers.json`).

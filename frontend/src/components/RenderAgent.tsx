@@ -541,7 +541,10 @@ export default function RenderAgent(props: AgentProps & { fallback: ReactNode })
   );
 }
 
+const corpseShadowPolicy = { castWhenHidden: true };
+
 export function RecordedAgentBody({
+  visible,
   body: { position, variant, age },
   death,
   ragdoll,
@@ -553,6 +556,7 @@ export function RecordedAgentBody({
   shadowPose,
   floor,
 }: {
+  visible: boolean;
   body: AgentDeathSample;
   /** Valve's death clip for the recorded kill and the yaw that sends the fall along the shot. */
   death?: { role: string; yaw: number };
@@ -569,6 +573,8 @@ export function RecordedAgentBody({
   const inchesToMeters = 0.0254;
   return (
     <group
+      visible={visible}
+      userData={corpseShadowPolicy}
       position={[
         position.x * inchesToMeters,
         position.z * inchesToMeters,

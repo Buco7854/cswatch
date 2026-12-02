@@ -107,13 +107,13 @@ export function playerShadows() {
       }
       lightBounds.makeEmpty();
       for (const actor of root.children) {
-        if (!actor.visible) continue;
+        if (!actor.visible && !actor.userData.castWhenHidden) continue;
         casterSphere.center.setFromMatrixPosition(actor.matrixWorld);
         // Retain nearby offscreen casters whose projected shadow can enter the view.
         if (view && !viewFrustum.intersectsSphere(casterSphere)) continue;
         center.copy(casterSphere.center).applyMatrix4(camera.matrixWorldInverse);
         lightBounds.expandByPoint(center);
-        actor.traverseVisible((object) => {
+        const collect = (object: Object3D) => {
           if (!(object instanceof Mesh) || !object.userData.playerShadowCaster) return;
           active.add(object);
           let proxy = proxies.get(object);
@@ -130,7 +130,10 @@ export function playerShadows() {
             : shadowMaterial(material);
           proxy.matrix.copy(object.matrixWorld);
           proxy.matrixWorldNeedsUpdate = true;
-        });
+        };
+        // A POV corpse still casts its posed sun shadow. Respect visibility inside the rig.
+        if (actor.visible) actor.traverseVisible(collect);
+        else for (const part of actor.children) part.traverseVisible(collect);
       }
       for (const [object, proxy] of proxies) {
         if (active.has(object)) continue;

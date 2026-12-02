@@ -9,6 +9,11 @@ import type { Frame, Playback, Position } from './types';
 
 export type AgentDeathSample = { position: Position; variant: number; age: number };
 
+/** The camera follows the selected ID even when its living pawn leaves the sampled frame. */
+export function worldBodyVisible(mode: string, selected: string, id: string) {
+  return mode !== 'pov' || id !== selected;
+}
+
 function latestAt<T extends { tick: number }>(values: readonly T[] | undefined, tick: number) {
   if (!values) return;
   let lo = 0,
