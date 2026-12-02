@@ -93,6 +93,8 @@ export type Position = {
   walking?: true;
   /** Recorded model resource handle (decimal MurmurHash64B of the model path). */
   agentModel?: string;
+  /** Full recorded player-pawn entity handle, including its serial number. */
+  pawnHandle?: number;
   equipmentValue?: number;
   startMoney?: number;
   spentThisRound?: number;

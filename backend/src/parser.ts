@@ -30,6 +30,7 @@ import {
   recordedCameraFov,
   recordedMoveType,
   recordedPawnFlags,
+  recordedPlayerPawn,
   recordedWalking,
 } from './parser-fields.js';
 import { replayCapabilities } from './player-input.js';
@@ -138,6 +139,7 @@ function readFrames(source: string, sampled: number[]) {
       ['kills_total', 'deaths_total', 'assists_total', 'headshot_kills_total', 'damage_total'],
       ['active_weapon', 'is_in_reload'],
       [recordedCameraFov],
+      [recordedPlayerPawn],
       [recordedPawnFlags, recordedMoveType, recordedWalking, recordedAgentModel],
     ],
     sampled.length * 64,

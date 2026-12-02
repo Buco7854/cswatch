@@ -45,8 +45,12 @@ import { validateReplayArtifacts, writeReplay } from '../src/replay.js';
 
 test('the selected identity owns POV body visibility across death and camera changes', () => {
   for (const mode of ['pov', 'follow', 'orbit', 'tactical']) {
-    assert.equal(worldBodyVisible(mode, 'victim', 'victim'), mode !== 'pov');
-    assert.equal(worldBodyVisible(mode, 'teammate', 'victim'), true);
+    assert.equal(worldBodyVisible(mode, { id: 'victim' }, { id: 'victim' }), mode !== 'pov');
+    assert.equal(worldBodyVisible(mode, { id: 'teammate' }, { id: 'victim' }), true);
+    const human = { id: 'human', pawnHandle: 0x40012 };
+    const bot = { id: 'bot', pawnHandle: human.pawnHandle };
+    assert.equal(worldBodyVisible(mode, human, bot), mode !== 'pov');
+    assert.equal(worldBodyVisible(mode, human, { ...bot, pawnHandle: 0x80012 }), true);
   }
 });
 

@@ -19,6 +19,7 @@ import {
   indexAgentEvents,
   povActionAt,
   worldBodyVisible,
+  sampledCameraPawn,
 } from '../agent-replay';
 import { useLoadedAgentModels } from '../agent-variants';
 import { recordedAirWeight } from '../agent-vertical';
@@ -430,7 +431,8 @@ export default function ReplayWorld({
   const reduceAgentMotion = useReducedMotion();
   const round = agentRoundAt(data.rounds, tick);
   const bodies = preview ? [] : deadAgentsAt(data, agentEvents, tick, round, frame);
-  const viewedPlayer = frame.players.find((player) => player.id === selected);
+  const viewedPlayer = sampledCameraPawn(frame.players, selected);
+  const watched = viewedPlayer ?? { id: selected };
   const death =
     mode === 'pov' && !preview
       ? watchedDeath(data, agentEvents.deaths.get(selected), selected, tick, 3, frame)
@@ -540,8 +542,12 @@ export default function ReplayWorld({
       };
     };
   }, [mode, bounds, camera, focus?.id, focusTrace, invalidate]);
+  const lastPovPawn = useRef<Position | null>(null);
+  const overhead = useRef(false);
   const overheadTarget = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ size }, delta) => {
+    overhead.current = mode === 'tactical';
+    if (mode !== 'pov' || deathView) lastPovPawn.current = null;
     if (mode === 'orbit') {
       if (
         !movement.current.size ||
@@ -571,7 +577,21 @@ export default function ReplayWorld({
       if (movement.current.size) invalidate();
       return;
     }
-    if (mode === 'tactical') {
+    const current = frameAt(data, replayFrames?.tick ?? tick);
+    const p = sampledCameraPawn(current.frame.players, selected);
+    if (mode === 'pov' && !p && !deathView) {
+      // Hold this player's last eye across a sample gap only while its pawn is gone.
+      // A different selection or a surviving bot alias would expose the old rig.
+      const last = lastPovPawn.current;
+      if (
+        last?.id === selected &&
+        !current.frame.players.some((actor) => actor.alive && !worldBodyVisible(mode, last, actor))
+      )
+        return;
+      lastPovPawn.current = null;
+      overhead.current = true;
+    }
+    if (overhead.current) {
       overheadTarget.copy(bounds.center);
       let distance = bounds.extent * 1.15;
       if (camera instanceof THREE.PerspectiveCamera) {
@@ -606,9 +626,7 @@ export default function ReplayWorld({
       camera.lookAt(...view.target);
       return;
     }
-    const current = frameAt(data, replayFrames?.tick ?? tick);
     const alpha = current.alpha;
-    const p = current.frame.players.find((p) => p.id === selected);
     if (!p) return;
     const poseTiming = poseTimingAt(data, current, selected);
     const n = current.next.players.find((next) => next.id === p.id);
@@ -664,6 +682,7 @@ export default function ReplayWorld({
         return;
       }
     }
+    if (mode === 'pov') lastPovPawn.current = p;
     const view = firstPersonView(playerPose(p, n, alpha, poseTiming));
     camera.position.fromArray(view.position);
     camera.lookAt(...view.target);
@@ -707,7 +726,7 @@ export default function ReplayWorld({
             passes={nativePasses}
             register={registerNative}
             shadows={playerLighting}
-            tactical={mode === 'tactical'}
+            tactical={overhead}
             // The follow camera avoids walls but not foliage cards; leaves near it dissolve.
             nearFade={mode === 'follow' ? 96 : 0}
             loaded={reportModel}
@@ -726,7 +745,7 @@ export default function ReplayWorld({
                 .filter(
                   (p) =>
                     p.alive &&
-                    worldBodyVisible(mode, selected, p.id) &&
+                    worldBodyVisible(mode, watched, p) &&
                     !bodies.some((body) => body.position.id === p.id),
                 )
                 .map((p) => (
@@ -741,6 +760,7 @@ export default function ReplayWorld({
                       settings.playerLabels && !preview && (Boolean(data.sample) || modelReady)
                     }
                     overlays={overlays}
+                    povController={mode === 'pov' ? selected : undefined}
                     hideNearCamera={
                       !preview &&
                       !data.sample &&
@@ -774,7 +794,7 @@ export default function ReplayWorld({
               {bodies.map((body) => (
                 <RecordedAgentBody
                   key={body.position.id + ':' + body.variant}
-                  visible={worldBodyVisible(mode, selected, body.position.id)}
+                  visible={worldBodyVisible(mode, watched, body.position)}
                   body={body}
                   death={recordedDeath(data, body.position.id, tick, body.position.yaw)}
                   ragdoll={ragdollFor(body.position.id)}

@@ -100,3 +100,9 @@ test('respawn, teleport and round-boundary neighbours leave the interval linear'
     p,
   );
 });
+
+test('a controller taking another pawn switches eyes on the recorded sample', () => {
+  const from = { id: 'a', pawnHandle: 0x40011, alive: true, x: 0, y: 0, z: 0, yaw: 0 };
+  const to = { ...from, pawnHandle: 0x80011, x: 64, yaw: 180 };
+  assert.deepEqual(playerPose(from, to, 0.75), from);
+});

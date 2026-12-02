@@ -171,6 +171,7 @@ const position = z
     airborne: z.literal(true).optional(),
     ladder: z.literal(true).optional(),
     walking: z.literal(true).optional(),
+    pawnHandle: z.number().int().positive().lt(0xffffff).optional(),
     agentModel: z
       .string()
       .regex(/^[1-9]\d{0,19}$/)

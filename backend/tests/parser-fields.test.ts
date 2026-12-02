@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { collectColumnFrameState, collectFrameState } from '../src/frame-state.js';
-import { playerColumns, readPlayerColumns, recordedCameraFov } from '../src/parser-fields.js';
+import {
+  playerColumns,
+  readPlayerColumns,
+  recordedCameraFov,
+  recordedPlayerPawn,
+} from '../src/parser-fields.js';
 import { columnsOf } from './fixtures/player-columns.js';
 
 const alice = '76561198000000001',
@@ -195,5 +200,16 @@ test('silencer and burst states are kept only for the weapons that have them', (
       // Missing evidence stays unknown.
       [undefined, undefined],
     ],
+  );
+});
+
+test('controller samples retain the full pawn handle across takeover and entity-index reuse', () => {
+  const handles = [0x40011, 0x40012, 0x80012, 0, 0xffffff, 0xffffffff, undefined];
+  const { frames } = collectColumnFrameState(
+    columnsOf(handles.map((handle, i) => row(4 * i, alice, { [recordedPlayerPawn]: handle }))),
+  );
+  assert.deepEqual(
+    frames.map((f) => f.players[0].pawnHandle),
+    [0x40011, 0x40012, 0x80012, undefined, undefined, undefined, undefined],
   );
 });

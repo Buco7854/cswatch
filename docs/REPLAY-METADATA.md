@@ -2,6 +2,8 @@
 
 The version 3 manifest carries recorded metadata and coverage. Frames and their media slices have their own version 3 chunk envelope. Missing evidence remains unknown.
 
+Newly parsed player samples carry the controller’s full `CCSPlayerController.m_hPlayerPawn` network handle in `pawnHandle` when available. It distinguishes a replacement pawn at the same entity index and ties POV body visibility to the pawn whose position supplies the camera. Older replays use player IDs.
+
 ## Replay fields
 
 | Field                                             | Contract                                                                                                            |

@@ -64,7 +64,7 @@ function trailFrame(frame: Frame, combatContext: boolean): Frame {
   return {
     tick: frame.tick,
     players: frame.players.map(
-      ({ id, x, y, z, yaw, pitch, health, team, alive, weapon, flash }) => ({
+      ({ id, x, y, z, yaw, pitch, health, team, alive, weapon, flash, pawnHandle }) => ({
         id,
         x,
         y,
@@ -75,6 +75,7 @@ function trailFrame(frame: Frame, combatContext: boolean): Frame {
         team,
         alive,
         weapon,
+        ...(pawnHandle !== undefined && { pawnHandle }),
         ...(combatContext && flash !== undefined ? { flash } : {}),
       }),
     ),

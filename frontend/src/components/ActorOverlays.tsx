@@ -1,3 +1,4 @@
+import { sampledCameraPawn, worldBodyVisible } from '../agent-replay';
 import { memo, useCallback, useLayoutEffect, useMemo, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -158,10 +159,12 @@ export default memo(function ActorOverlays({
   }, [overlay]);
   const names = useMemo(() => new Map(players.map(({ id, name }) => [id, name])), [players]);
   const marker = mode === 'tactical';
+  const watched = sampledCameraPawn(positions, selected) ?? { id: selected };
   return (
     <div className="actor-overlays">
-      {positions.map(({ id, alive, health, team }) => {
-        if (!alive || (mode === 'pov' && id === selected)) return null;
+      {positions.map((player) => {
+        if (!player.alive || !worldBodyVisible(mode, watched, player)) return null;
+        const { id, health, team } = player;
         // The watched player is identified by the HUD, so only others get a name.
         const name = labels && id !== selected ? names.get(id) : undefined;
         if (!name && !marker) return null;

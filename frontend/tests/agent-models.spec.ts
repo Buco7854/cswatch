@@ -6,6 +6,8 @@ import { originalOverviewPNG, qaOverview } from './fixtures/original-map';
 import { expect, test, type Page } from '@playwright/test';
 import { originalMapReplay } from './fixtures/original-map';
 import { originalAgentGLB, originalAnimatedAgentGLB } from './fixtures/original-agent';
+import type { Scene, SkinnedMesh } from 'three';
+import type { Playback } from '../../shared/playback';
 import { modelResourceId } from '../../shared/model-resource-id.mjs';
 
 async function camera(page: Page, name: string) {
@@ -15,6 +17,7 @@ async function install(
   page: Page,
   badT = false,
   variant?: { handle: string; body: Buffer; prepared: boolean; recordedDeath?: boolean },
+  configureReplay?: (replay: Playback) => void,
 ) {
   const replay = originalMapReplay('de_agent_qa'),
     requests = { ct: 0, t: 0, variant: 0 };
@@ -41,6 +44,7 @@ async function install(
   // This QA uses the actual authored courtyard extents, unlike the deliberately
   // oversized coordinate fixture used to test overview calibration.
   replay.worldBounds = { minX: -768, maxX: 768, minY: -512, maxY: 512, minZ: 0, maxZ: 128 };
+  configureReplay?.(replay);
   await page.addInitScript(() => {
     localStorage.setItem('cswatch.language', 'en');
     localStorage.setItem('theme', 'dark');
@@ -392,4 +396,105 @@ test('a late recorded skin stays hidden in its own death POV and visible to anot
   await expect.poll(() => countDominant(page, 0)).toBeGreaterThan(10);
   await page.keyboard.press('Digit2');
   await expect.poll(() => countDominant(page, 0)).toBe(0);
+});
+
+type WorldProbe = { height: number; x: number; bodies: number; nearest: number };
+type ProbeWindow = Window & { __THREE_DEVTOOLS__?: EventTarget; qaWorldView?: WorldProbe };
+
+test('POV follows the recorded pawn through takeover, slot loss and a new pawn after the team switch', async ({
+  page,
+}) => {
+  test.skip(Boolean(process.env.E2E_PRIVATE));
+  await page.addInitScript(() => {
+    const probe = window as ProbeWindow;
+    const tools = (probe.__THREE_DEVTOOLS__ = new EventTarget());
+    tools.addEventListener('observe', (event) => {
+      const scene = (event as CustomEvent<Scene>).detail;
+      if (!scene.isScene) return;
+      scene.onBeforeRender = (_gl, _scene, camera) => {
+        if (!scene.getObjectByName('qa-original-agent-root')) return;
+        let bodies = 0,
+          nearest = Infinity;
+        const vertex = camera.position.clone();
+        scene.traverseVisible((node) => {
+          if (node.name !== 'qa-original-agent-body') return;
+          bodies++;
+          const mesh = node as SkinnedMesh;
+          for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+            mesh.getVertexPosition(i, vertex).applyMatrix4(mesh.matrixWorld);
+            nearest = Math.min(nearest, vertex.distanceTo(camera.position));
+          }
+        });
+        probe.qaWorldView = { height: camera.position.y, x: camera.position.x, bodies, nearest };
+      };
+    });
+  });
+  const variant = {
+    handle: modelResourceId('characters/models/tm_leet/tm_leet_varianta.vmdl'),
+    body: recoloured(originalAgentGLB(), [0.9, 0.04, 0.02]),
+    prepared: false,
+  };
+  const fixture = await install(page, false, variant, (replay) => {
+    const [human, bot] = replay.frames[0].players;
+    const observer = { ...human, id: '76561198000000003', team: 1, alive: false };
+    replay.players.push({ id: observer.id, name: 'Observer', team: 1 });
+    const first = { ...human, pawnHandle: 0x40011 };
+    const other = { ...bot, pawnHandle: 0x40012 };
+    const takeover = { ...other, id: human.id };
+    const teammate = { ...human, id: '76561198000000004', pawnHandle: 0x40013 };
+    replay.players.push({ id: teammate.id, name: 'Teammate', team: 3 });
+    replay.frames = [
+      { tick: 0, players: [first, other, teammate] },
+      { tick: 2, players: [{ ...first, z: 72 }, other, teammate] },
+      { tick: 4, players: [takeover, other, teammate] },
+      { tick: 8, players: [other, teammate] },
+      { tick: 12, players: [{ ...first, team: 2, pawnHandle: 0x80012 }, other, teammate] },
+      {
+        tick: 16,
+        players: [{ ...first, team: 2, pawnHandle: 0x80012 }, other, teammate, observer],
+      },
+    ];
+    replay.rounds = [{ number: 1, tick: 12 }];
+  });
+  await open(page);
+  const view = () => page.evaluate(() => (window as ProbeWindow).qaWorldView);
+  const seek = (tick: number) => page.locator('.timeline-slider').fill(String(tick));
+  await seek(0);
+  await expect.poll(async () => (await view())?.bodies).toBe(2);
+  // At spawn, the separate teammate shares the eye position. On a boost it stays below.
+  await expect.poll(async () => (await view())?.nearest).toBeLessThan(0.5);
+  await seek(2);
+  await expect.poll(async () => (await view())?.nearest).toBeGreaterThan(1.5);
+  // One controller and the bot's roster entry now refer to the same physical pawn.
+  await seek(4);
+  await expect.poll(async () => (await view())?.x).toBeCloseTo(512 * 0.0254);
+  await expect
+    .configure({ soft: true })
+    .poll(async () => (await view())?.bodies)
+    .toBe(1);
+  // A skin arriving while the controller is using the bot must hide both aliases.
+  fixture.prepare();
+  await expect.poll(() => fixture.requests.variant, { timeout: 60000 }).toBe(1);
+  await expect.poll(async () => (await view())?.bodies).toBe(1);
+  await expect.poll(() => countDominant(page, 0)).toBe(0);
+  await seek(0);
+  await camera(page, 'Free camera');
+  await expect.poll(() => countDominant(page, 0)).toBeGreaterThan(10);
+  await camera(page, 'Player perspective');
+  await seek(4);
+  await expect.poll(async () => (await view())?.bodies).toBe(1);
+  await seek(8);
+  await expect
+    .configure({ soft: true })
+    .poll(async () => (await view())?.height)
+    .toBeGreaterThan(5);
+  await seek(12);
+  await expect.poll(async () => (await view())?.height).toBeCloseTo(1.65);
+  await expect.poll(async () => (await view())?.bodies).toBe(2);
+  // Selecting an observer from a living POV must also leave the former eye point.
+  await page.locator('.timeline-slider').blur();
+  await page.keyboard.press('Digit3');
+  await expect.poll(async () => (await view())?.height).toBeGreaterThan(5);
+  await seek(16);
+  await expect.poll(async () => (await view())?.height).toBeGreaterThan(5);
 });

@@ -8,6 +8,7 @@ export const recordedReloadTickLimit = 256;
 export const recordedPawnFlags = 'CCSPlayerPawn.m_fFlags';
 export const recordedMoveType = 'move_type';
 export const recordedWalking = 'CCSPlayerPawn.m_bIsWalking';
+export const recordedPlayerPawn = 'CCSPlayerController.m_hPlayerPawn';
 export const recordedAgentModel = 'CCSPlayerPawn.CBodyComponentBaseAnimGraph.m_hModel';
 export const recordedLadderMoveType = '10';
 

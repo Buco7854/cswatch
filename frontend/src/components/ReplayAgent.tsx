@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { GaitHistory } from '../../../shared/agent-gait-history.mjs';
 import type { WeaponAnchor } from '../agent-attachment';
 import { recordedAir, recordedFlinch, recordedLadder, recordedStance } from '../agent-evidence';
+import { sampledCameraPawn, worldBodyVisible } from '../agent-replay';
 import type { FootPoseAt } from '../agent-feet';
 import type { DirectionalSample } from '../directional-agent';
 import { frameAt, poseTimingAt } from '../playback';
@@ -27,6 +28,7 @@ export default function ReplayAgent({
   labels,
   overlays,
   hideNearCamera,
+  povController,
   contactTrace,
   contactShadow,
   footPoseAt,
@@ -50,6 +52,7 @@ export default function ReplayAgent({
   labels: boolean;
   overlays?: ActorOverlay;
   hideNearCamera: boolean;
+  povController?: string;
   contactTrace: ReturnType<SceneTrace['fork']> | null;
   contactShadow: boolean;
   footPoseAt?: FootPoseAt;
@@ -115,7 +118,9 @@ export default function ReplayAgent({
     const near =
       hideNearCamera &&
       camera.position.distanceToSquared(eye.current.fromArray(recordedEyePosition(pose))) < 0.25;
-    ref.current.visible = !near;
+    // The camera samples the frame clock before React commits the next roster.
+    const watched = povController && sampledCameraPawn(current.frame.players, povController);
+    ref.current.visible = !near && (!watched || worldBodyVisible('pov', watched, from));
   }, -3);
   const evidence = useCallback(
     (at: number) => {

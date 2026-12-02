@@ -24,7 +24,7 @@ export function attachAim(
   }
 }
 
-type PosePoint = Pick<Position, 'id' | 'x' | 'y' | 'z' | 'alive'>;
+type PosePoint = Pick<Position, 'id' | 'x' | 'y' | 'z' | 'alive' | 'pawnHandle'>;
 /** A recorded sample beside the interpolated interval. */
 export type PoseNeighbor = { tick: number; pose: CurvePoint };
 export type PoseTiming = {
@@ -47,6 +47,9 @@ function continuousStep(
   return (
     next?.id === from.id &&
     next.alive === from.alive &&
+    (from.pawnHandle === undefined ||
+      next.pawnHandle === undefined ||
+      from.pawnHandle === next.pawnHandle) &&
     !roundBoundary &&
     (seconds === undefined || (Number.isFinite(seconds) && seconds > 0 && seconds <= 0.25)) &&
     Math.hypot(next.x - from.x, next.y - from.y, next.z - from.z) <=

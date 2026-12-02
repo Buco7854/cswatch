@@ -9,9 +9,21 @@ import type { Frame, Playback, Position } from './types';
 
 export type AgentDeathSample = { position: Position; variant: number; age: number };
 
-/** The camera follows the selected ID even when its living pawn leaves the sampled frame. */
-export function worldBodyVisible(mode: string, selected: string, id: string) {
-  return mode !== 'pov' || id !== selected;
+export function sampledCameraPawn(players: readonly Position[], selected: string) {
+  return players.find((p) => p.id === selected && (p.team === 2 || p.team === 3));
+}
+
+/** A controller and any alias for its current pawn share one first-person body. */
+export function worldBodyVisible(
+  mode: string,
+  watched: Pick<Position, 'id' | 'pawnHandle'>,
+  actor: Pick<Position, 'id' | 'pawnHandle'>,
+) {
+  return (
+    mode !== 'pov' ||
+    (actor.id !== watched.id &&
+      (watched.pawnHandle === undefined || actor.pawnHandle !== watched.pawnHandle))
+  );
 }
 
 function latestAt<T extends { tick: number }>(values: readonly T[] | undefined, tick: number) {

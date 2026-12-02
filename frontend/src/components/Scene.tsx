@@ -19,6 +19,7 @@ import {
   type RenderQuality,
 } from '../adaptive-resolution';
 import { recordedAgentVariants, useAgentAssets } from '../agent-assets';
+import { sampledCameraPawn, worldBodyVisible } from '../agent-replay';
 import { indexBombShockwaves } from '../bomb-shockwave';
 import { mapAcquisitionMessage, type DemoMapState } from '../demo-map-assets';
 import { useEquipmentAssets, type EquipmentRenderState } from '../equipment-assets';
@@ -218,10 +219,9 @@ export default function Scene({
     return counts;
   }, [agentStatuses, equipmentIdentity]);
   const currentPlayers = frameAt(data, tick).frame.players;
-  const viewedAgentId =
-    currentPlayers.find((player) => player.id === selected)?.id || currentPlayers[0]?.id;
+  const watched = sampledCameraPawn(currentPlayers, selected) ?? { id: selected };
   const visibleAgentCount = currentPlayers.filter(
-    (player) => player.alive && !(mode === 'pov' && player.id === viewedAgentId),
+    (player) => player.alive && worldBodyVisible(mode, watched, player),
   ).length;
   const { statuses: equipmentStatuses, report: reportEquipment } =
     useModelInstanceStatuses(equipmentIdentity);
@@ -659,7 +659,7 @@ export default function Scene({
                 overlay={actorOverlay}
                 players={data.players}
                 positions={currentPlayers}
-                selected={mode === 'pov' ? (viewedAgentId ?? '') : selected}
+                selected={selected}
                 labels={settings.playerLabels}
                 mode={mode}
               />

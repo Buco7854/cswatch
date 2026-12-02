@@ -7,6 +7,7 @@ import {
   recordedLadderMoveType,
   recordedMoveType,
   recordedPawnFlags,
+  recordedPlayerPawn,
   recordedReloadTickLimit,
   recordedWalking,
   type PlayerColumns,
@@ -127,6 +128,9 @@ function collectOrderedFrameState(
       alive: Boolean(row.is_alive),
       weapon: String(row.active_weapon_name || '').slice(0, 50),
     };
+    const pawn = row[recordedPlayerPawn];
+    if (typeof pawn === 'number' && Number.isInteger(pawn) && pawn > 0 && pawn < 0xffffff)
+      player.pawnHandle = pawn;
     const previousReload = reloads.get(id);
     const handle = row.active_weapon;
     const active = row.is_in_reload;
