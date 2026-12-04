@@ -44,7 +44,21 @@ function assertSandboxLayout(dataDir: string, modelDir?: string) {
 }
 
 /** Bounded polling limits malicious scratch growth; host quotas remain the hard disk boundary. */
-export function inspectParserScratch(folder: string, c: Config) {
+/** Stat an entry the parser may remove between the listing and the stat (e.g. expanded.dem). */
+const present = (path: string, stat: typeof lstatSync) => {
+  try {
+    return stat(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  }
+};
+
+export function inspectParserScratch(
+  folder: string,
+  c: Config,
+  stat: typeof lstatSync = lstatSync,
+) {
   let stored = 0,
     total = 0,
     entries = 0;
@@ -54,7 +68,9 @@ export function inspectParserScratch(folder: string, c: Config) {
       for (let entry = handle.readSync(); entry; entry = handle.readSync()) {
         if (++entries > replayLimits.chunks + 8) throw new Error('Parser created too many files');
         const path = join(directory, entry.name),
-          info = lstatSync(path);
+          info = present(path, stat);
+        // A file removed after the listing no longer uses storage.
+        if (!info) continue;
         if (!chunks && entry.name === 'chunks' && info.isDirectory()) {
           scan(path, true);
           continue;

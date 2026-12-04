@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -601,6 +602,34 @@ test('scratch inspection rejects unexpected files, symlinks and oversized origin
     rmSync(join(state.demo.folder, 'summary.json'));
     writeFileSync(join(state.demo.folder, 'input.dem'), Buffer.alloc(1024 ** 2 + 1));
     assert.throws(() => inspectParserScratch(state.demo.folder, state.config), /storage limit/);
+  } finally {
+    state.close();
+  }
+});
+
+test('scratch inspection tolerates files the parser removes between listing and stat', () => {
+  const state = workerState();
+  try {
+    // Compressed inputs: the parser deletes expanded.dem at the very end of a successful run.
+    writeFileSync(join(state.demo.folder, 'expanded.dem'), 'x');
+    const vanishing = (path: Parameters<typeof lstatSync>[0]) => {
+      if (String(path).endsWith('expanded.dem')) {
+        rmSync(path);
+        throw Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' });
+      }
+      return lstatSync(path);
+    };
+    inspectParserScratch(state.demo.folder, state.config, vanishing as typeof lstatSync);
+    writeFileSync(join(state.demo.folder, 'expanded.dem'), 'x');
+    const denied = (path: Parameters<typeof lstatSync>[0]) => {
+      if (String(path).endsWith('expanded.dem'))
+        throw Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' });
+      return lstatSync(path);
+    };
+    assert.throws(
+      () => inspectParserScratch(state.demo.folder, state.config, denied as typeof lstatSync),
+      /EACCES/,
+    );
   } finally {
     state.close();
   }
