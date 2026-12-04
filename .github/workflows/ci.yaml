@@ -93,7 +93,15 @@ jobs:
           for i in $(seq 1 30); do
             if curl -fsS http://localhost:8000/api/health; then
               node scripts/verify-image-build.mjs
-              exit 0
+              # The image's own HEALTHCHECK must pass too (first probe after its 30 s interval).
+              for j in $(seq 1 45); do
+                status="$(docker inspect --format '{{.State.Health.Status}}' cswatch-smoke)"
+                if [ "$status" = healthy ]; then exit 0; fi
+                if [ "$status" = unhealthy ]; then break; fi
+                sleep 2
+              done
+              docker inspect --format '{{json .State.Health}}' cswatch-smoke
+              exit 1
             fi
             sleep 2
           done

@@ -117,7 +117,8 @@ RUN mkdir -p /data /map-assets /map-jobs /map-cache /map-catalog \
     && chown -R node:node /data /map-assets /map-jobs /map-cache /map-catalog
 USER node
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD node -e "fetch('http://127.0.0.1:8000/api/health',{headers:{host:new URL(process.env.APP_URL).host}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+# fetch() never sends a custom Host header, so the probe uses node:http to pass the APP_URL host check.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD node -e "require('node:http').get({host:'127.0.0.1',port:8000,path:'/api/health',headers:{host:new URL(process.env.APP_URL).host},timeout:4000},r=>{r.resume();process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1)).on('timeout',()=>process.exit(1))"
 # Per-build identity last, so a new revision reuses every cached layer above.
 ARG CSWATCH_REVISION=
 ARG CSWATCH_BUILD_TIMESTAMP=
