@@ -27,8 +27,8 @@ WORKDIR /build/tools/cs2export
 ENV DOTNET_ROOT=/opt/dotnet DOTNET_CLI_TELEMETRY_OPTOUT=1 PATH=/opt/dotnet:$PATH
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates libicu72 && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /opt/dotnet .vrf \
-    && curl -fsSL https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.100/dotnet-sdk-11.0.100-linux-x64.tar.gz -o /tmp/sdk.tgz \
-    && echo "1bec9cca2ec689b1e80245b84f2b53c9441d1aa6daccf2ceb27490768bffa95954fa585bd275def31069d874d543d9ba9e6591fe9ade2dbd9f34ec5c0fd0050c  /tmp/sdk.tgz" | sha512sum -c - \
+    && curl -fsSL https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-x64.tar.gz -o /tmp/sdk.tgz \
+    && echo "295c0ef8402bc44557afca3ec502aae5cff0fd3b0311e3aa617b15b04d5346bec039012c109fc27f116ab4db2b96f3af0846d72b38dfc5fd7d1aa2c0fc2d6c06  /tmp/sdk.tgz" | sha512sum -c - \
     && tar -xf /tmp/sdk.tgz -C /opt/dotnet && rm /tmp/sdk.tgz \
     && curl -fsSL https://codeload.github.com/ValveResourceFormat/ValveResourceFormat/tar.gz/refs/tags/21.1 -o /tmp/vrf.tgz \
     && echo "6700eb517c5969464d7867f240ecfe6c6ba57ceecf6ba0e82779ef5dbb7a9928  /tmp/vrf.tgz" | sha256sum -c - \

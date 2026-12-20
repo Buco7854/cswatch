@@ -4,7 +4,7 @@ The offline tool reads a map VPK and its compiled dependencies from a local game
 
 ## Build inputs
 
-- Microsoft .NET SDK 11.0.100, Linux x64. [Official SDK archive](https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.100/dotnet-sdk-11.0.100-linux-x64.tar.gz). SHA-512 `1bec9cca2ec689b1e80245b84f2b53c9441d1aa6daccf2ceb27490768bffa95954fa585bd275def31069d874d543d9ba9e6591fe9ade2dbd9f34ec5c0fd0050c`.
+- Microsoft .NET SDK 11.0.101, Linux x64. [Official SDK archive](https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-x64.tar.gz). SHA-512 `295c0ef8402bc44557afca3ec502aae5cff0fd3b0311e3aa617b15b04d5346bec039012c109fc27f116ab4db2b96f3af0846d72b38dfc5fd7d1aa2c0fc2d6c06`.
 - ValveResourceFormat 21.1. [Tagged source archive](https://codeload.github.com/ValveResourceFormat/ValveResourceFormat/tar.gz/refs/tags/21.1). SHA-256 `6700eb517c5969464d7867f240ecfe6c6ba57ceecf6ba0e82779ef5dbb7a9928`.
 - Arm astc-encoder 5.7.1 (Apache-2.0). [Tagged source archive](https://codeload.github.com/ARM-software/astc-encoder/tar.gz/refs/tags/5.7.1). SHA-256 `37ff3928c4c156fb3ac0d1adb5df144ff9c5cdbc8a8e1ffeb20229cc7f35c767`. Build the `astcenc-sse4.1` CLI with CMake (`-DASTCENC_ISA_SSE41=ON -DASTCENC_CLI=ON`). The published 5.7.1 Linux binaries need glibc 2.38, which Debian bookworm does not have.
 

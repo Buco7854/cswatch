@@ -19,10 +19,10 @@ export const toolchainPins = {
     format: 'tar',
   },
   sdk: {
-    version: '10.0.404',
-    url: 'https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz',
+    version: '10.0.405',
+    url: 'https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz',
     algorithm: 'sha512',
-    hash: '577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20246c672c41847c9e1eb1dc50',
+    hash: '04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5',
     maxBytes: 314572800,
     maxExpanded: 805306368,
     format: 'tar',
