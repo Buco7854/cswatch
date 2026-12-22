@@ -2,8 +2,10 @@
   "name": "cswatch-docs",
   "private": true,
   "scripts": {
+    "postinstall": "node scripts/restore-domutils-exports.mjs",
     "sync": "node scripts/sync-docs.mjs",
     "start": "node scripts/sync-docs.mjs && { node scripts/sync-docs.mjs --watch & docusaurus start --port 3090; }",
+    "test": "node --test scripts/domutils.test.mjs",
     "build": "node scripts/sync-docs.mjs && docusaurus build",
     "serve": "docusaurus serve --port 3090",
     "clear": "docusaurus clear",
@@ -25,6 +27,7 @@
   },
   "overrides": {
     "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
     "parse5": "^8.1.1",
     "serialize-javascript": "^7.1.4",
     "tinypool": "^2.2.0",

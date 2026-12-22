@@ -26,6 +26,7 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - run: npm ci --prefix website
       - run: npm audit --prefix website --audit-level=moderate
+      - run: npm test --prefix website
       # Broken links and anchors fail the build.
       - run: npm run --prefix website build
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
