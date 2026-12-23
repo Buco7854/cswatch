@@ -66,7 +66,12 @@ COPY shared/map-previews.json shared/equipment-models.json shared/map-breakables
 RUN node tools/assets/build-network-deny.mjs --output tools/assets/bin/asset-network-deny \
     && node -e "const fs=require('node:fs'); for (const name of fs.readdirSync('tools/assets')) if (name.endsWith('.test.mjs') || name === 'update-body-sounds.mjs') fs.unlinkSync('tools/assets/'+name)"
 
-FROM node:26-bookworm-slim AS assets
+# The bundled npm CLI brings vulnerable build-only dependencies into the base image.
+# Both published targets run Node directly.
+FROM node:26-bookworm-slim AS runtime-base
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
+FROM runtime-base AS assets
 ENV NODE_ENV=production MAP_ASSETS_DIR=/map-assets MAP_JOBS_DIR=/map-jobs MAP_CACHE_DIR=/map-cache MAP_CATALOG_FILE=/map-catalog/catalog.json
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libicu72 util-linux unzip tar gzip && rm -rf /var/lib/apt/lists/*
@@ -105,7 +110,7 @@ LABEL org.opencontainers.image.source="https://github.com/Buco7854/cswatch" \
 CMD ["node", "tools/assets/map-worker.mjs"]
 
 # Keep the application runtime last: an ordinary docker build remains the web image.
-FROM node:26-bookworm-slim AS runtime
+FROM runtime-base AS runtime
 ENV NODE_ENV=production DATA_DIR=/data FRONTEND_DIR=/app/frontend PORT=8000
 WORKDIR /app
 COPY --from=backend --chown=node:node /build/backend/dist ./dist

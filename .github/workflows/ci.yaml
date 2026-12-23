@@ -89,6 +89,7 @@ jobs:
           CSWATCH_EXPECTED_REVISION: ${{ github.sha }}
         run: |
           test "$(docker image inspect cswatch:verify --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" = "$CSWATCH_EXPECTED_REVISION"
+          docker run --rm --entrypoint sh cswatch:verify -ec 'test ! -e /usr/local/lib/node_modules/npm && ! command -v npm && ! command -v npx'
           docker run -d --name cswatch-smoke -e APP_URL=http://localhost:8000 -e COOKIE_SECURE=false -p 8000:8000 cswatch:verify
           for i in $(seq 1 30); do
             if curl -fsS http://localhost:8000/api/health; then
@@ -130,6 +131,7 @@ jobs:
       - name: Verify hardened asset confinement, queue and atomic publication
         run: |
           test "$(docker image inspect cswatch:verify-assets --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" = '${{ github.sha }}'
+          docker run --rm --entrypoint sh cswatch:verify-assets -ec 'test ! -e /usr/local/lib/node_modules/npm && ! command -v npm && ! command -v npx'
           node scripts/asset-runtime-smoke.mjs --prepare-catalog var/asset-runtime-smoke-catalog
           docker run --rm -i --read-only --network none --cap-drop=ALL --security-opt no-new-privileges --pids-limit 32 --memory 256m --cpus 1 --tmpfs /tmp:rw,size=16m,mode=1777 --tmpfs /map-catalog:rw,size=1m,mode=0750,uid=1000,gid=1000 cswatch:verify-assets node tools/assets/update-map-catalog.mjs < var/asset-runtime-smoke-catalog/catalog.json
           docker run --rm -i --init --read-only --network none --cap-drop=ALL --security-opt no-new-privileges --pids-limit 128 --memory 8g --cpus 2 -e CSWATCH_ASSET_SMOKE_CONTAINER=true --tmpfs /tmp:rw,size=256m,mode=1777 --tmpfs /map-assets:rw,size=1g,mode=0750,uid=1000,gid=1000 --tmpfs /map-jobs:rw,size=16m,mode=0750,uid=1000,gid=1000 --tmpfs /map-cache:rw,size=1g,mode=0750,uid=1000,gid=1000 --mount type=bind,source="$PWD/var/asset-runtime-smoke-catalog",target=/map-catalog,readonly cswatch:verify-assets node --input-type=module < scripts/asset-runtime-smoke.mjs
