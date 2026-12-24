@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /** Pinned Linux operator tools. No Steam connections, accounts or application runtime dependencies. */
-import { lstat, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { toolchainPins } from './toolchain-pins.mjs';
 import {
@@ -21,10 +21,10 @@ export const toolchainLock = createHash('sha256')
 export const toolchainDirectory = `linux-x64-${toolchainLock.slice(0, 20)}`;
 export const toolchainPreparationLimits = Object.freeze({ timeoutMs: 20 * 60 * 1000 });
 const sourceName = 'SteamFileDownloader-' + toolchainPins.source.version;
+const s2vBuild = fileURLToPath(new URL('../cs2export/bin/Release/s2v/', import.meta.url));
+const s2vFiles = ['Source2Viewer-CLI', 'libSkiaSharp.so', 'libspirv-cross.so'];
 const required = [
-  's2v/Source2Viewer-CLI',
-  's2v/libSkiaSharp.so',
-  's2v/libspirv-cross.so',
+  ...s2vFiles.map((name) => `s2v/${name}`),
   'runtime/dotnet',
   `source/${sourceName}/bin/SteamFileDownloader`,
   `source/${sourceName}/bin/SteamFileDownloader.dll`,
@@ -179,7 +179,6 @@ export async function prepareToolchain({ cache, signal, onProgress } = {}) {
     const options = { signal, onProgress };
     const command = { signal, env: environment, timeout: 180000 };
     for (const [name, artifact, target] of [
-      ['s2v', toolchainPins.s2v, 's2v'],
       ['sdk', toolchainPins.sdk, 'runtime'],
       ['source', toolchainPins.source, 'source'],
     ]) {
@@ -189,6 +188,9 @@ export async function prepareToolchain({ cache, signal, onProgress } = {}) {
       await extractArchive(artifact, archive, join(staging, target), command);
       await rm(archive);
     }
+    await mkdir(join(staging, 's2v'), { mode: 0o700 });
+    for (const name of [...s2vFiles, 'THIRD_PARTY_NOTICES.txt'])
+      await copyFile(join(s2vBuild, name), join(staging, 's2v', name));
     for (const patch of toolchainPins.patches)
       await applySourcePatch(join(staging, 'source', sourceName), patch);
     const feed = join(staging, 'feed');
@@ -257,7 +259,10 @@ export async function prepareToolchain({ cache, signal, onProgress } = {}) {
         await runTool(join(staging, 'SteamFileDownloader'), ['--version'], command)
       ).trim(),
     };
-    if (!versions.s2v.includes('21.1') || !versions.downloader.includes('aeaae99'))
+    if (
+      !versions.s2v.includes(toolchainPins.s2v.version) ||
+      !versions.downloader.includes('aeaae99')
+    )
       throw new Error('Prepared tools do not report their pinned versions.');
     for (const name of [
       'archives',

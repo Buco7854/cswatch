@@ -32,7 +32,8 @@ async function temporary(run) {
 }
 const fixture = Buffer.from('original synthetic operator tool archive');
 const fixtureArtifact = {
-  ...toolchainPins.s2v,
+  url: 'https://github.com/ValveResourceFormat/ValveResourceFormat/releases/download/21.1/cli-linux-x64.zip',
+  algorithm: 'sha256',
   hash: createHash('sha256').update(fixture).digest('hex'),
   maxBytes: 256,
 };
@@ -83,10 +84,10 @@ function zipFixture({ declaredSize, linked = false } = {}) {
 }
 
 test('official artifact redirects reject non-HTTPS, credentials, unrelated paths and origins', () => {
-  assert.equal(artifactUrl(toolchainPins.s2v, toolchainPins.s2v.url).protocol, 'https:');
+  assert.equal(artifactUrl(fixtureArtifact, fixtureArtifact.url).protocol, 'https:');
   assert.equal(
     artifactUrl(
-      toolchainPins.s2v,
+      fixtureArtifact,
       'https://release-assets.githubusercontent.com/github-production-release-asset/123/file?signature=public',
     ).hostname,
     'release-assets.githubusercontent.com',
@@ -100,7 +101,7 @@ test('official artifact redirects reject non-HTTPS, credentials, unrelated paths
     'https://github.com:444/ValveResourceFormat/ValveResourceFormat/releases/download/21.1/cli-linux-x64.zip',
     'file:///etc/passwd',
   ])
-    assert.throws(() => artifactUrl(toolchainPins.s2v, url));
+    assert.throws(() => artifactUrl(fixtureArtifact, url));
   assert.throws(() =>
     artifactUrl(toolchainPins.sdk, 'https://dotnetcli.blob.core.windows.net/another-sdk.tar.gz'),
   );

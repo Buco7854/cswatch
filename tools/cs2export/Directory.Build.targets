@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'ValveResourceFormat'">
+    <!-- Keep the managed binding and the native Skia security fixes in sync. -->
+    <PackageReference Update="SkiaSharp" Version="4.159.0" />
+    <PackageReference Update="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+  </ItemGroup>
+</Project>

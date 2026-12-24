@@ -33,8 +33,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
     && curl -fsSL https://codeload.github.com/ValveResourceFormat/ValveResourceFormat/tar.gz/refs/tags/21.1 -o /tmp/vrf.tgz \
     && echo "6700eb517c5969464d7867f240ecfe6c6ba57ceecf6ba0e82779ef5dbb7a9928  /tmp/vrf.tgz" | sha256sum -c - \
     && tar -xf /tmp/vrf.tgz -C .vrf && rm /tmp/vrf.tgz
-COPY tools/cs2export/*.cs tools/cs2export/*.csproj tools/cs2export/global.json ./
-RUN dotnet publish -c Release -r linux-x64 --self-contained false -o /export
+COPY tools/cs2export/*.cs tools/cs2export/*.csproj tools/cs2export/global.json tools/cs2export/Directory.Build.targets ./
+RUN dotnet publish -c Release -r linux-x64 --self-contained false -o /export \
+    && dotnet publish .vrf/ValveResourceFormat-21.1/CLI/CLI.csproj -c Release -r linux-x64 --self-contained true -p:RuntimeFrameworkVersion=11.0.1 -o /s2v
 
 # Phone texture encoder: Arm astc-encoder 5.7.1 (Apache-2.0), built from a checksum-pinned tag.
 FROM node:26-bookworm-slim AS astcenc
@@ -82,6 +83,7 @@ COPY --from=native-export /opt/dotnet/dotnet /opt/dotnet/dotnet
 COPY --from=native-export /opt/dotnet/host /opt/dotnet/host
 COPY --from=native-export /opt/dotnet/shared /opt/dotnet/shared
 COPY --from=native-export /export ./tools/cs2export/bin/Release/net11.0
+COPY --from=native-export /s2v ./tools/cs2export/bin/Release/s2v
 COPY --from=native-export /build/tools/cs2export/.vrf/ValveResourceFormat-21.1/Renderer/Resources/brdf_lut.vtex_c ./tools/cs2export/.vrf/ValveResourceFormat-21.1/Renderer/Resources/brdf_lut.vtex_c
 COPY tools/cs2export/*.mjs tools/cs2export/cs2export.csproj tools/cs2export/THIRD_PARTY_NOTICES.txt ./tools/cs2export/
 COPY --from=frontend /build/frontend/node_modules/meshoptimizer ./frontend/node_modules/meshoptimizer

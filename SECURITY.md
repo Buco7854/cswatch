@@ -32,7 +32,7 @@ Map preparation downloads anonymously from Valve's Steam depots with a pinned St
 
 - **Verified:** the Steam directory is read from `https://api.steampowered.com`; the CM connection is a WebSocket over TLS; depot manifests come only from CDN servers that require HTTPS; every chunk is checked against its SHA-1 from the manifest and every file against its manifest SHA-1; the installer checks SHA-1 and size again against the listing and binds the map file's SHA-256 into the pack identity.
 - **Not verified:** SteamKit does not check the manifest signature and Valve does not publish the key, so manifest authenticity rests on TLS to the CDN host Valve's directory named.
-- **Tools:** the Source 2 Viewer CLI release, the .NET SDK, the downloader source and every NuGet package are downloaded from fixed URLs and checked by SHA-256/SHA-512 before use; the downloader is restored offline from exactly those packages.
+- **Tools:** the Source 2 Viewer CLI and exporter are built from the same checksum-pinned ValveResourceFormat source with pinned SkiaSharp packages. The downloader SDK, source and NuGet packages are downloaded from fixed URLs and checked by SHA-256/SHA-512 before use. The downloader is restored offline from exactly those packages.
 - Downloaded game content is only read, by the exporter and encoders inside networkless conversion children and by bounded parsers in the supervisor. Nothing downloaded is executed except the pinned tools.
 
 ## Operator responsibilities

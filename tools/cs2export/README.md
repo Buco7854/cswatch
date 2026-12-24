@@ -6,6 +6,7 @@ The offline tool reads a map VPK and its compiled dependencies from a local game
 
 - Microsoft .NET SDK 11.0.101, Linux x64. [Official SDK archive](https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-x64.tar.gz). SHA-512 `295c0ef8402bc44557afca3ec502aae5cff0fd3b0311e3aa617b15b04d5346bec039012c109fc27f116ab4db2b96f3af0846d72b38dfc5fd7d1aa2c0fc2d6c06`.
 - ValveResourceFormat 21.1. [Tagged source archive](https://codeload.github.com/ValveResourceFormat/ValveResourceFormat/tar.gz/refs/tags/21.1). SHA-256 `6700eb517c5969464d7867f240ecfe6c6ba57ceecf6ba0e82779ef5dbb7a9928`.
+- `Directory.Build.targets` pins SkiaSharp and its Linux native library to 4.159.0 for both the exporter and the Source2Viewer CLI.
 - Arm astc-encoder 5.7.1 (Apache-2.0). [Tagged source archive](https://codeload.github.com/ARM-software/astc-encoder/tar.gz/refs/tags/5.7.1). SHA-256 `37ff3928c4c156fb3ac0d1adb5df144ff9c5cdbc8a8e1ffeb20229cc7f35c767`. Build the `astcenc-sse4.1` CLI with CMake (`-DASTCENC_ISA_SSE41=ON -DASTCENC_CLI=ON`). The published 5.7.1 Linux binaries need glibc 2.38, which Debian bookworm does not have.
 
 - Convection Texture Tools (MIT), commit `350416daa4e98f1c17ffc273b134d0120a2ef230`. [Source archive](https://codeload.github.com/elasota/ConvectionKernels/tar.gz/350416daa4e98f1c17ffc273b134d0120a2ef230). SHA-256 `955df000fff2480962509bfbea767bb1c53b5b29883aba94ad832ad42f075803`. Build the lightmap encoder with the exporter's C ABI wrapper: `g++ -O2 -fPIC -shared -std=c++11 -DCVTT_SINGLE_FILE -Wl,--no-undefined -I<src> -o libcs2bcenc.so <src>/ConvectionKernels_SingleFile.cpp native/bcenc.cpp`. The exporter loads `/opt/cs2bcenc/libcs2bcenc.so`, or `CS2EXPORT_BCENC`, which the asset worker forwards to its confined child.
@@ -16,6 +17,13 @@ Set DOTNET_ROOT to the extracted SDK directory, put it first on PATH and set DOT
 echo '6700eb517c5969464d7867f240ecfe6c6ba57ceecf6ba0e82779ef5dbb7a9928  vrf.tgz' | sha256sum -c - &&
   mkdir -p .vrf && tar xzf vrf.tgz -C .vrf
 dotnet build -c Release
+```
+
+For asset preparation outside Docker, also build the CLI from the same verified source. It includes the patched .NET 11.0.1 runtime and is copied into the private tool cache during bootstrap.
+
+```sh
+dotnet publish .vrf/ValveResourceFormat-21.1/CLI/CLI.csproj -c Release -r linux-x64 \
+  --self-contained true -p:RuntimeFrameworkVersion=11.0.1 -o bin/Release/s2v
 ```
 
 `dotnet bin/Release/net11.0/cs2export.dll --check-model-inputs --game <game-root> --map <map>` follows the world and 3D sky placements, entity models, LOD 0 meshes, draw materials and their texture slots, and checks each compiled resource against its package CRC.

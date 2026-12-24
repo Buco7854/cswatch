@@ -15,7 +15,7 @@ npm --prefix tools/assets run install-steam -- \
   --cache /srv/cswatch-assets-cache
 ```
 
-Use Node 26 on Linux x64. `prepare-toolchain.mjs` prepares checksum-pinned S2V, SteamFileDownloader and the .NET toolchain in a private cache. The worker also needs the built exporter (`tools/cs2export`, .NET SDK 11.0.101 and ValveResourceFormat 21.1) and `ASTCENC_PATH` pointing to astc-encoder 5.7.1 built from its pinned source; the assets image provides all of them. With `MAP_GAME_ROOT` set, the worker converts from an existing read-only game root instead of downloading.
+Use Node 26 on Linux x64. Build the exporter and Source2Viewer CLI from pinned ValveResourceFormat source using the [build instructions](../cs2export/README.md#build-inputs). `prepare-toolchain.mjs` stages that CLI and prepares the checksum-pinned SteamFileDownloader and its .NET toolchain in a private cache. The worker also needs `ASTCENC_PATH` pointing to astc-encoder 5.7.1 built from its pinned source. The assets image includes the exporter, CLI and encoder. With `MAP_GAME_ROOT` set, the worker converts from an existing read-only game root instead of downloading.
 
 The installer selects the current official manifest once unless `--manifest PINNED_UINT64` is supplied, and pins it for the run. It downloads the map VPK, scans its resource closure in bounded waves (CRC-verified), downloads the map's own 3D sky prefab named by its enabled `skybox_reference`, and runs the five native stages under the confinement boundary: extraction, desktop packing, phone ASTC inputs, astcenc per group and finish. Unknown resources fail the job. `npm --prefix tools/assets run test:installer` exercises synthetic VPKs, strict selections, prefab acquisition, publication and cancellation without contacting Steam.
 
@@ -190,7 +190,7 @@ Inventory preparation lets fixed tool setup use its existing bounded 20-minute b
 
 Bootstrap sets a private HOME, CLI home and single-file bundle directory inside its fresh staging root. Cleanup removes that tree before tool provenance/publication, and existing verified caches are unchanged. The tool-cache mount must permit execution; the image root stays read-only. Fixed restore/compile/version progress and bounded child exit status support diagnosis without public native-output logging.
 
-The parallel `asset-bootstrap` CI job builds the actual assets image and starts with a new private tool cache under read-only/non-root/cap-free container restrictions. It downloads and builds the checksum-pinned SDK, S2V and downloader, then proves verified reuse without rewriting provenance. Only its Steam listing is an explicitly original fixture. No CS2 maps, screenshots, sounds or other game files are downloaded or bundled. This adds genuine first-use tool/runtime coverage beyond fixture-based asset conversion checks; publication depends on both CI jobs. Docker execution remains CI evidence when the local runtime is unavailable.
+The parallel `asset-bootstrap` CI job builds the assets image and starts with a new private tool cache under read-only, non-root and capability-free container restrictions. It stages the bundled CLI, downloads and verifies the pinned SDK and downloader source, builds the downloader, and checks reuse without rewriting provenance. Only its Steam listing is an original fixture. Publication depends on both CI jobs.
 
 ## Automatic native player and equipment presentation
 

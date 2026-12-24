@@ -2,12 +2,8 @@
 export const toolchainPins = {
   s2v: {
     version: '21.1',
-    url: 'https://github.com/ValveResourceFormat/ValveResourceFormat/releases/download/21.1/cli-linux-x64.zip',
-    algorithm: 'sha256',
-    hash: '6c76b646485977480b9f25bcf5026c30856f70e5d138a1eb127b52d768156843',
-    maxBytes: 100663296,
-    maxExpanded: 201326592,
-    format: 'zip',
+    runtime: '11.0.1',
+    skia: '4.159.0',
   },
   source: {
     version: 'aeaae994c92c09ef0b3d5fa2d592aa6ff6936f93',
