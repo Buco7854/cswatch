@@ -2,7 +2,7 @@
   "name": "cswatch-docs",
   "private": true,
   "scripts": {
-    "postinstall": "node scripts/restore-domutils-exports.mjs",
+    "postinstall": "node scripts/restore-domutils-exports.mjs && node scripts/restore-html-minifier-exports.mjs",
     "sync": "node scripts/sync-docs.mjs",
     "start": "node scripts/sync-docs.mjs && { node scripts/sync-docs.mjs --watch & docusaurus start --port 3090; }",
     "test": "node --test scripts/domutils.test.mjs",
@@ -28,6 +28,7 @@
   "overrides": {
     "css-what": "^8.1.0",
     "domutils": "^4.1.2",
+    "html-minifier-terser": "npm:html-minifier@5.8.3",
     "parse5": "^8.1.1",
     "serialize-javascript": "^7.1.4",
     "tinypool": "^2.2.0",
