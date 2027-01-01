@@ -17,6 +17,6 @@
     "test:visual": "node scripts/visual-check.mjs"
   },
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.3"
   }
 }
